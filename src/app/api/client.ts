@@ -5,11 +5,15 @@
 // and, on network failure / 404, falls back to `handleApi` in-browser and calls
 // `setApiMode("mock-in-browser")`. No screen changes are needed for that swap.
 import { useSyncExternalStore } from "react";
-import { createFakeApi } from "./fake";
+import { createRealApi } from "./real";
+import type { LearningApi } from "./learningTypes";
 import type { ApiMode, ReconApi } from "./types";
 
-let active: ReconApi = createFakeApi();
+// PROMPT_UPDATE_2: the real engine (HTTP functions, else the same router in-browser). fake.ts stays for tests.
+const real = createRealApi((m) => setApiMode(m));
+let active: ReconApi = real;
 let mode: ApiMode = "mock-in-browser";
+export const learningApi: LearningApi = real;
 const listeners = new Set<() => void>();
 
 /** Stable facade: always delegates to the currently active implementation. */

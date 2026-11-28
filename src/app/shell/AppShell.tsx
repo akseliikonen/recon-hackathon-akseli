@@ -89,9 +89,10 @@ function Header({ game }: { game: GameSession | null }) {
       </div>
 
       <div className="hdr__right">
-        <Tooltip content={PATH_PLAUSIBILITY_TOOLTIP} focusable className="readout">
-          <span className="micro readout__label">{PATH_PLAUSIBILITY_LABEL}</span>
-          <span className={cx("mono", "readout__value", !node && "is-empty")}>{node ? plausibilityPct(node.pathPlausibility) : "—"}</span>
+        {/* PROMPT_UPDATE_2 §19.6: no compounded path probabilities in the UI; show where we are instead. */}
+        <Tooltip content="Current world state in the exploration tree. Plausibility is shown qualitatively per future, never as a compounded number." focusable className="readout">
+          <span className="micro readout__label">EXPLORING</span>
+          <span className={cx("mono", "readout__value", !node && "is-empty")}>{node ? `${node.state.meta.quarterLabel} · ${node.id.toUpperCase()}` : "—"}</span>
         </Tooltip>
         {mode === "mock-in-browser" ? (
           <Tooltip content="The API is not reachable, so the simulation runs in this browser with mock agents. No network, no keys.">

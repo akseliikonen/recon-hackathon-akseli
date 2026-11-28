@@ -1,7 +1,8 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Briefing } from "./screens/Briefing";
 import { EntrySetup } from "./screens/EntrySetup";
-import { Compare, WarRoom } from "./screens/Placeholders";
+import { Compare } from "./screens/Placeholders";
+import { WarRoom } from "./screens/WarRoom";
 import { Start } from "./screens/Start";
 import { AppShell } from "./shell/AppShell";
 import { STORAGE_KEY } from "./state/persist";
