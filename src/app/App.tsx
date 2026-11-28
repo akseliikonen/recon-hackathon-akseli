@@ -2,7 +2,7 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Briefing } from "./screens/Briefing";
 import { EntrySetup } from "./screens/EntrySetup";
 import { Compare } from "./screens/Report";
-import { Simple } from "./screens/Simple";
+import { Explore } from "./screens/Explore";
 import { Setup } from "./screens/Setup";
 import { Start } from "./screens/Start";
 import { AppShell } from "./shell/AppShell";
@@ -63,7 +63,7 @@ function Screens() {
     case "entry":
       return <EntrySetup />;
     case "war-room":
-      return <Simple />;
+      return <Explore />;
     case "compare":
       return <Compare />;
     default:

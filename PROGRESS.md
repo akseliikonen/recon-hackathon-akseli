@@ -3,7 +3,7 @@ STATUS: DONE (demo scope of PROMPT_UPDATE_2)
 ## HANDOFF (last updated: 2026-11-29 01:45, branch akseli/sim-continue)
 
 Live demo: https://akseliikonen.github.io/recon-hackathon-akseli/ (public) · https://claude.ai/artifact/UZLiPztDKNMBtaX1Ve4GA2 (Claude artifact) · see `DEMO.md`.
-Binding: `PROMPT_UPDATE_4.md` (extreme simplicity: options → possible futures; no numbers; `src/app/screens/Simple.tsx` is the main view, `Explore.tsx` kept unused) > `PROMPT_UPDATE_3.md` (radical simplification) > `PROMPT_UPDATE_2.md` > `PROMPT_UPDATE.md` > `PROMPT.md`. Pre-simplification UI is recoverable at git tag `pre-pu3-ui`.
+Binding: `PROMPT_UPDATE_3.md` (radical simplification) > `PROMPT_UPDATE_2.md` > `PROMPT_UPDATE.md` > `PROMPT.md`. Pre-simplification UI is recoverable at git tag `pre-pu3-ui`.
 
 PROMPT_UPDATE_3 done:
 - Strategic Setup (`src/app/screens/Setup.tsx`): Thansen, organisational knowledge, strategic question, one button; data sources and "Advanced setup" (old Start) behind details.
