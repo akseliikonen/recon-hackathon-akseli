@@ -14,3 +14,4 @@ export {
 export * as model from "./model";
 export * from "./llm/client";
 export * from "./llm/repair";
+export * from "./agents";
