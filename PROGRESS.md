@@ -1,6 +1,6 @@
 ## HANDOFF
 
-The original repo integrates the simulation engine, model, agent team, data packs and the Start, Briefing and Entry Setup screens from build commit `51bafbe`. The evidence import from `9e36906` is included in the runtime packs. Source branches and their full history are available under [build-source branches](https://github.com/niilohelkearo/recon-hackathon/branches/all?query=build-source).
+The original repo integrates the simulation engine, model, agent team, data packs and the Start, Briefing and Entry Setup screens from build commit `4154e76`. The evidence and store-opening calibration through `22b7f52` are in the runtime packs. The [three-minute board rehearsal](demo/README.md) and [prepared first-year comparison](demo/finland-entry.md) are available offline. Source branches and their full history are available under [build-source branches](https://github.com/niilohelkearo/recon-hackathon/branches/all?query=build-source).
 
 The report engine supports trajectory comparison, decision memos and Markdown export. The multi-round simulation CLI, war room and comparison screens are still in progress. The integrated API serves health, catalog, game creation and entry preview. Several round and report endpoints return HTTP 501 pending engine wiring. The earlier API snapshot and the pipeline and report work-in-progress snapshots are available on their respective source branches. The [build plan](docs/plans/recon-build-plan.md) tracks the remaining work.
 
