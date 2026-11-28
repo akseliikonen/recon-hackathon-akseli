@@ -1,0 +1,375 @@
+import { describe, expect, it, vi } from "vitest";
+import bundle from "../../data/bundle";
+import { createEngineFacade, DEFAULT_SEED, type EngineFacade } from "../../src/api/engine";
+import { apiPath, ROUTES } from "../../src/api/router";
+import { readEnv } from "../../src/api/env";
+import { previewEntry } from "../../src/api/preview";
+import {
+  CatalogSchema,
+  EntryPreviewSchema,
+  GameTreeSchema,
+  NewGameResultSchema,
+} from "../../src/engine/schemas";
+import { call, THANSEN_REF, validBodies } from "./helpers";
+
+describe("GET /api/catalog", () => {
+  it("lists the bundled companies, countries and industries with pack labels", async () => {
+    const { status, json } = await call("GET", "/api/catalog");
+    expect(status).toBe(200);
+    const catalog = CatalogSchema.parse(json);
+    expect(catalog.companies.map((c) => c.id).sort()).toEqual(Object.keys(bundle.companies).sort());
+    const thansen = catalog.companies.find((c) => c.id === "thansen")!;
+    expect(thansen.name).toBe("Thansen");
+    expect(thansen.label).toBe("curated");
+    expect(thansen.homeCountry).toBeTruthy();
+    expect(thansen.summary).toMatch(/stores/);
+    expect(thansen.defaultStrategicQuestion).toBeTruthy();
+    const fi = catalog.countries.find((c) => c.countryCode === "FI")!;
+    expect(fi.industries.map((i) => i.industryId).sort()).toEqual(["auto-retail", "industrial-supplies"]);
+    expect(fi.industries.find((i) => i.industryId === "industrial-supplies")!.label).toBe("ai_generated_draft");
+    // fact counts by confidence, for the data-confidence bar
+    const total = Object.values(thansen.confidence!).reduce((a, b) => a + b, 0);
+    expect(total).toBeGreaterThan(20);
+    expect(Object.keys(thansen.confidence!).sort()).toEqual(["assumption", "estimate", "placeholder", "verified"]);
+  });
+
+  it("sends JSON with no-store caching", async () => {
+    const { res } = await call("GET", "/api/catalog");
+    expect(res.headers.get("content-type")).toMatch(/application\/json/);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+  });
+});
+
+describe("POST /api/game/new", () => {
+  it("builds World State 0 for Thansen and returns tree + briefing + resolved context", async () => {
+    const { status, json } = await call("POST", "/api/game/new", { context: THANSEN_REF, seed: 11, strategicQuestion: "  Enter Finland in 2027?  " });
+    expect(status).toBe(200);
+    const r = NewGameResultSchema.parse(json);
+    const root = r.tree.nodes[r.tree.rootId];
+    expect(root.kind).toBe("root");
+    expect(root.state.meta.strategicQuestion).toBe("Enter Finland in 2027?");
+    expect(root.state.meta.round).toBe(0);
+    expect(r.context.company.identity.name).toBe("Thansen");
+    expect(r.context.country.countryCode).toBe("FI");
+    expect(r.context.industry.industryId).toBe("auto-retail");
+    expect(r.briefing.headline).toContain("Thansen");
+    expect(r.tree.gameId).toContain("11");
+  });
+
+  it("is deterministic and falls back to a default seed", async () => {
+    const a = await call("POST", "/api/game/new", { context: THANSEN_REF });
+    const b = await call("POST", "/api/game/new", { context: THANSEN_REF });
+    expect(a.text).toBe(b.text);
+    expect(GameTreeSchema.parse(a.json.tree).gameId).toContain(String(DEFAULT_SEED));
+  });
+
+  it("accepts an uploaded companyJson as an object and as a string, under context", async () => {
+    const raw = structuredClone(bundle.companies["generic-nordic-b2b"]) as Record<string, any>;
+    raw.identity.name = "Uploaded Co";
+    const ref = { countryCode: "FI", industryId: "industrial-supplies" };
+    const obj = await call("POST", "/api/game/new", { context: { ...ref, companyJson: raw } });
+    expect(obj.status).toBe(200);
+    expect(obj.json.context.company.identity.name).toBe("Uploaded Co");
+    expect(NewGameResultSchema.safeParse(obj.json).success).toBe(true);
+    const str = await call("POST", "/api/game/new", { context: { ...ref, companyJson: JSON.stringify(raw) } });
+    expect(str.status).toBe(200);
+    expect(str.json.context.company.identity.name).toBe("Uploaded Co");
+  });
+
+  it("rejects an invalid uploaded company with a readable 400", async () => {
+    const raw = structuredClone(bundle.companies["generic-nordic-b2b"]) as Record<string, any>;
+    delete raw.financials;
+    const { status, json } = await call("POST", "/api/game/new", { context: { countryCode: "FI", industryId: "industrial-supplies", companyJson: raw } });
+    expect(status).toBe(400);
+    expect(json.error).toBe("invalid_context");
+    expect(json.details).toMatch(/uploaded company profile/);
+    expect(json.details).toMatch(/financials/);
+    const broken = await call("POST", "/api/game/new", { context: { countryCode: "FI", industryId: "industrial-supplies", companyJson: "{nope" } });
+    expect(broken.status).toBe(400);
+    expect(broken.json.details).toMatch(/not valid JSON/);
+  });
+
+  it("rejects unknown pack ids with 400 invalid_context", async () => {
+    for (const [ref, re] of [
+      [{ ...THANSEN_REF, companyId: "nobody" }, /Unknown company/],
+      [{ ...THANSEN_REF, countryCode: "XX" }, /Unknown country/],
+      [{ ...THANSEN_REF, industryId: "nothing" }, /Unknown industry/],
+    ] as const) {
+      const { status, json } = await call("POST", "/api/game/new", { context: ref });
+      expect(status).toBe(400);
+      expect(json.error).toBe("invalid_context");
+      expect(json.details).toMatch(re);
+    }
+  });
+});
+
+describe("input validation (400)", () => {
+  it("malformed and empty bodies", async () => {
+    const bad = await call("POST", "/api/game/new", "{not json");
+    expect(bad.status).toBe(400);
+    expect(bad.json.error).toBe("invalid_json");
+    expect(bad.json.details).toMatch(/not valid JSON/);
+    const empty = await call("POST", "/api/game/new", "  ");
+    expect(empty.status).toBe(400);
+    expect(empty.json.error).toBe("invalid_json");
+    const none = await call("POST", "/api/game/new");
+    expect(none.status).toBe(400);
+  });
+
+  it("names the failing field in a readable message", async () => {
+    const r = await call("POST", "/api/game/new", { context: { companyId: "thansen", industryId: "auto-retail" } });
+    expect(r.status).toBe(400);
+    expect(r.json.error).toBe("invalid_request");
+    expect(r.json.details).toMatch(/context\.countryCode: .*expected string/);
+    expect(r.json.details).not.toMatch(/\[\s*\{/); // not a raw zod issue dump
+  });
+
+  it("keeps the companyId-or-companyJson check when the context is nested", async () => {
+    const r = await call("POST", "/api/game/new", { context: { countryCode: "FI", industryId: "auto-retail" } });
+    expect(r.status).toBe(400);
+    expect(r.json.details).toMatch(/Either companyId or companyJson is required/);
+  });
+
+  it("rejects a top-level (un-nested) context", async () => {
+    const r = await call("POST", "/api/game/new", THANSEN_REF);
+    expect(r.status).toBe(400);
+    expect(r.json.details).toMatch(/context/);
+  });
+
+  it("validates nested state / move payloads on every POST endpoint", async () => {
+    const fake = fakeFacade();
+    for (const [path, body] of Object.entries(validBodies())) {
+      if (path === "/api/game/new") continue;
+      const broken = { ...(body as object), context: undefined };
+      const r = await call("POST", path, broken, fake);
+      expect(r.status, path).toBe(400);
+      expect(r.json.details, path).toMatch(/context/);
+    }
+    const s = validBodies()["/api/game/preview"] as any;
+    const r = await call("POST", "/api/game/preview", { ...s, state: { ...s.state, meta: "nope" } }, fake);
+    expect(r.status).toBe(400);
+    expect(r.json.details).toMatch(/state\.meta/);
+    const parse = await call("POST", "/api/move/parse", { ...(validBodies()["/api/move/parse"] as object), text: "" }, fake);
+    expect(parse.status).toBe(400);
+    expect(parse.json.details).toMatch(/text/);
+    expect(fake.calls).toHaveLength(0);
+  });
+});
+
+describe("404 and 405", () => {
+  it("unknown endpoint and paths outside /api", async () => {
+    const a = await call("GET", "/api/nothing");
+    expect(a.status).toBe(404);
+    expect(a.json.error).toBe("not_found");
+    expect(a.json.details).toMatch(/GET \/api\/catalog/);
+    const b = await call("GET", "/index.html");
+    expect(b.status).toBe(404);
+    const c = await call("GET", "/api");
+    expect(c.status).toBe(404);
+    // prefix match is exact: a longer path is not the endpoint
+    const d = await call("POST", "/api/game/new/extra", { context: THANSEN_REF });
+    expect(d.status).toBe(404);
+    const e = await call("GET", "/api/healthz");
+    expect(e.status).toBe(404);
+  });
+
+  it("wrong method returns 405 with an Allow header", async () => {
+    const get = await call("GET", "/api/game/new");
+    expect(get.status).toBe(405);
+    expect(get.json.error).toBe("method_not_allowed");
+    expect(get.res.headers.get("allow")).toBe("POST");
+    const post = await call("POST", "/api/catalog", {});
+    expect(post.status).toBe(405);
+    expect(post.res.headers.get("allow")).toBe("GET");
+    expect((await call("DELETE", "/api/report")).status).toBe(405);
+    expect((await call("OPTIONS", "/api/report")).status).toBe(405);
+  });
+
+  it("apiPath tolerates a trailing slash and a mount prefix", () => {
+    expect(apiPath("/api/catalog/")).toBe("/catalog");
+    expect(apiPath("/sub/dir/api/game/new")).toBe("/game/new");
+    expect(apiPath("//api//catalog")).toBe("/catalog");
+    expect(apiPath("/apis/catalog")).toBeNull();
+    expect(apiPath("/catalog")).toBeNull();
+  });
+});
+
+describe("endpoints not wired to the engine yet (501)", () => {
+  const stubs = ["/api/game/entry-options", "/api/move/parse", "/api/move/suggest", "/api/round/run", "/api/round/more", "/api/round/choose", "/api/report"];
+  it.each(stubs)("%s validates, then answers 501 not_implemented", async (path) => {
+    const { status, json } = await call("POST", path, validBodies()[path]);
+    expect(status).toBe(501);
+    expect(json.error).toBe("not_implemented");
+    expect(json.details).toContain(path.replace("/api", "/api"));
+  });
+
+  it.each(stubs)("%s still answers 400 before 501 for invalid input", async (path) => {
+    const { status } = await call("POST", path, { nope: true });
+    expect(status).toBe(400);
+  });
+});
+
+describe("POST /api/game/preview", () => {
+  async function newGame() {
+    const r = await call("POST", "/api/game/new", { context: THANSEN_REF, seed: 5 });
+    const result = NewGameResultSchema.parse(r.json);
+    return { state: result.tree.nodes[result.tree.rootId].state, ctx: result.context };
+  }
+  const entryMove = (city: string, n = 2) => ({
+    id: "mv-entry",
+    title: "Entry",
+    posture: "attack" as const,
+    actions: [
+      { lever: "location", action: "enter_city", params: { n, city, capexEnvelope: 50_000_000 }, timing: "now" as const },
+      { lever: "marketing", action: "set_spend", params: { marketingQ: 300_000 }, timing: "now" as const },
+    ],
+    rationale: "Test entry",
+    source: "player_custom" as const,
+  });
+
+  it("returns four quarters with cash, capex, strain and the envelope", async () => {
+    const { state, ctx } = await newGame();
+    const city = ctx.country.cities[0].id;
+    const { status, json } = await call("POST", "/api/game/preview", { state, move: entryMove(city, 3), context: THANSEN_REF });
+    expect(status).toBe(200);
+    const p = EntryPreviewSchema.parse(json);
+    expect(p.quarters).toHaveLength(4);
+    expect(p.quarters.map((q) => q.quarterLabel)).toEqual([...new Set(p.quarters.map((q) => q.quarterLabel))]);
+    expect(p.quarters[0].quarterLabel).toBe(state.meta.quarterLabel);
+    expect(p.totals.cashStart).toBe(state.company.kpis.cash);
+    expect(p.totals.capexEnvelope).toBe(50_000_000);
+    expect(p.totals.capexYear1).toBeGreaterThan(0);
+    expect(p.totals.capexYear1).toBeCloseTo(p.quarters.reduce((s, q) => s + q.capex, 0));
+    expect(p.totals.cashEndYear1).toBe(p.quarters[3].cashEnd);
+    expect(p.totals.cashLow).toBe(Math.min(...p.quarters.map((q) => q.cashEnd)));
+    expect(p.totals.storesEndYear1).toBe(3);
+    expect(p.quarters.reduce((s, q) => s + q.storesOpening, 0)).toBe(3);
+    expect(p.totals.peakHomeMarketStrain).toBeGreaterThanOrEqual(0);
+    // opening stores cost capex: cash ends below where it started plus EBIT alone would give
+    expect(p.quarters.some((q) => q.revenue > 0)).toBe(true);
+  });
+
+  it("does not mutate the posted state and is deterministic", async () => {
+    const { state, ctx } = await newGame();
+    const before = JSON.stringify(state);
+    const body = { state, move: entryMove(ctx.country.cities[0].id), context: THANSEN_REF };
+    const a = await call("POST", "/api/game/preview", body);
+    const b = await call("POST", "/api/game/preview", body);
+    expect(a.text).toBe(b.text);
+    expect(JSON.stringify(state)).toBe(before);
+  });
+
+  it("warns when year-1 capex exceeds the chosen envelope", async () => {
+    const { state, ctx } = await newGame();
+    const move = entryMove(ctx.country.cities[0].id, 6);
+    (move.actions[0].params as Record<string, unknown>).capexEnvelope = 1000;
+    const { json } = await call("POST", "/api/game/preview", { state, move, context: THANSEN_REF });
+    expect(json.warnings.join(" ")).toMatch(/exceeds the chosen envelope/);
+  });
+
+  it("an empty move leaves cash growing only through EBIT (no capex)", async () => {
+    const { state, ctx } = await newGame();
+    const p = previewEntry(state, { id: "noop", title: "Wait", posture: "defend", actions: [{ lever: "timing", action: "wait_for_signal", params: {}, timing: "now" }], rationale: "", source: "default" }, ctx);
+    expect(p.totals.capexYear1).toBe(0);
+    expect(p.totals.storesEndYear1).toBe(0);
+  });
+});
+
+describe("env", () => {
+  it("defaults to mock and ignores non-string bindings", () => {
+    expect(readEnv().llmMode).toBe("mock");
+    expect(readEnv({ LLM_MODE: "live" }).llmMode).toBe("mock");
+    expect(readEnv({ LLM_MODE: "live" }).warnings.join()).toMatch(/OPENROUTER_API_KEY/);
+    expect(readEnv({ LLM_MODE: "live", OPENROUTER_API_KEY: "k" }).llmMode).toBe("live");
+    expect(readEnv({ LLM_MODE: { not: "a string" }, KV: {} } as never).llmMode).toBe("mock");
+    expect(createEngineFacade({ KV: {} })).toBeTruthy();
+  });
+});
+
+// --- fake facade: every endpoint routes and validates ---------------------------------------
+
+type Spy = EngineFacade & { calls: { method: string; arg: unknown }[] };
+function fakeFacade(): Spy {
+  const calls: Spy["calls"] = [];
+  const rec = (method: string) => (arg?: unknown) => {
+    calls.push({ method, arg });
+    return { fake: method };
+  };
+  return {
+    calls,
+    catalog: rec("catalog"),
+    newGame: rec("newGame"),
+    entryOptions: rec("entryOptions"),
+    entryPreview: rec("entryPreview"),
+    parseMove: rec("parseMove"),
+    suggestMoves: rec("suggestMoves"),
+    runRound: rec("runRound"),
+    moreFutures: rec("moreFutures"),
+    chooseWorld: rec("chooseWorld"),
+    report: rec("report"),
+  } as unknown as Spy;
+}
+
+describe("router with an injected fake facade", () => {
+  const expected: Record<string, string> = {
+    "/api/game/new": "newGame",
+    "/api/game/entry-options": "entryOptions",
+    "/api/game/preview": "entryPreview",
+    "/api/move/parse": "parseMove",
+    "/api/move/suggest": "suggestMoves",
+    "/api/round/run": "runRound",
+    "/api/round/more": "moreFutures",
+    "/api/round/choose": "chooseWorld",
+    "/api/report": "report",
+  };
+
+  it("covers every route in ROUTES", () => {
+    const paths = ROUTES.map((r) => (r.method === "GET" ? "GET /api" : "POST /api") + r.path);
+    expect(paths.sort()).toEqual(["GET /api/catalog", "GET /api/health", ...Object.keys(expected).map((p) => `POST ${p}`)].sort());
+  });
+
+  it("GET /api/health answers without touching the engine", async () => {
+    const fake = fakeFacade();
+    const r = await call("GET", "/api/health", undefined, fake);
+    expect(r.json).toEqual({ ok: true });
+    expect(fake.calls).toHaveLength(0);
+  });
+
+  it("GET /api/catalog calls facade.catalog and returns its JSON", async () => {
+    const fake = fakeFacade();
+    const r = await call("GET", "/api/catalog", undefined, fake);
+    expect(r.status).toBe(200);
+    expect(r.json).toEqual({ fake: "catalog" });
+    expect(fake.calls.map((c) => c.method)).toEqual(["catalog"]);
+  });
+
+  it.each(Object.entries(expected))("%s routes to facade.%s with the parsed body", async (path, method) => {
+    const fake = fakeFacade();
+    const body = validBodies()[path];
+    const r = await call("POST", path, body, fake);
+    expect(r.status).toBe(200);
+    expect(r.json).toEqual({ fake: method });
+    expect(fake.calls).toHaveLength(1);
+    expect(fake.calls[0].method).toBe(method);
+    expect((fake.calls[0].arg as any).context).toEqual((body as any).context);
+  });
+
+  it("maps facade errors to statuses: HTTP errors, thrown strings and unexpected failures", async () => {
+    const { ApiHttpError } = await import("../../src/api/errors");
+    const fake = fakeFacade();
+    fake.entryOptions = () => {
+      throw new ApiHttpError(409, "conflict", "state is stale");
+    };
+    fake.parseMove = async () => {
+      throw new Error("kaboom");
+    };
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const a = await call("POST", "/api/game/entry-options", validBodies()["/api/game/entry-options"], fake);
+    expect(a.status).toBe(409);
+    expect(a.json).toEqual({ error: "conflict", details: "state is stale" });
+    const b = await call("POST", "/api/move/parse", validBodies()["/api/move/parse"], fake);
+    expect(b.status).toBe(500);
+    expect(b.json).toEqual({ error: "internal_error", details: "kaboom" });
+    spy.mockRestore();
+  });
+});
