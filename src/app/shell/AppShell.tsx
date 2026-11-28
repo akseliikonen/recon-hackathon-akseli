@@ -239,9 +239,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (simple)
     return (
       <div className="shell shell--simple">
-        <div className="shell__top">
-          <Header game={state.game} />
-        </div>
         <main className="frame page" id="main">
           {children}
         </main>

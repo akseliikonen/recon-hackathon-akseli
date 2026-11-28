@@ -1,0 +1,34 @@
+.sm, .sm-start { font-family: var(--font-ui); color: var(--text); max-width: 980px; margin: 0 auto; padding: 48px 0 64px; display: grid; gap: 28px; }
+.sm-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+.sm-head h1, .sm-start h1 { margin: 0; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.15; font-weight: 600; }
+.sm h2 { margin: 0 0 16px; font-size: 22px; font-weight: 500; color: var(--text-2); }
+.sm-team { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 999px; overflow: hidden; flex: none; }
+.sm-team button { font: inherit; font-size: 14px; padding: 6px 14px; background: none; border: 0; color: var(--text-2); cursor: pointer; }
+.sm-team button.on { background: var(--accent); color: var(--accent-ink); }
+.sm-path { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; font-size: 15px; color: var(--text-2); }
+.sm-path button { font: inherit; background: none; border: 0; padding: 4px 8px; border-radius: 6px; color: var(--text-2); cursor: pointer; }
+.sm-path button:hover { color: var(--text); }
+.sm-path button.on { color: var(--text); background: var(--panel); }
+.sm-path em { font-style: normal; color: var(--accent); padding: 4px 8px; }
+.sm-arrow { color: var(--muted); padding: 0 2px; }
+.sm-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.sm-card { font: inherit; text-align: left; display: grid; gap: 8px; align-content: start; min-height: 130px; padding: 24px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+.sm-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.sm-card strong { font-size: 22px; line-height: 1.2; font-weight: 600; }
+.sm-card span { font-size: 16px; color: var(--text-2); line-height: 1.45; }
+.sm-card small { font-size: 13px; color: var(--accent); }
+.sm-future.top { border-color: var(--accent-line); }
+.sm-own { margin-top: 16px; }
+.sm-own input { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); }
+.sm-own input:focus { outline: none; border-color: var(--accent); }
+.sm-back, .sm-start__go { font: inherit; background: none; border: 0; color: var(--text-2); cursor: pointer; padding: 0; margin-top: 16px; }
+.sm-back:hover { color: var(--text); }
+.sm-busy { font-size: 20px; color: var(--text-2); margin: 40px 0; }
+.sm-error { color: var(--red); }
+.sm-foot { font-size: 13px; color: var(--muted); }
+.sm-start { justify-items: start; padding-top: 18vh; }
+.sm-start p { margin: 0; color: var(--text-2); font-size: 18px; }
+.sm-start__go { margin: 8px 0 0; font-size: 18px; padding: 14px 28px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.sm-start__go:hover { background: var(--accent-hover); }
+@media (prefers-reduced-motion: reduce) { .sm-card { transition: none; } .sm-card:hover { transform: none; } }
+.sm-path em.sm-dec { color: var(--muted); }
