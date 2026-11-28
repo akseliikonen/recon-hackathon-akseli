@@ -1,0 +1,2097 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "meta": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "enum": [
+            "curated",
+            "ai_generated_draft"
+          ]
+        },
+        "updatedAt": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version",
+        "label",
+        "updatedAt"
+      ],
+      "additionalProperties": false
+    },
+    "countryCode": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string"
+    },
+    "languages": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "estimate",
+            "assumption",
+            "placeholder"
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "fact",
+            "user_provided",
+            "inferred",
+            "assumption"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "asOf": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "confidence",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "macro": {
+      "type": "object",
+      "properties": {
+        "gdp": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "gdpGrowthPct": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "inflationPct": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "interestRatePct": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "consumerConfidence": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "unemploymentPct": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "gdp",
+        "gdpGrowthPct",
+        "inflationPct",
+        "interestRatePct",
+        "consumerConfidence"
+      ],
+      "additionalProperties": false
+    },
+    "taxes": {
+      "type": "object",
+      "properties": {
+        "vatPct": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "corporateTaxPct": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "vatPct",
+        "corporateTaxPct"
+      ],
+      "additionalProperties": false
+    },
+    "labour": {
+      "type": "object",
+      "properties": {
+        "collectiveAgreements": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "typicalMonthlyWage": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "employerCostPct": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "holidayPay": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "notes": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "string"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "collectiveAgreements",
+        "typicalMonthlyWage",
+        "employerCostPct",
+        "holidayPay"
+      ],
+      "additionalProperties": false
+    },
+    "regulation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string",
+            "enum": [
+              "permits",
+              "consumer_protection",
+              "language",
+              "competition",
+              "labour",
+              "tax",
+              "environment",
+              "product",
+              "other"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "flag": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "area",
+          "title",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "consumer": {
+      "type": "object",
+      "properties": {
+        "traits": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "onlineShoppingPct": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "paymentPreferences": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "traits",
+        "onlineShoppingPct"
+      ],
+      "additionalProperties": false
+    },
+    "seasonality": {
+      "type": "object",
+      "properties": {
+        "value": {
+          "type": "string"
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "verified",
+            "estimate",
+            "assumption",
+            "placeholder"
+          ]
+        },
+        "provenance": {
+          "type": "string",
+          "enum": [
+            "fact",
+            "user_provided",
+            "inferred",
+            "assumption"
+          ]
+        },
+        "source": {
+          "type": "string"
+        },
+        "asOf": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "confidence",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "cities": {
+      "minItems": 1,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "region": {
+            "type": "string"
+          },
+          "population": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "retailCentres": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "rentIndex": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "catchmentPopulation": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "region",
+          "population",
+          "retailCentres",
+          "rentIndex"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "media": {
+      "type": "object",
+      "properties": {
+        "outlets": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        },
+        "baselineSentiment": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "confidence": {
+              "type": "string",
+              "enum": [
+                "verified",
+                "estimate",
+                "assumption",
+                "placeholder"
+              ]
+            },
+            "provenance": {
+              "type": "string",
+              "enum": [
+                "fact",
+                "user_provided",
+                "inferred",
+                "assumption"
+              ]
+            },
+            "source": {
+              "type": "string"
+            },
+            "asOf": {
+              "type": "string"
+            },
+            "notes": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "value",
+            "confidence",
+            "provenance"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "outlets"
+      ],
+      "additionalProperties": false
+    },
+    "trustedSources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "statistics",
+              "registry",
+              "media",
+              "company",
+              "regulator",
+              "industry",
+              "research",
+              "other"
+            ]
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "analogies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "entrant": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "sector": {
+            "type": "string"
+          },
+          "year": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "entryMode": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "whatHappened": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "incumbentReaction": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "outcome": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "mixed",
+                  "failure",
+                  "unknown"
+                ]
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "lessons": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "baseRateIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "entrant",
+          "origin",
+          "sector",
+          "year",
+          "entryMode",
+          "whatHappened",
+          "incumbentReaction",
+          "outcome",
+          "lessons"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stakeholders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "competitor",
+              "customer",
+              "partner",
+              "regulator",
+              "public",
+              "internal",
+              "environment"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "red",
+              "green",
+              "blue_internal",
+              "white"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "posture": {
+            "type": "string",
+            "enum": [
+              "passive",
+              "watchful",
+              "defensive",
+              "aggressive",
+              "cooperative"
+            ]
+          },
+          "reactionStyle": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "string"
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "incentives": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "weight": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "metric": {
+                      "type": "string"
+                    },
+                    "direction": {
+                      "type": "string",
+                      "enum": [
+                        "maximize",
+                        "minimize",
+                        "maintain"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "text"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "confidence": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "estimate",
+                  "assumption",
+                  "placeholder"
+                ]
+              },
+              "provenance": {
+                "type": "string",
+                "enum": [
+                  "fact",
+                  "user_provided",
+                  "inferred",
+                  "assumption"
+                ]
+              },
+              "source": {
+                "type": "string"
+              },
+              "asOf": {
+                "type": "string"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "value",
+              "confidence",
+              "provenance"
+            ],
+            "additionalProperties": false
+          },
+          "resources": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "verified",
+                    "estimate",
+                    "assumption",
+                    "placeholder"
+                  ]
+                },
+                "provenance": {
+                  "type": "string",
+                  "enum": [
+                    "fact",
+                    "user_provided",
+                    "inferred",
+                    "assumption"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "asOf": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "confidence",
+                "provenance"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kpis": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                },
+                "confidence": {
+                  "type": "string",
+                  "enum": [
+                    "verified",
+                    "estimate",
+                    "assumption",
+                    "placeholder"
+                  ]
+                },
+                "provenance": {
+                  "type": "string",
+                  "enum": [
+                    "fact",
+                    "user_provided",
+                    "inferred",
+                    "assumption"
+                  ]
+                },
+                "source": {
+                  "type": "string"
+                },
+                "asOf": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "value",
+                "confidence",
+                "provenance"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "visibility": {
+            "type": "string",
+            "enum": [
+              "public",
+              "counterparty",
+              "regulator",
+              "internal",
+              "full"
+            ]
+          },
+          "actionMenu": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "triggers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "when": {
+                  "$ref": "#/$defs/__schema0"
+                },
+                "reason": {
+                  "type": "string"
+                },
+                "priority": {
+                  "type": "number",
+                  "enum": [
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "when",
+                "reason",
+                "priority"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "agentId": {
+            "type": "string"
+          },
+          "initialRelationship": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "group",
+          "description",
+          "posture",
+          "reactionStyle",
+          "incentives",
+          "resources",
+          "visibility",
+          "actionMenu",
+          "triggers"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "meta",
+    "countryCode",
+    "name",
+    "currency",
+    "languages",
+    "macro",
+    "taxes",
+    "labour",
+    "regulation",
+    "consumer",
+    "seasonality",
+    "cities",
+    "media",
+    "trustedSources",
+    "analogies",
+    "stakeholders"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "__schema0": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "op": {
+              "type": "string",
+              "enum": [
+                "<",
+                "<=",
+                ">",
+                ">=",
+                "==",
+                "!=",
+                "contains"
+              ]
+            },
+            "value": {
+              "type": [
+                "number",
+                "string",
+                "boolean"
+              ]
+            },
+            "measure": {
+              "type": "string",
+              "enum": [
+                "value",
+                "delta",
+                "deltaPct"
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "op",
+            "value"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "changedBy": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "path",
+            "changedBy"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "changedTo": {
+              "type": [
+                "number",
+                "string",
+                "boolean"
+              ]
+            }
+          },
+          "required": [
+            "path",
+            "changedTo"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "all": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              }
+            }
+          },
+          "required": [
+            "all"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "any": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema0"
+              }
+            }
+          },
+          "required": [
+            "any"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "not": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "required": [
+            "not"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "title": "Country pack (data/countries/<CC>/country.json)"
+}

@@ -1,0 +1,713 @@
+{
+  "meta": {
+    "id": "thansen",
+    "version": "0.1.0",
+    "label": "curated",
+    "updatedAt": "2026-11-28",
+    "title": "Thansen (hypothetical Finland entry)",
+    "description": "Public facts about Thansen as of 2025/26 plus clearly marked placeholders. The Finland entry is hypothetical."
+  },
+  "identity": {
+    "name": "Thansen",
+    "hq": {
+      "value": "Middelfart, Denmark",
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    "homeCountry": {
+      "value": "DK",
+      "confidence": "verified",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    "founded": {
+      "value": 1991,
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    "ownership": {
+      "value": "Privately owned; founder and CEO Bent Jensen",
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    "description": {
+      "value": "Danish retail chain for car parts and accessories, tyres and wheels, scooters and mopeds, bicycles, phone accessories and outdoor gear; mostly consumer motorists.",
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    "industryIds": [
+      "auto-retail"
+    ]
+  },
+  "currency": "EUR",
+  "homeMarkets": [
+    {
+      "countryCode": "DK",
+      "name": "Denmark",
+      "stores": {
+        "value": 86,
+        "confidence": "estimate",
+        "provenance": "fact",
+        "source": "thansen-annual"
+      },
+      "revenueSharePct": {
+        "value": 52,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Revenue split by country is not public; guessed from store counts and price levels."
+      },
+      "notes": "Home market"
+    },
+    {
+      "countryCode": "NO",
+      "name": "Norway",
+      "stores": {
+        "value": 53,
+        "confidence": "estimate",
+        "provenance": "fact",
+        "source": "thansen-annual"
+      },
+      "revenueSharePct": {
+        "value": 30,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Guess; see Denmark."
+      }
+    },
+    {
+      "countryCode": "SE",
+      "name": "Sweden",
+      "stores": {
+        "value": 33,
+        "confidence": "estimate",
+        "provenance": "fact",
+        "source": "thansen-annual"
+      },
+      "revenueSharePct": {
+        "value": 18,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Guess; see Denmark."
+      },
+      "notes": "Expansion target: 40 stores by end of 2026, about 100 long-term."
+    }
+  ],
+  "financials": {
+    "revenueAnnual": {
+      "value": 415000000,
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual",
+      "notes": "Revenue 2025 DKK 3.1bn at ~7.46 DKK/EUR, +14%."
+    },
+    "revenueGrowthPct": {
+      "value": 14,
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual",
+      "notes": "2026 outlook: up to +15%."
+    },
+    "grossMarginPct": {
+      "value": 37,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Not published; chosen so that revenue per store x gross margin - store costs reproduces the stated profit."
+    },
+    "ebitAnnual": {
+      "value": 31000000,
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual",
+      "notes": "Mid-point of the 2026 outlook for pre-tax profit DKK 220-240M (~EUR 31M); used as EBIT proxy."
+    },
+    "cash": {
+      "value": 45000000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Freely available group cash for new ventures after the Sweden programme; not published."
+    },
+    "debtCapacity": {
+      "value": 50000000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "About 1.5x EBITDA headroom; not published."
+    },
+    "outlook": {
+      "value": "2026: growth up to +15%, pre-tax profit DKK 220-240M",
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    "fiscalYear": "2025"
+  },
+  "storeEconomics": {
+    "revenuePerStoreAnnual": {
+      "value": 2400000,
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "source": "thansen-annual",
+      "notes": "Revenue / stores = EUR 415M / 172 = EUR 2.41M (includes e-commerce and mail order)."
+    },
+    "staffPerStore": {
+      "value": 11,
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "source": "thansen-annual",
+      "notes": "Employees / stores = 1,900 / 172 = 11 (includes logistics, e-commerce and HQ)."
+    },
+    "capexPerStore": {
+      "value": 1800000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Fit-out ~0.9M, opening inventory ~0.7M, IT/signage/launch ~0.2M; not published."
+    },
+    "opexPerStoreAnnual": {
+      "value": 260000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "EXCLUDES staff: rent, utilities, other running costs. Cross-check: 2.4M x 37% GM = 0.89M; minus staff 11 x ~EUR 41k = 0.45M; minus 0.26M = 0.18M (~7.4% EBIT)."
+    }
+  },
+  "employees": {
+    "value": 1900,
+    "confidence": "estimate",
+    "provenance": "fact",
+    "source": "thansen-annual"
+  },
+  "channels": {
+    "value": [
+      "stores",
+      "e-commerce",
+      "mail order"
+    ],
+    "confidence": "estimate",
+    "provenance": "fact",
+    "source": "thansen-annual"
+  },
+  "channelIds": [
+    "stores",
+    "ecommerce"
+  ],
+  "assortment": {
+    "categories": {
+      "value": [
+        "Car parts and accessories",
+        "Tyres and wheels",
+        "Scooters and mopeds",
+        "Bicycles",
+        "Phone accessories",
+        "Outdoor gear"
+      ],
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    "privateLabelPct": {
+      "value": 10,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Share of assortment sold under own brands; not published."
+    },
+    "services": {
+      "value": [
+        "Tyre fitting (about 1,800 tyres on wheels per day)",
+        "Click and collect (assumed)"
+      ],
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual",
+      "notes": "Fitting figure is public; click and collect is assumed."
+    }
+  },
+  "capabilities": [
+    {
+      "id": "tyre-fitting",
+      "value": "Own tyre fitting line mounting about 1,800 tyres on wheels per day",
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    {
+      "id": "multi-country-rollout",
+      "value": "Proven store roll-out in Norway and Sweden (Nordic retail park format)",
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    {
+      "id": "e-commerce-mail-order",
+      "value": "E-commerce and mail-order channels already in operation",
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "thansen-annual"
+    },
+    {
+      "id": "founder-led-decisions",
+      "value": "Owner-led, fast decision-making",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    },
+    {
+      "id": "danish-dc-logistics",
+      "value": "Central warehouse in Denmark serving the Nordic stores (assumed Middelfart)",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "sweden-priority",
+      "value": "Sweden roll-out (40 stores by end 2026, ~100 long-term) competes for capital, management and logistics",
+      "confidence": "estimate",
+      "provenance": "user_provided",
+      "source": "thansen-annual"
+    },
+    {
+      "id": "no-finnish-presence",
+      "value": "No Finnish brand awareness, stores, staff or supplier relationships",
+      "confidence": "estimate",
+      "provenance": "fact"
+    },
+    {
+      "id": "private-capital",
+      "value": "Privately owned: expansion is funded from cash flow and bank debt, not equity markets",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    },
+    {
+      "id": "language-labour",
+      "value": "Finnish language and retail collective-agreement requirements",
+      "confidence": "estimate",
+      "provenance": "inferred"
+    },
+    {
+      "id": "dc-distance",
+      "value": "Nearest DC is in Denmark; Finland needs sea/road freight and more buffer stock",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    }
+  ],
+  "strategicGoals": [
+    {
+      "id": "sweden-100",
+      "value": "Reach about 100 stores in Sweden long-term",
+      "confidence": "estimate",
+      "provenance": "user_provided",
+      "source": "thansen-annual"
+    },
+    {
+      "id": "growth-15",
+      "value": "Grow revenue by up to ~15% per year",
+      "confidence": "estimate",
+      "provenance": "user_provided",
+      "source": "thansen-annual"
+    },
+    {
+      "id": "tyres-wheels",
+      "value": "Strengthen the tyre and wheel business",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    }
+  ],
+  "riskAppetite": {
+    "value": "medium",
+    "confidence": "assumption",
+    "provenance": "assumption",
+    "notes": "Founder-led, but privately funded."
+  },
+  "internalPriorities": [
+    {
+      "id": "sweden-rollout",
+      "title": "Sweden roll-out",
+      "description": "Open about 7 stores in 2026 and ~10 per year after that.",
+      "capexClaimAnnual": {
+        "value": 14000000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "~8 stores x EUR 1.8M"
+      },
+      "managementLoad": {
+        "value": 3,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Bandwidth units; placeholder"
+      },
+      "deadline": "2026-12"
+    },
+    {
+      "id": "ecommerce-platform",
+      "title": "E-commerce platform upgrade",
+      "description": "Shared platform and fulfilment upgrade for all markets.",
+      "capexClaimAnnual": {
+        "value": 3000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "managementLoad": {
+        "value": 0.8,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Bandwidth units; placeholder"
+      }
+    },
+    {
+      "id": "home-modernisation",
+      "title": "Denmark and Norway store refresh",
+      "description": "Rolling refit programme for older stores.",
+      "capexClaimAnnual": {
+        "value": 4000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "managementLoad": {
+        "value": 0.5,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Bandwidth units; placeholder"
+      }
+    }
+  ],
+  "management": {
+    "bandwidth": {
+      "value": 9,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Management bandwidth in load units; internal priorities use 4.3 of 9 (strain 0.48 at start)."
+    },
+    "capexCapacityQ": {
+      "value": 6000000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Capex per quarter the organisation can absorb without strain, after the home programmes."
+    }
+  },
+  "logistics": {
+    "nearestDc": {
+      "value": "Central warehouse in Denmark (assumed Middelfart); Finland via Sweden/sea freight",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    },
+    "dcCapacityStores": {
+      "value": 250,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Total DC capacity in stores, all markets."
+    },
+    "spareCapacityStores": {
+      "value": 12,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Spare capacity for Finnish stores served from the existing DCs; beyond this a local DC is needed."
+    }
+  },
+  "entryDefaults": {
+    "supplyChain": {
+      "value": "Served from the nearest existing DC; local DC if above ~12 stores",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "brand": {
+      "value": "Thansen brand kept as is",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "staffing": {
+      "value": "Local hires under the retail collective agreement",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "marketingPctOfRevenue": {
+      "value": 8,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Percent of Finnish revenue, with a floor of ~EUR 150k per quarter for the pilot."
+    },
+    "assortmentOverlapPct": {
+      "value": 80,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Home-market assortment; ~80% overlap."
+    },
+    "management": {
+      "value": "Country manager hired locally; reports to the CEO; Danish HQ shared services",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "entryBudget": {
+      "value": 12000000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Default year-1 capex envelope: ~6 stores."
+    }
+  },
+  "stakeholders": [
+    {
+      "id": "cfo",
+      "name": "CFO",
+      "type": "internal",
+      "kind": "finance",
+      "group": "blue_internal",
+      "description": "Guards cash, financing and budget discipline across the group.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Demands stage gates; reacts quickly to losses and to covenant headroom.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "cfo-cash",
+            "text": "Keep cash above the group minimum",
+            "weight": 0.5,
+            "metric": "company.kpis.cash",
+            "direction": "maximize"
+          },
+          {
+            "id": "cfo-payback",
+            "text": "Stores must pay back within ~4 years",
+            "weight": 0.3,
+            "metric": "company.kpis.ebitQ",
+            "direction": "maximize"
+          },
+          {
+            "id": "cfo-sweden",
+            "text": "Protect the Sweden budget",
+            "weight": 0.2,
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {
+        "approvalLimit": {
+          "value": 6000000,
+          "confidence": "placeholder",
+          "provenance": "assumption",
+          "notes": "Capex the CFO can approve without the owner."
+        }
+      },
+      "visibility": "internal",
+      "actionMenu": [
+        "cfo_stage_gate",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "cfo-cash",
+          "when": {
+            "path": "company.kpis.cash",
+            "op": "<",
+            "value": 15000000
+          },
+          "reason": "Cash headroom is shrinking",
+          "priority": 1
+        },
+        {
+          "id": "cfo-loss",
+          "when": {
+            "path": "company.kpis.ebitQ",
+            "op": "<",
+            "value": -500000
+          },
+          "reason": "Sustained quarterly losses",
+          "priority": 2
+        }
+      ],
+      "agentId": "cfo"
+    },
+    {
+      "id": "coo",
+      "name": "COO and supply chain",
+      "type": "internal",
+      "kind": "operations",
+      "group": "blue_internal",
+      "description": "Runs logistics, DC capacity and service levels; serves Sweden first.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Protects service in the home markets; extends capacity only with a clear plan.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "coo-service",
+            "text": "Keep home-market service level",
+            "weight": 0.6,
+            "metric": "company.operating.serviceLevel",
+            "direction": "maximize"
+          },
+          {
+            "id": "coo-capacity",
+            "text": "Avoid capacity overload",
+            "weight": 0.4,
+            "metric": "company.operating.logisticsCapacityStores",
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "internal",
+      "actionMenu": [
+        "ops_prioritise_home",
+        "ops_expand_capacity",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "coo-capacity",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 8
+          },
+          "reason": "Finnish stores approach spare DC capacity",
+          "priority": 1
+        },
+        {
+          "id": "coo-strain",
+          "when": {
+            "path": "company.kpis.homeMarketStrain",
+            "op": ">",
+            "value": 0.9
+          },
+          "reason": "Home markets are stretched",
+          "priority": 2
+        }
+      ],
+      "agentId": "operations"
+    },
+    {
+      "id": "hr",
+      "name": "HR and country management",
+      "type": "internal",
+      "kind": "people",
+      "group": "blue_internal",
+      "description": "Hires the Finnish team, sets wages within the collective agreement, retains key people.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Slow to hire locally; competes with established employers for experienced tyre fitters.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "hr-hiring",
+            "text": "Fill positions at budgeted wages",
+            "weight": 0.6,
+            "metric": "company.kpis.staff",
+            "direction": "maximize"
+          },
+          {
+            "id": "hr-retention",
+            "text": "Retain the country manager",
+            "weight": 0.4,
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "internal",
+      "actionMenu": [
+        "people_hiring_difficulty",
+        "people_attrition",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "hr-pipeline",
+          "when": {
+            "path": "company.kpis.storesPipeline",
+            "op": ">",
+            "value": 0
+          },
+          "reason": "Stores are about to open and need staff",
+          "priority": 2
+        }
+      ],
+      "agentId": "people"
+    },
+    {
+      "id": "sales-lead",
+      "name": "Sales and category director",
+      "type": "internal",
+      "kind": "sales",
+      "group": "blue_internal",
+      "description": "Owns revenue targets and bonus; pushes volume and promotions.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Bonus is tied to revenue, so promotes volume and discounts when behind plan.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "sales-lead-revenue",
+            "text": "Hit revenue targets (bonus)",
+            "weight": 0.7,
+            "metric": "company.kpis.revenueQ",
+            "direction": "maximize"
+          },
+          {
+            "id": "sales-lead-margin",
+            "text": "Keep margin acceptable",
+            "weight": 0.3,
+            "metric": "company.kpis.grossMarginPct",
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "internal",
+      "actionMenu": [
+        "people_attrition",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "sales-behind",
+          "when": {
+            "path": "company.kpis.revenueQ",
+            "op": "<",
+            "value": 500000
+          },
+          "reason": "Revenue is behind plan",
+          "priority": 3
+        }
+      ],
+      "agentId": "people"
+    }
+  ],
+  "defaultStrategicQuestion": "How should Thansen expand into the Finnish market?",
+  "sources": [
+    {
+      "id": "thansen-annual",
+      "name": "Thansen annual reporting and press releases (2025/2026)",
+      "kind": "company"
+    },
+    {
+      "id": "recon-evidence",
+      "name": "ReCon Part 2 evidence snapshot",
+      "url": "research/recon-finland/evidence.json",
+      "kind": "research"
+    }
+  ]
+}

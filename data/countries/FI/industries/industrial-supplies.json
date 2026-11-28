@@ -1,0 +1,2762 @@
+{
+  "meta": {
+    "id": "FI/industrial-supplies",
+    "version": "0.1.0",
+    "label": "ai_generated_draft",
+    "updatedAt": "2026-11-28",
+    "title": "Finland: industrial supplies (fictional)",
+    "description": "Fictional second industry pack proving the engine is data-driven. All numbers are placeholders."
+  },
+  "industryId": "industrial-supplies",
+  "countryCode": "FI",
+  "name": "Industrial supplies and MRO distribution (fictional)",
+  "description": "Fictional B2B market: maintenance, repair and operations supplies sold through trade counters, framework contracts and online.",
+  "currency": "EUR",
+  "market": {
+    "sizeAnnual": {
+      "value": 1700000000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "growthPctYoY": {
+      "value": 2,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "priceLevelIndex": {
+      "value": 1,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "concentration": {
+      "value": "Moderately concentrated: top two hold ~30%; long tail of local distributors.",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "onlineSharePct": {
+      "value": 14,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "competitors": [
+    {
+      "id": "ferrum-trade",
+      "name": "Ferrum Trade (fictional)",
+      "type": "competitor",
+      "kind": "national_distributor",
+      "group": "red",
+      "description": "Fictional national industrial distributor with trade counters in most regions.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Defends key accounts with contract pricing and delivery promises.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "ferrum-trade-accounts",
+            "text": "Hold key accounts",
+            "weight": 0.7,
+            "direction": "maintain"
+          },
+          {
+            "id": "ferrum-trade-margin",
+            "text": "Protect contract margins",
+            "weight": 0.3,
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {
+        "cash": {
+          "value": 30000000,
+          "confidence": "placeholder",
+          "provenance": "assumption"
+        }
+      },
+      "visibility": "public",
+      "actionMenu": [
+        "price_match",
+        "undercut",
+        "open_nearby",
+        "marketing_blitz",
+        "loyalty_program",
+        "supplier_exclusivity",
+        "expand_online",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "ferrum-open",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          },
+          "reason": "A new trade-counter chain has opened",
+          "priority": 2
+        },
+        {
+          "id": "ferrum-price",
+          "when": {
+            "path": "company.kpis.priceIndex",
+            "op": "<",
+            "value": 0.95
+          },
+          "reason": "Entrant undercuts trade prices",
+          "priority": 1
+        }
+      ],
+      "revenueAnnual": {
+        "value": 400000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "stores": {
+        "value": 45,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "marketSharePct": {
+        "value": 22,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "priceIndex": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "positioning": {
+        "value": "Broad MRO range with strong key-account contracts.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "aggressiveness": {
+        "value": 0.55,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "overlap": {
+        "value": 0.8,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "cities": {
+        "value": [
+          "helsinki-region",
+          "tampere",
+          "turku",
+          "oulu",
+          "jyvaskyla"
+        ],
+        "confidence": "assumption",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "id": "bolt-and-beam",
+      "name": "Bolt & Beam (fictional)",
+      "type": "competitor",
+      "kind": "regional_chain",
+      "group": "red",
+      "description": "Fictional regional trade-counter chain focused on contractors.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Reacts through price promotions to contractors.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "bolt-and-beam-volume",
+            "text": "Contractor volume",
+            "weight": 0.6,
+            "direction": "maximize"
+          },
+          {
+            "id": "bolt-and-beam-roll-out",
+            "text": "Add counters",
+            "weight": 0.4,
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {
+        "cash": {
+          "value": 10000000,
+          "confidence": "placeholder",
+          "provenance": "assumption"
+        }
+      },
+      "visibility": "public",
+      "actionMenu": [
+        "price_match",
+        "undercut",
+        "open_nearby",
+        "marketing_blitz",
+        "loyalty_program",
+        "supplier_exclusivity",
+        "expand_online",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "bolt-open",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          },
+          "reason": "A new trade-counter chain has opened",
+          "priority": 2
+        },
+        {
+          "id": "bolt-price",
+          "when": {
+            "path": "company.kpis.priceIndex",
+            "op": "<",
+            "value": 0.95
+          },
+          "reason": "Entrant undercuts trade prices",
+          "priority": 1
+        }
+      ],
+      "revenueAnnual": {
+        "value": 150000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "stores": {
+        "value": 28,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "marketSharePct": {
+        "value": 9,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "priceIndex": {
+        "value": 0.95,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "positioning": {
+        "value": "Contractor-focused counters with cash-and-carry pricing.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "aggressiveness": {
+        "value": 0.45,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "overlap": {
+        "value": 0.7,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "cities": {
+        "value": [
+          "helsinki-region",
+          "tampere",
+          "turku"
+        ],
+        "confidence": "assumption",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "id": "industri-direkt",
+      "name": "Industri Direkt Online (fictional)",
+      "type": "competitor",
+      "kind": "online_seller",
+      "group": "red",
+      "description": "Fictional online MRO seller with next-day delivery.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Reacts instantly on price; expands assortment.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "industri-direkt-growth",
+            "text": "Online growth",
+            "weight": 0.7,
+            "direction": "maximize"
+          },
+          {
+            "id": "industri-direkt-margin",
+            "text": "Margin",
+            "weight": 0.3,
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {
+        "cash": {
+          "value": 15000000,
+          "confidence": "placeholder",
+          "provenance": "assumption"
+        }
+      },
+      "visibility": "public",
+      "actionMenu": [
+        "price_match",
+        "undercut",
+        "open_nearby",
+        "marketing_blitz",
+        "loyalty_program",
+        "supplier_exclusivity",
+        "expand_online",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "direkt-price",
+          "when": {
+            "path": "company.kpis.priceIndex",
+            "op": "<",
+            "value": 0.95
+          },
+          "reason": "Entrant prices below online sellers",
+          "priority": 1
+        }
+      ],
+      "revenueAnnual": {
+        "value": 120000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "stores": {
+        "value": 0,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "marketSharePct": {
+        "value": 8,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "priceIndex": {
+        "value": 0.9,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "positioning": {
+        "value": "Online price leader with a narrow core range.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "aggressiveness": {
+        "value": 0.4,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "overlap": {
+        "value": 0.5,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "id": "local-distributors",
+      "name": "Local distributors (aggregate, fictional)",
+      "type": "competitor",
+      "kind": "aggregate_distributors",
+      "group": "red",
+      "description": "Aggregate of small regional distributors and agents.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Relationship-driven; slow reactions.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "local-distributors-accounts",
+            "text": "Keep local accounts",
+            "weight": 1,
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "public",
+      "actionMenu": [
+        "price_match",
+        "undercut",
+        "open_nearby",
+        "marketing_blitz",
+        "loyalty_program",
+        "supplier_exclusivity",
+        "expand_online",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "localdist-open",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          },
+          "reason": "A new trade-counter chain has opened",
+          "priority": 2
+        },
+        {
+          "id": "localdist-price",
+          "when": {
+            "path": "company.kpis.priceIndex",
+            "op": "<",
+            "value": 0.95
+          },
+          "reason": "Entrant undercuts trade prices",
+          "priority": 1
+        }
+      ],
+      "revenueAnnual": {
+        "value": 450000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "stores": {
+        "value": 120,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "marketSharePct": {
+        "value": 25,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "priceIndex": {
+        "value": 1.05,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "positioning": {
+        "value": "Local service and relationships.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "aggressiveness": {
+        "value": 0.3,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "overlap": {
+        "value": 0.6,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "id": "others",
+      "name": "Others (fictional remainder)",
+      "type": "competitor",
+      "kind": "aggregate_other",
+      "group": "red",
+      "description": "Remaining sellers, incl. manufacturers' direct sales.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "No coordinated reaction.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "others-volume",
+            "text": "Own volume",
+            "weight": 1,
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "public",
+      "actionMenu": [
+        "price_match",
+        "ignore"
+      ],
+      "triggers": [],
+      "revenueAnnual": {
+        "value": 560000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "stores": {
+        "value": 80,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "marketSharePct": {
+        "value": 36,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "priceIndex": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "positioning": {
+        "value": "Fragmented.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "aggressiveness": {
+        "value": 0.2,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "overlap": {
+        "value": 0.3,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    }
+  ],
+  "customerSegments": [
+    {
+      "id": "maintenance-buyers",
+      "name": "Plant maintenance buyers",
+      "type": "customer",
+      "kind": "business_segment",
+      "group": "green",
+      "description": "Fictional maintenance departments buying consumables on framework contracts.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Slow to switch; require delivery reliability.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "maintenance-buyers-uptime",
+            "text": "Plant uptime",
+            "weight": 0.7,
+            "metric": "company.operating.serviceLevel",
+            "direction": "maximize"
+          },
+          {
+            "id": "maintenance-buyers-price",
+            "text": "Contract price",
+            "weight": 0.3,
+            "metric": "company.kpis.priceIndex",
+            "direction": "minimize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "public",
+      "actionMenu": [
+        "trial",
+        "word_of_mouth_positive",
+        "word_of_mouth_negative",
+        "switch_back",
+        "season_stockup",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "maintenance-buyers-open",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          },
+          "reason": "A new supplier is available",
+          "priority": 2
+        }
+      ],
+      "demandSharePct": {
+        "value": 45,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "priceSensitivity": {
+        "value": 0.6,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "switchingPropensity": {
+        "value": 0.15,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "channelPreference": {
+        "stores": 0.4,
+        "b2b": 0.6
+      },
+      "seasonalDemand": {
+        "year_end_push": 1.2,
+        "summer_slowdown": 0.7
+      }
+    },
+    {
+      "id": "contractors",
+      "name": "Contractors and installers",
+      "type": "customer",
+      "kind": "business_segment",
+      "group": "green",
+      "description": "Fictional small contractors buying over the counter.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Price and availability at the counter.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "contractors-price",
+            "text": "Counter price",
+            "weight": 0.5,
+            "metric": "company.kpis.priceIndex",
+            "direction": "minimize"
+          },
+          {
+            "id": "contractors-availability",
+            "text": "In-stock availability",
+            "weight": 0.5,
+            "metric": "company.operating.serviceLevel",
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "public",
+      "actionMenu": [
+        "trial",
+        "word_of_mouth_positive",
+        "word_of_mouth_negative",
+        "switch_back",
+        "season_stockup",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "contractors-open",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          },
+          "reason": "A new supplier is available",
+          "priority": 2
+        }
+      ],
+      "demandSharePct": {
+        "value": 35,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "priceSensitivity": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "switchingPropensity": {
+        "value": 0.3,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "channelPreference": {
+        "stores": 0.7,
+        "ecommerce": 0.3
+      },
+      "seasonalDemand": {
+        "year_end_push": 1.1,
+        "summer_slowdown": 0.8
+      }
+    },
+    {
+      "id": "oem-accounts",
+      "name": "OEM production accounts",
+      "type": "customer",
+      "kind": "business_segment",
+      "group": "green",
+      "description": "Fictional manufacturers buying production inputs.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Tender-based; multi-year contracts.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "oem-accounts-supply",
+            "text": "Supply security",
+            "weight": 0.8,
+            "metric": "company.operating.serviceLevel",
+            "direction": "maximize"
+          },
+          {
+            "id": "oem-accounts-price",
+            "text": "Contract price",
+            "weight": 0.2,
+            "metric": "company.kpis.priceIndex",
+            "direction": "minimize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "public",
+      "actionMenu": [
+        "trial",
+        "word_of_mouth_positive",
+        "word_of_mouth_negative",
+        "switch_back",
+        "season_stockup",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "oem-accounts-open",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          },
+          "reason": "A new supplier is available",
+          "priority": 2
+        }
+      ],
+      "demandSharePct": {
+        "value": 20,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "priceSensitivity": {
+        "value": 0.5,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "switchingPropensity": {
+        "value": 0.1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "channelPreference": {
+        "b2b": 0.8,
+        "ecommerce": 0.2
+      },
+      "seasonalDemand": {
+        "year_end_push": 1.1,
+        "summer_slowdown": 0.6
+      }
+    }
+  ],
+  "partnerTypes": [
+    {
+      "id": "industrial-landlords",
+      "name": "Industrial-park landlords (fictional)",
+      "type": "partner",
+      "kind": "landlord",
+      "group": "green",
+      "description": "Fictional owners of industrial parks and trade-counter units.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Standard leases; increases for strong tenants.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "industrial-landlords-rent",
+            "text": "Rent and occupancy",
+            "weight": 1,
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "counterparty",
+      "actionMenu": [
+        "rent_increase",
+        "rent_concession",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "ilandlords-pipe",
+          "when": {
+            "path": "company.kpis.storesPipeline",
+            "op": ">",
+            "value": 0
+          },
+          "reason": "Entrant is searching for units",
+          "priority": 1
+        }
+      ],
+      "leverage": {
+        "value": 0.5,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "dependency": {
+        "value": 0.6,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "id": "manufacturers",
+      "name": "Manufacturers and brand suppliers (fictional)",
+      "type": "partner",
+      "kind": "supplier",
+      "group": "green",
+      "description": "Fictional brand manufacturers supplying the established distributors.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Protect existing distributors; standard terms for newcomers.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "manufacturers-volume",
+            "text": "Protect distribution",
+            "weight": 0.6,
+            "direction": "maintain"
+          },
+          {
+            "id": "manufacturers-terms",
+            "text": "Stable terms",
+            "weight": 0.4,
+            "metric": "company.operating.termsSqueezePct",
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "counterparty",
+      "actionMenu": [
+        "terms_squeeze",
+        "partnership_offer",
+        "delivery_delay",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "manuf-buyer",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          },
+          "reason": "Entrant becomes a buyer",
+          "priority": 2
+        }
+      ],
+      "leverage": {
+        "value": 0.7,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "dependency": {
+        "value": 0.8,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "id": "freight-carriers",
+      "name": "Freight carriers (fictional)",
+      "type": "partner",
+      "kind": "logistics",
+      "group": "green",
+      "description": "Fictional road-freight carriers.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Price on capacity.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "freight-carriers-utilisation",
+            "text": "Utilisation",
+            "weight": 1,
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "counterparty",
+      "actionMenu": [
+        "delivery_delay",
+        "terms_squeeze",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "carriers-q4",
+          "when": {
+            "path": "environment.season",
+            "op": "==",
+            "value": "year_end_push"
+          },
+          "reason": "Year-end volumes strain capacity",
+          "priority": 2
+        }
+      ],
+      "leverage": {
+        "value": 0.4,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "dependency": {
+        "value": 0.6,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    }
+  ],
+  "otherActors": [],
+  "regulation": [
+    {
+      "id": "chemicals-handling",
+      "area": "product",
+      "title": "Chemicals and hazardous goods handling",
+      "description": {
+        "value": "Storage and sale of some consumables requires permits and training.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "flag": "compliance_review"
+    },
+    {
+      "id": "public-procurement",
+      "area": "competition",
+      "title": "Public procurement framework contracts",
+      "description": {
+        "value": "Public buyers use framework tenders (Hilma).",
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "source": "hilma"
+      }
+    }
+  ],
+  "levers": {
+    "rampCurve": {
+      "value": [
+        0.3,
+        0.5,
+        0.7,
+        0.85,
+        1
+      ],
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "B2B relationships take longer to build."
+    },
+    "matureRevenuePerStoreQ": {
+      "value": 1200000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Trade-counter revenue per quarter at competitiveness 1.0."
+    },
+    "opexPerStoreQ": {
+      "value": 110000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Excludes staff: rent ~EUR 60k, utilities, vehicle and other ~EUR 50k."
+    },
+    "rentShareOfOpex": {
+      "value": 0.55,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "capexPerStore": {
+      "value": 1100000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Fit-out and opening stock."
+    },
+    "openingLeadTimeQ": {
+      "value": 1,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "staffPerStore": {
+      "value": 8,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "hqStaff": {
+      "value": 4,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "countryHqFixedCostQ": {
+      "value": 60000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Excludes HQ staff, which are costed via staffCostPerHeadQ."
+    },
+    "staffCostPerHeadQ": {
+      "value": 11500,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Skilled trade-counter staff, loaded."
+    },
+    "priceElasticity": {
+      "value": 0.8,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "B2B buyers are less price elastic."
+    },
+    "closeStoreCost": {
+      "value": 450000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "acquisitionCostPerStore": {
+      "value": 1800000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "dcCapex": {
+      "value": 9000000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "dcOpexQ": {
+      "value": 400000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "dcCapacityStores": {
+      "value": 30,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "awareness": {
+    "initial": {
+      "value": 0.03,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "decayPerQ": {
+      "value": 0.05,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "maxGainPerQ": {
+      "value": 0.1,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "saturationSpendQ": {
+      "value": 250000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "effectMin": {
+      "value": 0.5,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "effectMax": {
+      "value": 1.2,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "nps": {
+    "initial": {
+      "value": 30,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "sensitivity": {
+      "value": 0.25,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "online": {
+    "shareParam": {
+      "value": 0.1,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "clickCollectUplift": {
+      "value": 1.15,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "marketplaceUplift": {
+      "value": 1.05,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "baseRevenueQ": {
+      "value": 200000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "marginDeltaPct": {
+      "value": -2,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "b2b": {
+    "revenuePerStoreQ": {
+      "value": 0,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "B2B is the core business; already in matureRevenuePerStoreQ."
+    },
+    "rampQuarters": {
+      "value": 4,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "marginDeltaPct": {
+      "value": 0,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "margin": {
+    "baseGmPct": {
+      "value": 30,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "priceCutGmSensitivity": {
+      "value": 0.5,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "maxPrivateLabelPct": {
+      "value": 3,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "model": {
+    "competitivenessMin": {
+      "value": 0.3,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "competitivenessMax": {
+      "value": 1.6,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "pressureWeights": {
+      "value": {
+        "passive": 0,
+        "watchful": 0.04,
+        "defensive": 0.08,
+        "aggressive": 0.2,
+        "cooperative": -0.04
+      },
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "maxCompetitorPressure": {
+      "value": 0.5,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "macroSensitivity": {
+      "consumerConfidence": {
+        "value": 0.003,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "interestRate": {
+        "value": 0.02,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    "managementLoad": {
+      "perStoreOpening": {
+        "value": 0.12,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "perActiveMove": {
+        "value": 0.2,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "entryBase": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    "strainPenaltyPctPerTenth": {
+      "value": 1.5,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "entryModes": [
+    {
+      "id": "greenfield",
+      "label": "Greenfield trade counters",
+      "description": "Open own trade counters.",
+      "capexMult": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "leadTimeQ": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "revenueSharePct": {
+        "value": 100,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "gmDeltaPct": {
+        "value": 0,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "managementLoad": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "defaultChannels": [
+        "stores",
+        "b2b"
+      ]
+    },
+    {
+      "id": "acquire",
+      "label": "Acquire a local distributor",
+      "description": "Buy a regional distributor with its accounts.",
+      "capexMult": {
+        "value": 0.3,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "leadTimeQ": {
+        "value": 2,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "revenueSharePct": {
+        "value": 100,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "gmDeltaPct": {
+        "value": -1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "managementLoad": {
+        "value": 1.8,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "upfrontCost": {
+        "value": 18000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "storesAcquired": {
+        "value": 8,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "defaultChannels": [
+        "stores",
+        "b2b"
+      ]
+    },
+    {
+      "id": "online_first",
+      "label": "Online first",
+      "description": "Start with e-commerce and key-account selling.",
+      "capexMult": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "leadTimeQ": {
+        "value": 3,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "revenueSharePct": {
+        "value": 100,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "gmDeltaPct": {
+        "value": -1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "managementLoad": {
+        "value": 0.6,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "upfrontCost": {
+        "value": 1000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "defaultChannels": [
+        "ecommerce",
+        "b2b"
+      ]
+    }
+  ],
+  "positioningPresets": [
+    {
+      "id": "price_fighter",
+      "label": "Price fighter",
+      "description": "Undercut distributors by ~8%.",
+      "priceIndex": {
+        "value": 0.92,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "gmDeltaPct": {
+        "value": -1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "id": "at_par",
+      "label": "At-par service",
+      "description": "Match prices, win on availability.",
+      "priceIndex": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "gmDeltaPct": {
+        "value": 0,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "id": "premium",
+      "label": "Premium technical partner",
+      "description": "Premium for technical advice and delivery guarantees.",
+      "priceIndex": {
+        "value": 1.06,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "gmDeltaPct": {
+        "value": 1.5,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    }
+  ],
+  "clamps": [
+    {
+      "path": "actors.*.kpis.priceIndex",
+      "maxRelDeltaPerRound": 0.15,
+      "min": 0.6,
+      "max": 1.4,
+      "notes": "One reaction moves a competitor's price index by at most +/-15% (PROMPT 4.2)."
+    },
+    {
+      "path": "actors.*.kpis.stores",
+      "maxAbsDeltaPerRound": 6,
+      "min": 0,
+      "notes": "At most 6 stores net change per reaction."
+    },
+    {
+      "path": "actors.*.kpis.aggressiveness",
+      "maxAbsDeltaPerRound": 0.3,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "path": "actors.*.kpis.overlap",
+      "maxAbsDeltaPerRound": 0.2,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "path": "actors.*.relationship",
+      "maxAbsDeltaPerRound": 0.5,
+      "min": -1,
+      "max": 1
+    },
+    {
+      "path": "market.priceLevelIndex",
+      "maxRelDeltaPerRound": 0.08,
+      "min": 0.7,
+      "max": 1.3,
+      "notes": "A single effect moves the market price level by at most 8%."
+    },
+    {
+      "path": "company.kpis.awareness",
+      "maxAbsDeltaPerRound": 0.15,
+      "min": 0,
+      "max": 1
+    },
+    {
+      "path": "company.kpis.nps",
+      "maxAbsDeltaPerRound": 15,
+      "min": -100,
+      "max": 100
+    },
+    {
+      "path": "company.kpis.priceIndex",
+      "min": 0.6,
+      "max": 1.4
+    },
+    {
+      "path": "company.operating.demandMult",
+      "maxRelDeltaPerRound": 0.1,
+      "min": 0.6,
+      "max": 1.3
+    },
+    {
+      "path": "company.operating.costMult",
+      "maxRelDeltaPerRound": 0.08,
+      "min": 0.9,
+      "max": 1.4
+    },
+    {
+      "path": "company.operating.wageMult",
+      "maxRelDeltaPerRound": 0.05,
+      "min": 0.9,
+      "max": 1.3
+    },
+    {
+      "path": "company.operating.termsSqueezePct",
+      "maxAbsDeltaPerRound": 2,
+      "min": 0,
+      "max": 6
+    },
+    {
+      "path": "company.operating.serviceLevel",
+      "maxRelDeltaPerRound": 0.1,
+      "min": 0.5,
+      "max": 1.2
+    },
+    {
+      "path": "company.operating.extraCostsQ",
+      "maxAbsDeltaPerRound": 500000,
+      "min": 0
+    },
+    {
+      "path": "company.operating.marketingQ",
+      "maxRelDeltaPerRound": 0.3,
+      "min": 0
+    },
+    {
+      "path": "company.operating.logisticsCapacityStores",
+      "maxAbsDeltaPerRound": 10,
+      "min": 0
+    },
+    {
+      "path": "environment.macro.interestRatePct",
+      "maxAbsDeltaPerRound": 0.75,
+      "min": 0,
+      "max": 10
+    },
+    {
+      "path": "environment.macro.consumerConfidence",
+      "maxAbsDeltaPerRound": 8,
+      "min": -40,
+      "max": 20
+    },
+    {
+      "path": "environment.macro.inflationPct",
+      "maxAbsDeltaPerRound": 1.5,
+      "min": -2,
+      "max": 12
+    },
+    {
+      "path": "environment.media.sentiment",
+      "maxAbsDeltaPerRound": 0.4,
+      "min": -1,
+      "max": 1
+    }
+  ],
+  "baseRates": [
+    {
+      "id": "br-price-match",
+      "reactionType": "price_match",
+      "description": "Incumbent matches a price cut within 1 quarter",
+      "rate": {
+        "value": 0.5,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder for the fictional second pack."
+      },
+      "withinQuarters": 1,
+      "actorTypes": [
+        "competitor"
+      ]
+    },
+    {
+      "id": "br-open-nearby",
+      "reactionType": "open_nearby",
+      "description": "Incumbent opens a counter near the entrant",
+      "rate": {
+        "value": 0.2,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder for the fictional second pack."
+      },
+      "withinQuarters": 4,
+      "actorTypes": [
+        "competitor"
+      ]
+    },
+    {
+      "id": "br-marketing-blitz",
+      "reactionType": "marketing_blitz",
+      "description": "Incumbent runs a key-account campaign",
+      "rate": {
+        "value": 0.4,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder for the fictional second pack."
+      },
+      "withinQuarters": 2,
+      "actorTypes": [
+        "competitor"
+      ]
+    },
+    {
+      "id": "br-loyalty",
+      "reactionType": "loyalty_program",
+      "description": "Incumbent offers contract incentives to key accounts",
+      "rate": {
+        "value": 0.45,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder for the fictional second pack."
+      },
+      "withinQuarters": 2,
+      "actorTypes": [
+        "competitor"
+      ]
+    },
+    {
+      "id": "br-ignore-small-entrant",
+      "reactionType": "ignore",
+      "description": "Incumbent ignores an entrant with 3 or fewer counters",
+      "rate": {
+        "value": 0.5,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder for the fictional second pack."
+      },
+      "withinQuarters": 2,
+      "actorTypes": [
+        "competitor"
+      ]
+    },
+    {
+      "id": "br-landlord-rent-increase",
+      "reactionType": "rent_increase",
+      "description": "Landlord demands a premium",
+      "rate": {
+        "value": 0.4,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder for the fictional second pack."
+      },
+      "withinQuarters": 1,
+      "actorTypes": [
+        "partner"
+      ]
+    },
+    {
+      "id": "br-supplier-terms",
+      "reactionType": "terms_squeeze",
+      "description": "Manufacturers offer worse terms to a newcomer",
+      "rate": {
+        "value": 0.45,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder for the fictional second pack."
+      },
+      "withinQuarters": 2,
+      "actorTypes": [
+        "partner"
+      ]
+    },
+    {
+      "id": "br-cfo-gate",
+      "reactionType": "internal_gate",
+      "description": "Finance imposes a stage gate after sustained losses",
+      "rate": {
+        "value": 0.5,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder for the fictional second pack."
+      },
+      "withinQuarters": 2,
+      "actorTypes": [
+        "internal"
+      ]
+    }
+  ],
+  "triggerRules": [
+    {
+      "id": "cash-gate",
+      "description": "Cash is running low",
+      "when": {
+        "path": "company.kpis.cash",
+        "op": "<",
+        "value": 5000000
+      },
+      "create": {
+        "kind": "threat",
+        "title": "Financing gate: cut capex or raise capital",
+        "description": "Cash is below EUR 5M.",
+        "suggestedLevers": [
+          "finance",
+          "capacity",
+          "timing"
+        ],
+        "urgency": 1,
+        "forcesDecision": true
+      },
+      "cooldownRounds": 1
+    },
+    {
+      "id": "price-war",
+      "description": "Market price level falls fast",
+      "when": {
+        "path": "market.priceLevelIndex",
+        "op": "<",
+        "value": -5,
+        "measure": "deltaPct"
+      },
+      "create": {
+        "kind": "threat",
+        "title": "Price war forming",
+        "description": "The market price level fell by more than 5% in one quarter.",
+        "suggestedLevers": [
+          "price",
+          "marketing"
+        ],
+        "urgency": 1,
+        "expiresInRounds": 2
+      },
+      "cooldownRounds": 2
+    },
+    {
+      "id": "competitor-aggressive",
+      "description": "A competitor turns aggressive",
+      "when": {
+        "path": "actors.*.posture",
+        "changedTo": "aggressive"
+      },
+      "create": {
+        "kind": "threat",
+        "title": "{actorName} turns aggressive",
+        "description": "{actorName} changed posture to aggressive.",
+        "suggestedLevers": [
+          "price",
+          "marketing"
+        ],
+        "urgency": 2,
+        "expiresInRounds": 2
+      },
+      "cooldownRounds": 2
+    },
+    {
+      "id": "year-end-push",
+      "description": "Year-end buying push",
+      "when": {
+        "all": [
+          {
+            "path": "environment.season",
+            "op": "==",
+            "value": "year_end_push"
+          },
+          {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          }
+        ]
+      },
+      "create": {
+        "kind": "opportunity",
+        "title": "Year-end contract push",
+        "description": "Budgets are being spent in {season}; push framework contracts.",
+        "suggestedLevers": [
+          "marketing",
+          "channel"
+        ],
+        "urgency": 2,
+        "expiresInRounds": 1
+      },
+      "cooldownRounds": 3
+    },
+    {
+      "id": "home-strain",
+      "description": "Home market strain",
+      "when": {
+        "path": "company.kpis.homeMarketStrain",
+        "op": ">",
+        "value": 1
+      },
+      "create": {
+        "kind": "threat",
+        "title": "Home market slipping",
+        "description": "Management bandwidth is stretched.",
+        "suggestedLevers": [
+          "timing",
+          "people"
+        ],
+        "urgency": 1,
+        "forcesDecision": true
+      },
+      "cooldownRounds": 2
+    },
+    {
+      "id": "vacant-sites",
+      "description": "A competitor closes counters",
+      "when": {
+        "path": "actors.*.kpis.stores",
+        "changedBy": -1
+      },
+      "create": {
+        "kind": "opportunity",
+        "title": "Take over vacated units from {actorName}",
+        "description": "{actorName} closed counters; units and accounts may be available.",
+        "suggestedLevers": [
+          "location",
+          "capacity",
+          "partnership"
+        ],
+        "urgency": 2,
+        "expiresInRounds": 3
+      },
+      "cooldownRounds": 2
+    }
+  ],
+  "surprises": [
+    {
+      "id": "rate-hike",
+      "title": "Interest rate hike",
+      "description": "Rates up 0.5 pt; investment budgets shrink.",
+      "category": "macro",
+      "chancePerRound": {
+        "value": 0.08,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder."
+      },
+      "effects": [
+        {
+          "path": "environment.macro.interestRatePct",
+          "op": "add",
+          "value": 0.5,
+          "reason": "Rate hike"
+        }
+      ],
+      "severity": 1
+    },
+    {
+      "id": "industrial-slowdown",
+      "title": "Industrial slowdown",
+      "description": "Manufacturing output falls and maintenance spend is cut.",
+      "category": "demand",
+      "chancePerRound": {
+        "value": 0.07,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder."
+      },
+      "effects": [
+        {
+          "path": "company.operating.demandMult",
+          "op": "mul",
+          "value": 0.93,
+          "reason": "Lower maintenance spend",
+          "durationRounds": 3
+        }
+      ],
+      "severity": 2
+    },
+    {
+      "id": "supplier-allocation",
+      "title": "Supplier allocation",
+      "description": "A manufacturer allocates scarce products to key distributors.",
+      "category": "supply",
+      "chancePerRound": {
+        "value": 0.05,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder."
+      },
+      "effects": [
+        {
+          "path": "company.operating.serviceLevel",
+          "op": "mul",
+          "value": 0.9,
+          "reason": "Stock-outs",
+          "durationRounds": 2
+        }
+      ],
+      "severity": 2
+    },
+    {
+      "id": "price-blitz",
+      "title": "Competitor price blitz",
+      "description": "A large distributor cuts prices broadly.",
+      "category": "competitor",
+      "chancePerRound": {
+        "value": 0.05,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder."
+      },
+      "effects": [
+        {
+          "path": "market.priceLevelIndex",
+          "op": "mul",
+          "value": 0.96,
+          "reason": "Campaign",
+          "durationRounds": 2
+        },
+        {
+          "path": "actors.ferrum-trade.posture",
+          "op": "set",
+          "value": "aggressive",
+          "reason": "Campaign posture"
+        }
+      ],
+      "severity": 2
+    },
+    {
+      "id": "distributor-exit",
+      "title": "A local distributor exits",
+      "description": "A small distributor closes counters.",
+      "category": "competitor",
+      "chancePerRound": {
+        "value": 0.04,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder."
+      },
+      "effects": [
+        {
+          "path": "actors.local-distributors.kpis.stores",
+          "op": "add",
+          "value": -4,
+          "reason": "Closures"
+        }
+      ],
+      "severity": 1
+    }
+  ],
+  "seasonCalendar": [
+    {
+      "quarter": 1,
+      "seasonId": "budget_start",
+      "label": "New-year budgets start",
+      "seasonFactor": {
+        "value": 0.95,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "isPeak": false
+    },
+    {
+      "quarter": 2,
+      "seasonId": "normal",
+      "label": "Normal",
+      "seasonFactor": {
+        "value": 1.02,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "isPeak": false
+    },
+    {
+      "quarter": 3,
+      "seasonId": "summer_slowdown",
+      "label": "Holiday slowdown",
+      "seasonFactor": {
+        "value": 0.88,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "isPeak": false
+    },
+    {
+      "quarter": 4,
+      "seasonId": "year_end_push",
+      "label": "Year-end budget push",
+      "seasonFactor": {
+        "value": 1.15,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "isPeak": true
+    }
+  ],
+  "actionMenu": [
+    {
+      "id": "price_match",
+      "label": "Match prices",
+      "description": "Match the entrant's prices on overlapping lines",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "price_match",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.priceIndex",
+          "op": "mul",
+          "value": 0.96,
+          "range": [
+            0.92,
+            0.99
+          ],
+          "reason": "Matches the entrant's price level"
+        },
+        {
+          "path": "market.priceLevelIndex",
+          "op": "mul",
+          "value": 0.99,
+          "range": [
+            0.97,
+            1
+          ],
+          "reason": "Market price level eases"
+        }
+      ]
+    },
+    {
+      "id": "undercut",
+      "label": "Undercut on price",
+      "description": "Cut prices below the entrant on key lines",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "undercut",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.priceIndex",
+          "op": "mul",
+          "value": 0.9,
+          "range": [
+            0.85,
+            0.95
+          ],
+          "reason": "Aggressive undercut"
+        },
+        {
+          "path": "market.priceLevelIndex",
+          "op": "mul",
+          "value": 0.97,
+          "range": [
+            0.94,
+            0.99
+          ],
+          "reason": "Market price level falls"
+        },
+        {
+          "path": "actors.$self.posture",
+          "op": "set",
+          "value": "aggressive",
+          "reason": "Switches to an aggressive posture"
+        }
+      ]
+    },
+    {
+      "id": "open_nearby",
+      "label": "Open stores nearby",
+      "description": "Open stores close to the entrant's sites",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "open_nearby",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.stores",
+          "op": "add",
+          "value": 2,
+          "range": [
+            1,
+            4
+          ],
+          "reason": "Blocking openings near the entrant"
+        }
+      ]
+    },
+    {
+      "id": "marketing_blitz",
+      "label": "Marketing blitz",
+      "description": "Heavy campaign spend around the entrant's launch",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "marketing_blitz",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.aggressiveness",
+          "op": "add",
+          "value": 0.1,
+          "range": [
+            0.05,
+            0.2
+          ],
+          "reason": "Campaign intensity rises"
+        },
+        {
+          "path": "actors.$self.posture",
+          "op": "set",
+          "value": "aggressive",
+          "reason": "Campaign posture"
+        }
+      ]
+    },
+    {
+      "id": "loyalty_program",
+      "label": "Loyalty offer",
+      "description": "Strengthen the loyalty scheme and member prices",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "loyalty_program",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.overlap",
+          "op": "add",
+          "value": 0.05,
+          "range": [
+            0.02,
+            0.1
+          ],
+          "reason": "Loyalty offer targets the entrant's customers"
+        },
+        {
+          "path": "actors.$self.posture",
+          "op": "set",
+          "value": "defensive",
+          "reason": "Defensive posture"
+        }
+      ]
+    },
+    {
+      "id": "supplier_exclusivity",
+      "label": "Supplier exclusivity",
+      "description": "Lock up key tyre or parts supply with exclusive terms",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "supplier_exclusivity",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.aggressiveness",
+          "op": "add",
+          "value": 0.05,
+          "range": [
+            0.02,
+            0.1
+          ],
+          "reason": "Exclusivity tightens competition for supply"
+        }
+      ]
+    },
+    {
+      "id": "lobby",
+      "label": "Lobby authorities",
+      "description": "Push regulators or associations for rules that slow the entrant",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "lobby",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.aggressiveness",
+          "op": "add",
+          "value": 0.02,
+          "range": [
+            0.01,
+            0.05
+          ],
+          "reason": "Lobbying effort"
+        }
+      ]
+    },
+    {
+      "id": "expand_online",
+      "label": "Expand online",
+      "description": "Invest in e-commerce, click and collect and marketplaces",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "expand_online",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.aggressiveness",
+          "op": "add",
+          "value": 0.03,
+          "range": [
+            0.01,
+            0.06
+          ],
+          "reason": "Online expansion"
+        }
+      ]
+    },
+    {
+      "id": "private_label_push",
+      "label": "Private-label push",
+      "description": "Promote cheaper own-brand lines against the entrant",
+      "actorTypes": [
+        "competitor"
+      ],
+      "reactionType": "private_label",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "actors.$self.kpis.priceIndex",
+          "op": "mul",
+          "value": 0.98,
+          "range": [
+            0.96,
+            1
+          ],
+          "reason": "Own-brand lines lower the basket price"
+        }
+      ]
+    },
+    {
+      "id": "trial",
+      "label": "Try the new entrant",
+      "description": "A share of customers tries the entrant",
+      "actorTypes": [
+        "customer"
+      ],
+      "reactionType": "trial",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "company.kpis.awareness",
+          "op": "add",
+          "value": 0.03,
+          "range": [
+            0.01,
+            0.06
+          ],
+          "reason": "Trial and curiosity"
+        }
+      ]
+    },
+    {
+      "id": "word_of_mouth_positive",
+      "label": "Positive word of mouth",
+      "description": "Satisfied customers recommend the entrant",
+      "actorTypes": [
+        "customer"
+      ],
+      "reactionType": "word_of_mouth",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "company.kpis.nps",
+          "op": "add",
+          "value": 4,
+          "range": [
+            2,
+            8
+          ],
+          "reason": "Good service experience"
+        },
+        {
+          "path": "company.kpis.awareness",
+          "op": "add",
+          "value": 0.02,
+          "range": [
+            0.01,
+            0.04
+          ],
+          "reason": "Recommendations spread"
+        }
+      ]
+    },
+    {
+      "id": "word_of_mouth_negative",
+      "label": "Negative word of mouth",
+      "description": "Dissatisfied customers warn others",
+      "actorTypes": [
+        "customer"
+      ],
+      "reactionType": "word_of_mouth",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "company.kpis.nps",
+          "op": "add",
+          "value": -5,
+          "range": [
+            -8,
+            -2
+          ],
+          "reason": "Stock-outs, service or price complaints"
+        }
+      ]
+    },
+    {
+      "id": "switch_back",
+      "label": "Stay with incumbent",
+      "description": "Customers return to or stay with their usual retailer",
+      "actorTypes": [
+        "customer"
+      ],
+      "reactionType": "stay_loyal",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "company.operating.demandMult",
+          "op": "mul",
+          "value": 0.95,
+          "range": [
+            0.9,
+            0.98
+          ],
+          "reason": "Low switching"
+        }
+      ]
+    },
+    {
+      "id": "season_stockup",
+      "label": "Season stock-up",
+      "description": "Peak-season buyers concentrate purchases in the new store",
+      "actorTypes": [
+        "customer"
+      ],
+      "reactionType": "season_demand",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "company.operating.demandMult",
+          "op": "mul",
+          "value": 1.08,
+          "range": [
+            1.03,
+            1.15
+          ],
+          "reason": "Seasonal demand spike",
+          "durationRounds": 1
+        }
+      ]
+    },
+    {
+      "id": "rent_increase",
+      "label": "Demand higher rent",
+      "description": "Landlords raise rents for the new tenant",
+      "actorTypes": [
+        "partner"
+      ],
+      "reactionType": "rent_increase",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.costMult",
+          "op": "mul",
+          "value": 1.04,
+          "range": [
+            1.02,
+            1.08
+          ],
+          "reason": "Rent increase"
+        }
+      ]
+    },
+    {
+      "id": "rent_concession",
+      "label": "Offer rent concession",
+      "description": "Landlords offer incentives to land a strong tenant",
+      "actorTypes": [
+        "partner"
+      ],
+      "reactionType": "rent_concession",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.costMult",
+          "op": "mul",
+          "value": 0.96,
+          "range": [
+            0.93,
+            0.99
+          ],
+          "reason": "Rent-free periods and fit-out contributions"
+        }
+      ]
+    },
+    {
+      "id": "terms_squeeze",
+      "label": "Squeeze supplier terms",
+      "description": "Suppliers worsen terms for a small new buyer",
+      "actorTypes": [
+        "partner"
+      ],
+      "reactionType": "terms_squeeze",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.termsSqueezePct",
+          "op": "add",
+          "value": 1.5,
+          "range": [
+            0.5,
+            3
+          ],
+          "reason": "Worse purchase terms"
+        }
+      ]
+    },
+    {
+      "id": "delivery_delay",
+      "label": "Delivery problems",
+      "description": "Carriers or suppliers miss deliveries",
+      "actorTypes": [
+        "partner"
+      ],
+      "reactionType": "delivery_delay",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.serviceLevel",
+          "op": "mul",
+          "value": 0.9,
+          "range": [
+            0.85,
+            0.96
+          ],
+          "reason": "Late or incomplete deliveries",
+          "durationRounds": 1
+        }
+      ]
+    },
+    {
+      "id": "partnership_offer",
+      "label": "Partnership offer",
+      "description": "A partner offers better terms or a joint arrangement",
+      "actorTypes": [
+        "partner"
+      ],
+      "reactionType": "partnership_offer",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.termsSqueezePct",
+          "op": "add",
+          "value": -1,
+          "range": [
+            -2,
+            -0.5
+          ],
+          "reason": "Preferred terms"
+        }
+      ]
+    },
+    {
+      "id": "marketplace_fee_hike",
+      "label": "Raise marketplace fees",
+      "description": "Marketplaces raise commissions for new sellers",
+      "actorTypes": [
+        "partner"
+      ],
+      "reactionType": "fee_hike",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.extraCostsQ",
+          "op": "add",
+          "value": 40000,
+          "range": [
+            20000,
+            80000
+          ],
+          "reason": "Higher marketplace fees",
+          "durationRounds": 2
+        }
+      ]
+    },
+    {
+      "id": "inspection",
+      "label": "Inspection",
+      "description": "Authority inspects compliance (labelling, safety, language)",
+      "actorTypes": [
+        "regulator"
+      ],
+      "reactionType": "inspection",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "environment.regulatory.flags",
+          "op": "push",
+          "value": "compliance_review",
+          "reason": "Compliance review opened",
+          "durationRounds": 2
+        }
+      ]
+    },
+    {
+      "id": "competition_inquiry",
+      "label": "Competition inquiry",
+      "description": "Authority opens an inquiry (merger review or conduct)",
+      "actorTypes": [
+        "regulator"
+      ],
+      "reactionType": "competition_inquiry",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "environment.regulatory.flags",
+          "op": "push",
+          "value": "competition_inquiry",
+          "reason": "Inquiry opened",
+          "durationRounds": 3
+        },
+        {
+          "path": "company.operating.extraCostsQ",
+          "op": "add",
+          "value": 60000,
+          "range": [
+            30000,
+            120000
+          ],
+          "reason": "Legal and advisory costs",
+          "durationRounds": 2
+        }
+      ]
+    },
+    {
+      "id": "permit_delay",
+      "label": "Permit delay",
+      "description": "Zoning or building permits take longer than planned",
+      "actorTypes": [
+        "regulator"
+      ],
+      "reactionType": "permit_delay",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "environment.regulatory.flags",
+          "op": "push",
+          "value": "permit_delay",
+          "reason": "Permit processing delay",
+          "durationRounds": 2
+        }
+      ]
+    },
+    {
+      "id": "local_content_proposal",
+      "label": "Propose local-content rule",
+      "description": "Local-content or procurement preference proposed after lobbying",
+      "actorTypes": [
+        "regulator",
+        "public"
+      ],
+      "reactionType": "regulatory_proposal",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "environment.regulatory.flags",
+          "op": "push",
+          "value": "local_content_rule_proposed",
+          "reason": "Rule proposed",
+          "durationRounds": 4
+        }
+      ]
+    },
+    {
+      "id": "union_pressure",
+      "label": "Union pressure",
+      "description": "Union demands collective-agreement level terms and publicises gaps",
+      "actorTypes": [
+        "public"
+      ],
+      "reactionType": "union_pressure",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "company.operating.wageMult",
+          "op": "mul",
+          "value": 1.03,
+          "range": [
+            1.01,
+            1.06
+          ],
+          "reason": "Wage and conditions pressure"
+        }
+      ]
+    },
+    {
+      "id": "media_positive",
+      "label": "Positive coverage",
+      "description": "Media coverage welcomes the entrant",
+      "actorTypes": [
+        "public"
+      ],
+      "reactionType": "media_coverage",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "environment.media.sentiment",
+          "op": "add",
+          "value": 0.15,
+          "range": [
+            0.05,
+            0.3
+          ],
+          "reason": "Favourable story"
+        }
+      ]
+    },
+    {
+      "id": "media_negative",
+      "label": "Negative coverage",
+      "description": "Media coverage questions the entrant (prices, labour, local jobs)",
+      "actorTypes": [
+        "public"
+      ],
+      "reactionType": "media_coverage",
+      "visibility": "public",
+      "effects": [
+        {
+          "path": "environment.media.sentiment",
+          "op": "add",
+          "value": -0.2,
+          "range": [
+            -0.35,
+            -0.05
+          ],
+          "reason": "Critical story"
+        }
+      ]
+    },
+    {
+      "id": "cfo_stage_gate",
+      "label": "CFO stage gate",
+      "description": "Finance demands stage gates and trims discretionary spend",
+      "actorTypes": [
+        "internal"
+      ],
+      "reactionType": "internal_gate",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.marketingQ",
+          "op": "mul",
+          "value": 0.85,
+          "range": [
+            0.7,
+            0.95
+          ],
+          "reason": "Budget discipline"
+        }
+      ]
+    },
+    {
+      "id": "ops_prioritise_home",
+      "label": "Prioritise home markets",
+      "description": "Operations gives home-market replenishment first call on capacity",
+      "actorTypes": [
+        "internal"
+      ],
+      "reactionType": "internal_priority",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.serviceLevel",
+          "op": "mul",
+          "value": 0.94,
+          "range": [
+            0.9,
+            0.98
+          ],
+          "reason": "Entry stores served after home markets"
+        }
+      ]
+    },
+    {
+      "id": "ops_expand_capacity",
+      "label": "Expand logistics capacity",
+      "description": "Operations adds warehouse or transport capacity",
+      "actorTypes": [
+        "internal"
+      ],
+      "reactionType": "internal_capacity",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.logisticsCapacityStores",
+          "op": "add",
+          "value": 6,
+          "range": [
+            3,
+            10
+          ],
+          "reason": "Added capacity"
+        },
+        {
+          "path": "company.operating.extraCostsQ",
+          "op": "add",
+          "value": 100000,
+          "range": [
+            50000,
+            200000
+          ],
+          "reason": "Capacity running costs",
+          "durationRounds": 4
+        }
+      ]
+    },
+    {
+      "id": "people_hiring_difficulty",
+      "label": "Hiring difficulty",
+      "description": "Hiring in the local labour market is slower and dearer",
+      "actorTypes": [
+        "internal"
+      ],
+      "reactionType": "internal_people",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.operating.wageMult",
+          "op": "mul",
+          "value": 1.03,
+          "range": [
+            1.01,
+            1.06
+          ],
+          "reason": "Higher offers needed"
+        }
+      ]
+    },
+    {
+      "id": "people_attrition",
+      "label": "Key people leave",
+      "description": "Key staff or the country manager leave",
+      "actorTypes": [
+        "internal"
+      ],
+      "reactionType": "internal_people",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.kpis.nps",
+          "op": "add",
+          "value": -2,
+          "range": [
+            -4,
+            -1
+          ],
+          "reason": "Service continuity suffers"
+        }
+      ]
+    },
+    {
+      "id": "ignore",
+      "label": "Ignore",
+      "description": "No visible reaction",
+      "actorTypes": [
+        "competitor",
+        "customer",
+        "partner",
+        "regulator",
+        "public",
+        "internal"
+      ],
+      "reactionType": "ignore",
+      "visibility": "public",
+      "effects": []
+    }
+  ],
+  "sources": [
+    {
+      "id": "fictional",
+      "name": "Fictional data for demonstrating generality",
+      "kind": "other"
+    },
+    {
+      "id": "hilma",
+      "name": "Hilma public procurement notices",
+      "url": "https://www.hankintailmoitukset.fi",
+      "kind": "registry"
+    }
+  ]
+}

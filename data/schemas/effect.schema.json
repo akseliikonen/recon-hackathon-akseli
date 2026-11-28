@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "path": {
+      "type": "string"
+    },
+    "op": {
+      "type": "string",
+      "enum": [
+        "add",
+        "mul",
+        "set",
+        "push",
+        "remove"
+      ]
+    },
+    "value": {
+      "type": [
+        "number",
+        "string"
+      ]
+    },
+    "durationRounds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    },
+    "reason": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "data",
+              "analogy",
+              "assumption",
+              "research"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "estimate",
+              "assumption",
+              "placeholder"
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "ref",
+          "confidence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "path",
+    "op",
+    "value",
+    "reason"
+  ],
+  "additionalProperties": false,
+  "title": "Effect (whitelisted world change)"
+}

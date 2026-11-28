@@ -1,0 +1,931 @@
+{
+  "meta": {
+    "id": "FI",
+    "version": "0.1.0",
+    "label": "curated",
+    "updatedAt": "2026-11-28",
+    "title": "Finland country pack",
+    "description": "Seed data for the ReCon war game. Numbers marked placeholder or estimate must be replaced by researched values (see data/README.md)."
+  },
+  "countryCode": "FI",
+  "name": "Finland",
+  "currency": "EUR",
+  "languages": {
+    "value": [
+      "Finnish",
+      "Swedish"
+    ],
+    "confidence": "estimate",
+    "provenance": "fact",
+    "source": "finlex",
+    "notes": "Both are national languages; consumer information generally needs both in bilingual municipalities."
+  },
+  "macro": {
+    "gdp": {
+      "value": 275000000000,
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "source": "stat-fi",
+      "notes": "Nominal GDP, rounded; verify."
+    },
+    "gdpGrowthPct": {
+      "value": 1,
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "source": "stat-fi",
+      "notes": "Moderate growth outlook; verify."
+    },
+    "inflationPct": {
+      "value": 1.8,
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "source": "stat-fi",
+      "notes": "Verify."
+    },
+    "interestRatePct": {
+      "value": 2.25,
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "notes": "Policy-rate level assumed for the simulation start."
+    },
+    "consumerConfidence": {
+      "value": -8,
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "source": "stat-fi",
+      "notes": "Consumer confidence indicator (balance); the macroFactor baseline."
+    },
+    "unemploymentPct": {
+      "value": 9,
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "source": "stat-fi",
+      "notes": "Verify."
+    }
+  },
+  "taxes": {
+    "vatPct": {
+      "value": 25.5,
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "finlex",
+      "notes": "General VAT rate since Sept 2024; to verify."
+    },
+    "corporateTaxPct": {
+      "value": 20,
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "finlex",
+      "notes": "Corporate income tax; to verify."
+    },
+    "notes": {
+      "value": "Employer social contributions are covered in labour.employerCostPct.",
+      "confidence": "estimate",
+      "provenance": "inferred"
+    }
+  },
+  "labour": {
+    "collectiveAgreements": {
+      "value": [
+        "Retail sector collective agreement (kaupan alan TES, PAM)"
+      ],
+      "confidence": "estimate",
+      "provenance": "fact",
+      "source": "finlex",
+      "notes": "Generally binding in the sector; to verify."
+    },
+    "typicalMonthlyWage": {
+      "value": 3000,
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "source": "stat-fi",
+      "notes": "Gross monthly wage for retail sales staff, EUR, rounded; to verify."
+    },
+    "employerCostPct": {
+      "value": 30,
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "source": "stat-fi",
+      "notes": "Employer pension, insurance and social costs on top of gross wage."
+    },
+    "holidayPay": {
+      "value": "Statutory annual holiday and holiday pay (about 9-11.5% of earnings depending on tenure); Sundays and public holidays carry premiums.",
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "source": "finlex",
+      "notes": "To verify against the collective agreement."
+    },
+    "notes": {
+      "value": "Part-time and seasonal staff are common in tyre-season peaks.",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    }
+  },
+  "regulation": [
+    {
+      "id": "planning-large-units",
+      "area": "permits",
+      "title": "Large retail unit planning",
+      "description": {
+        "value": "Large-format retail units need zoning that allows them; sites in established retail parks are quicker.",
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "source": "finlex"
+      },
+      "flag": "permit_delay"
+    },
+    {
+      "id": "consumer-protection",
+      "area": "consumer_protection",
+      "title": "Consumer Protection Act",
+      "description": {
+        "value": "14-day withdrawal for distance sales; statutory conformity remedies for goods.",
+        "confidence": "estimate",
+        "provenance": "fact",
+        "source": "finlex",
+        "notes": "to verify"
+      }
+    },
+    {
+      "id": "language",
+      "area": "language",
+      "title": "Finnish and Swedish information",
+      "description": {
+        "value": "Consumer information, labelling and manuals in Finnish, and Swedish where required.",
+        "confidence": "estimate",
+        "provenance": "fact",
+        "source": "finlex",
+        "notes": "to verify"
+      }
+    },
+    {
+      "id": "winter-tyres",
+      "area": "product",
+      "title": "Winter tyre obligation",
+      "description": {
+        "value": "Winter tyres are mandatory 1 Dec - end Feb; creates a strong autumn peak in tyre changes.",
+        "confidence": "estimate",
+        "provenance": "fact",
+        "source": "finlex",
+        "notes": "to verify"
+      },
+      "flag": "winter_tyre_rules"
+    },
+    {
+      "id": "competition",
+      "area": "competition",
+      "title": "Competition Act and merger control",
+      "description": {
+        "value": "Mergers above turnover thresholds need KKV clearance; abuse of dominance is prohibited.",
+        "confidence": "estimate",
+        "provenance": "fact",
+        "source": "kkv",
+        "notes": "to verify"
+      }
+    },
+    {
+      "id": "tyre-producer-responsibility",
+      "area": "environment",
+      "title": "Tyre producer responsibility",
+      "description": {
+        "value": "Importers and sellers of tyres take part in the producer-responsibility recycling scheme.",
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "source": "finlex",
+        "notes": "to verify"
+      }
+    }
+  ],
+  "consumer": {
+    "traits": {
+      "value": [
+        "Price-aware but values quality and service",
+        "High trust in established local brands",
+        "Strong DIY and car-ownership culture outside the capital region",
+        "Seasonal buying driven by weather and tyre rules"
+      ],
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "notes": "Qualitative; to verify with research."
+    },
+    "onlineShoppingPct": {
+      "value": 15,
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "source": "stat-fi",
+      "notes": "Online share of retail, rounded."
+    },
+    "paymentPreferences": {
+      "value": [
+        "Debit and credit cards",
+        "Mobile payments",
+        "Online bank payments"
+      ],
+      "confidence": "estimate",
+      "provenance": "assumption"
+    }
+  },
+  "seasonality": {
+    "value": "Two tyre-change peaks (spring summer-tyre swap, autumn winter-tyre swap) and a dark, quiet January-February; July is a holiday trough.",
+    "confidence": "estimate",
+    "provenance": "assumption",
+    "notes": "Industry packs map this onto seasonCalendar."
+  },
+  "cities": [
+    {
+      "id": "helsinki-region",
+      "name": "Helsinki region",
+      "region": "Uusimaa",
+      "population": {
+        "value": 1300000,
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "source": "stat-fi",
+        "notes": "City/urban-area population, rounded; verify against Statistics Finland."
+      },
+      "retailCentres": {
+        "value": [
+          "Jumbo (Vantaa)",
+          "Itis",
+          "Sello",
+          "Lahdenreunan retail parks"
+        ],
+        "confidence": "estimate",
+        "provenance": "assumption",
+        "notes": "Typical retail-park / shopping-centre clusters for large-format stores; to verify."
+      },
+      "rentIndex": {
+        "value": 1.25,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "1.0 = national average big-box rent; relative level is an assumption."
+      },
+      "catchmentPopulation": {
+        "value": 1800000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Rough 30-minute drive catchment."
+      }
+    },
+    {
+      "id": "tampere",
+      "name": "Tampere",
+      "region": "Pirkanmaa",
+      "population": {
+        "value": 260000,
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "source": "stat-fi",
+        "notes": "City/urban-area population, rounded; verify against Statistics Finland."
+      },
+      "retailCentres": {
+        "value": [
+          "Ideapark (Lempaala)",
+          "Lielahti retail park"
+        ],
+        "confidence": "estimate",
+        "provenance": "assumption",
+        "notes": "Typical retail-park / shopping-centre clusters for large-format stores; to verify."
+      },
+      "rentIndex": {
+        "value": 1,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "1.0 = national average big-box rent; relative level is an assumption."
+      },
+      "catchmentPopulation": {
+        "value": 500000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Rough 30-minute drive catchment."
+      }
+    },
+    {
+      "id": "turku",
+      "name": "Turku",
+      "region": "Varsinais-Suomi",
+      "population": {
+        "value": 205000,
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "source": "stat-fi",
+        "notes": "City/urban-area population, rounded; verify against Statistics Finland."
+      },
+      "retailCentres": {
+        "value": [
+          "Skanssi",
+          "Kupittaa retail park"
+        ],
+        "confidence": "estimate",
+        "provenance": "assumption",
+        "notes": "Typical retail-park / shopping-centre clusters for large-format stores; to verify."
+      },
+      "rentIndex": {
+        "value": 0.95,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "1.0 = national average big-box rent; relative level is an assumption."
+      },
+      "catchmentPopulation": {
+        "value": 350000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Rough 30-minute drive catchment."
+      }
+    },
+    {
+      "id": "oulu",
+      "name": "Oulu",
+      "region": "North Ostrobothnia",
+      "population": {
+        "value": 215000,
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "source": "stat-fi",
+        "notes": "City/urban-area population, rounded; verify against Statistics Finland."
+      },
+      "retailCentres": {
+        "value": [
+          "Zeppelin",
+          "Raksila retail park"
+        ],
+        "confidence": "estimate",
+        "provenance": "assumption",
+        "notes": "Typical retail-park / shopping-centre clusters for large-format stores; to verify."
+      },
+      "rentIndex": {
+        "value": 0.85,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "1.0 = national average big-box rent; relative level is an assumption."
+      },
+      "catchmentPopulation": {
+        "value": 300000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Rough 30-minute drive catchment."
+      }
+    },
+    {
+      "id": "jyvaskyla",
+      "name": "Jyvaskyla",
+      "region": "Central Finland",
+      "population": {
+        "value": 145000,
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "source": "stat-fi",
+        "notes": "City/urban-area population, rounded; verify against Statistics Finland."
+      },
+      "retailCentres": {
+        "value": [
+          "Seppala retail park"
+        ],
+        "confidence": "estimate",
+        "provenance": "assumption",
+        "notes": "Typical retail-park / shopping-centre clusters for large-format stores; to verify."
+      },
+      "rentIndex": {
+        "value": 0.8,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "1.0 = national average big-box rent; relative level is an assumption."
+      },
+      "catchmentPopulation": {
+        "value": 250000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Rough 30-minute drive catchment."
+      }
+    },
+    {
+      "id": "kuopio",
+      "name": "Kuopio",
+      "region": "North Savo",
+      "population": {
+        "value": 125000,
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "source": "stat-fi",
+        "notes": "City/urban-area population, rounded; verify against Statistics Finland."
+      },
+      "retailCentres": {
+        "value": [
+          "Matkus retail park"
+        ],
+        "confidence": "estimate",
+        "provenance": "assumption",
+        "notes": "Typical retail-park / shopping-centre clusters for large-format stores; to verify."
+      },
+      "rentIndex": {
+        "value": 0.75,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "1.0 = national average big-box rent; relative level is an assumption."
+      },
+      "catchmentPopulation": {
+        "value": 200000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Rough 30-minute drive catchment."
+      }
+    },
+    {
+      "id": "lahti",
+      "name": "Lahti",
+      "region": "Paijat-Hame",
+      "population": {
+        "value": 120000,
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "source": "stat-fi",
+        "notes": "City/urban-area population, rounded; verify against Statistics Finland."
+      },
+      "retailCentres": {
+        "value": [
+          "Trio",
+          "Mukkula retail park"
+        ],
+        "confidence": "estimate",
+        "provenance": "assumption",
+        "notes": "Typical retail-park / shopping-centre clusters for large-format stores; to verify."
+      },
+      "rentIndex": {
+        "value": 0.75,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "1.0 = national average big-box rent; relative level is an assumption."
+      },
+      "catchmentPopulation": {
+        "value": 200000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Rough 30-minute drive catchment."
+      }
+    }
+  ],
+  "media": {
+    "outlets": {
+      "value": [
+        "Helsingin Sanomat",
+        "Kauppalehti",
+        "Talouselama",
+        "Iltalehti",
+        "Ilta-Sanomat",
+        "Yle"
+      ],
+      "confidence": "estimate",
+      "provenance": "assumption",
+      "notes": "To verify."
+    },
+    "baselineSentiment": {
+      "value": 0.1,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Neutral-to-positive baseline toward foreign retail entrants."
+    }
+  },
+  "trustedSources": [
+    {
+      "id": "stat-fi",
+      "name": "Statistics Finland",
+      "url": "https://stat.fi",
+      "kind": "statistics"
+    },
+    {
+      "id": "prh-ytj",
+      "name": "PRH / YTJ business information system",
+      "url": "https://www.prh.fi",
+      "kind": "registry"
+    },
+    {
+      "id": "kauppalehti",
+      "name": "Kauppalehti",
+      "url": "https://www.kauppalehti.fi",
+      "kind": "media"
+    },
+    {
+      "id": "hilma",
+      "name": "Hilma public procurement notices",
+      "url": "https://www.hankintailmoitukset.fi",
+      "kind": "registry"
+    },
+    {
+      "id": "finlex",
+      "name": "Finlex legal database",
+      "url": "https://www.finlex.fi",
+      "kind": "regulator"
+    },
+    {
+      "id": "kkv",
+      "name": "KKV Finnish Competition and Consumer Authority",
+      "url": "https://www.kkv.fi",
+      "kind": "regulator"
+    },
+    {
+      "id": "recon-evidence",
+      "name": "ReCon Part 2 evidence snapshot",
+      "url": "research/recon-finland/evidence.json",
+      "kind": "research",
+      "notes": "Rows map onto pack fields as described in data/README.md."
+    }
+  ],
+  "analogies": [
+    {
+      "id": "lidl-fi",
+      "entrant": "Lidl",
+      "origin": {
+        "value": "Germany",
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "sector": "grocery discount",
+      "year": {
+        "value": 2002,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "to_verify: entry year"
+      },
+      "entryMode": {
+        "value": "Greenfield own stores with its own logistics",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify"
+      },
+      "whatHappened": {
+        "value": "Entered with a price-led discount format and a dedicated supply chain; grew steadily from regional clusters.",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify: qualitative summary, not researched yet"
+      },
+      "incumbentReaction": {
+        "value": "Incumbents answered with price cuts, their own discount formats and private label; the entry did not trigger exits.",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify: qualitative"
+      },
+      "outcome": {
+        "value": "success",
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "lessons": {
+        "value": [
+          "Own supply chain matters more than store count early on",
+          "Incumbents respond with formats and private label, not only price matching",
+          "Slow, patient roll-out beat a big-bang launch"
+        ],
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "baseRateIds": [
+        "br-price-match",
+        "br-private-label"
+      ]
+    },
+    {
+      "id": "biltema-fi",
+      "entrant": "Biltema",
+      "origin": {
+        "value": "Sweden",
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "sector": "hardware, auto, leisure variety",
+      "year": {
+        "value": 1996,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "to_verify: entry year"
+      },
+      "entryMode": {
+        "value": "Greenfield big-box stores near city centres, one store at a time",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify"
+      },
+      "whatHappened": {
+        "value": "Became a strong player with a no-frills, low-price, wide range-format; stores are large, simple and parking-rich.",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify: qualitative summary, not researched yet"
+      },
+      "incumbentReaction": {
+        "value": "Domestic specialists defended with campaigns and loyalty offers rather than permanent price cuts.",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify: qualitative"
+      },
+      "outcome": {
+        "value": "success",
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "lessons": {
+        "value": [
+          "Format and range breadth can beat local incumbents on price perception",
+          "Large-format sites are the scarce resource"
+        ],
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "baseRateIds": [
+        "br-marketing-blitz",
+        "br-open-nearby"
+      ]
+    },
+    {
+      "id": "clas-ohlson-fi",
+      "entrant": "Clas Ohlson",
+      "origin": {
+        "value": "Sweden",
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "sector": "hardware and electronics",
+      "year": {
+        "value": 2007,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "to_verify: entry year"
+      },
+      "entryMode": {
+        "value": "Greenfield stores in shopping centres, then e-commerce",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify"
+      },
+      "whatHappened": {
+        "value": "Built awareness through shopping-centre locations and a strong catalogue/online presence.",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify: qualitative summary, not researched yet"
+      },
+      "incumbentReaction": {
+        "value": "Local retailers matched on selected price points and extended opening hours.",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify: qualitative"
+      },
+      "outcome": {
+        "value": "success",
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "lessons": {
+        "value": [
+          "Shopping-centre rents rise as soon as a strong tenant signs",
+          "Awareness comes quickly with location and online"
+        ],
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "baseRateIds": [
+        "br-price-match",
+        "br-landlord-rent-increase"
+      ]
+    },
+    {
+      "id": "jula-fi",
+      "entrant": "Jula",
+      "origin": {
+        "value": "Sweden",
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "sector": "hardware and tools",
+      "year": {
+        "value": 2008,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "to_verify: entry year"
+      },
+      "entryMode": {
+        "value": "Greenfield stores in secondary cities",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify"
+      },
+      "whatHappened": {
+        "value": "Grew slowly from a small number of stores with a catalogue-style range.",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify: qualitative summary, not researched yet"
+      },
+      "incumbentReaction": {
+        "value": "Limited visible reaction at first; incumbents focused on their core regions.",
+        "confidence": "assumption",
+        "provenance": "assumption",
+        "notes": "to_verify: qualitative"
+      },
+      "outcome": {
+        "value": "mixed",
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "lessons": {
+        "value": [
+          "A small footprint can be ignored for several quarters",
+          "Secondary-city sites keep rent low but also keep awareness low"
+        ],
+        "confidence": "assumption",
+        "provenance": "assumption"
+      },
+      "baseRateIds": [
+        "br-ignore-small-entrant"
+      ]
+    }
+  ],
+  "stakeholders": [
+    {
+      "id": "kkv",
+      "name": "Finnish Competition and Consumer Authority (KKV)",
+      "type": "regulator",
+      "kind": "competition_authority",
+      "group": "green",
+      "description": "Enforces competition and consumer-protection law; reviews mergers above the turnover thresholds.",
+      "posture": "passive",
+      "reactionStyle": {
+        "value": "Slow, procedural; opens inquiries after complaints or merger filings.",
+        "confidence": "estimate",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "kkv-market",
+            "text": "Keep markets competitive and prevent abuse of dominance",
+            "weight": 0.6,
+            "metric": "market.priceLevelIndex",
+            "direction": "maintain"
+          },
+          {
+            "id": "kkv-consumers",
+            "text": "Protect consumers from misleading prices and marketing",
+            "weight": 0.4,
+            "metric": "environment.media.sentiment",
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {
+        "staff": {
+          "value": 250,
+          "confidence": "placeholder",
+          "provenance": "assumption",
+          "notes": "Authority headcount, rough"
+        }
+      },
+      "visibility": "regulator",
+      "actionMenu": [
+        "inspection",
+        "competition_inquiry",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "kkv-acquisition",
+          "when": {
+            "path": "company.operating.acquisitionsQ",
+            "op": ">",
+            "value": 0
+          },
+          "reason": "Acquisition of a local chain may need merger review",
+          "priority": 1
+        },
+        {
+          "id": "kkv-share",
+          "when": {
+            "path": "company.kpis.marketSharePct",
+            "op": ">",
+            "value": 8
+          },
+          "reason": "Entrant becomes large enough to be scrutinised",
+          "priority": 3
+        }
+      ]
+    },
+    {
+      "id": "pam-union",
+      "name": "Retail workers' union (PAM)",
+      "type": "public",
+      "kind": "union",
+      "group": "green",
+      "description": "Represents retail employees; party to the retail sector collective agreement; reacts to wage and working-time practices of new employers.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Public statements first, collective action only on clear violations.",
+        "confidence": "estimate",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "pam-union-wages",
+            "text": "Wages and conditions at least at collective-agreement level",
+            "weight": 0.7,
+            "metric": "company.operating.wageMult",
+            "direction": "maximize"
+          },
+          {
+            "id": "pam-union-members",
+            "text": "Recruit members at new employers",
+            "weight": 0.3,
+            "metric": "company.kpis.staff",
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "public",
+      "actionMenu": [
+        "union_pressure",
+        "media_negative",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "pam-staff",
+          "when": {
+            "path": "company.kpis.staff",
+            "op": ">=",
+            "value": 40
+          },
+          "reason": "Entrant becomes a visible employer",
+          "priority": 2
+        }
+      ]
+    },
+    {
+      "id": "finnish-media",
+      "name": "Finnish business and consumer media",
+      "type": "public",
+      "kind": "media",
+      "group": "green",
+      "description": "Business press, consumer magazines and social media shaping the entrant's public image.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Covers foreign entrants prominently at opening and when prices or labour practices become a story.",
+        "confidence": "estimate",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "finnish-media-stories",
+            "text": "Newsworthy stories: openings, price wars, closures",
+            "weight": 0.8,
+            "metric": "environment.media.topStories",
+            "direction": "maximize"
+          },
+          {
+            "id": "finnish-media-trust",
+            "text": "Credibility with readers",
+            "weight": 0.2,
+            "metric": "environment.media.sentiment",
+            "direction": "maintain"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "public",
+      "actionMenu": [
+        "media_positive",
+        "media_negative",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "media-opening",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 1
+          },
+          "reason": "First opening is news",
+          "priority": 2
+        },
+        {
+          "id": "media-pricewar",
+          "when": {
+            "path": "market.priceLevelIndex",
+            "op": "<",
+            "value": -4,
+            "measure": "deltaPct"
+          },
+          "reason": "A price war is news",
+          "priority": 2
+        }
+      ]
+    }
+  ]
+}
