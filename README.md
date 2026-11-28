@@ -1,6 +1,6 @@
 # ReCon · Prompt Strategy Hackathon
 
-Team ReCon is exploring two decisions. For **Atenos**, can a foreign supplier commit to local service in Finland, and how should it respond if a partner or competitor changes the economics? For **Viran**, can a supplier identify a Finnish public purchase early enough to act? Start with the [Finland simulation and experiments](docs/research/finland-entry.md) or the [Forssa research and demo outline](docs/viran.md).
+**Current team focus: build the Atenos agent backend that rehearses a company's expansion into Finland.** The team estimated about three hours at the time of the discussion. The demo can replay branches generated in advance. Start with the [team's scope and demo decisions (Finnish)](docs/atenos-team-context-fi.md). Earlier work includes the [Finland simulation experiment](docs/research/finland-entry.md) and [Viran procurement research](docs/viran.md).
 
 **Submit by Sunday 29 November at 15:00 Helsinki time.** The [event guide](docs/prompt-hack.md) covers the schedule, team rules, submission steps, demo rooms, judging and tools.
 

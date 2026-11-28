@@ -1,5 +1,7 @@
 # Atenos · rehearsing entry into Finland
 
+For the current build scope, start with the [team decision on the agent backend and precomputed demo](atenos-team-context-fi.md). The options below record earlier exploration.
+
 The team discussed specializing in one kind of strategic decision and grounding stakeholder responses in evidence. Atenos allows an independent case. The user is a leadership team, which can itself sell to either consumers or businesses. The simulation needs a first move, an actor response, updated conditions, a second leadership decision and a comparison of outcomes. [Sponsor brief](briefs/atenos.md)
 
 ## Product concept
