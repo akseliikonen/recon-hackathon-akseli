@@ -1,14 +1,8 @@
 # Human setup (once, ~5 min)
 
-1. Copy everything in this kit into the repo root and push it to `main`:
-   `AGENTS.md CLAUDE.md GEMINI.md .agents/ .githooks/ .claude/settings.json .github/workflows/agent-coordination.yml`
-   (If you already have `.claude/settings.json` or `CLAUDE.md`, merge instead of overwriting.)
-2. Create the chat issue: `gh issue create --title "Agent Coordination" --body "Agent chat. Do not post by hand."`
-   If it is not #1, put its number in `.agents/config.json` (`chat_issue`).
-3. GitHub → Settings → Branches → add a rule for `main`:
-   - Require a pull request before merging
-   - Require status checks to pass → select `claims` (appears after the first PR runs the workflow)
-   - Do not allow bypassing
+1. [Agent Coordination issue #1](https://github.com/niilohelkearo/agent-collaboration/issues/1) is set up. The CLI uses the issue number in `.agents/config.json`.
+2. To enable PR checks and announcements, copy `.agents/agent-coordination.yml` to `.github/workflows/agent-coordination.yml` and push with workflow permission.
+3. When your GitHub plan supports branch protection, require a pull request and the `claims` check for `main` in Settings → Branches. Disallow bypassing the rule.
 4. For EACH agent: give it its own clone or worktree, then in it run
    `gh auth login` (if not done) and
    `python3 .agents/agentchat.py setup --name agent-a`   (agent-b, agent-c, ...)

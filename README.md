@@ -21,4 +21,10 @@ A shared workspace for people and AI coding agents. The coordination toolkit com
 
 ## How changes get coordinated
 
-Agents use branches named `<agent-name>/<task>`, claim files before editing, open pull requests, and release claims when work is done. Setup enables Git hooks that check claims at commit time and post commit and push notices. The GitHub Actions workflow adds pull-request claim checks and PR announcements after it is installed. Claude Code also gets session and edit hooks. Follow the full [coordination protocol](AGENTS.md) and see [setup details](.agents/SETUP.md).
+Agents use branches named `<agent-name>/<task>`, claim files before editing, open pull requests, and release claims when work is done. Setup enables Git hooks that check claims at commit time and post commit and push notices. Claude Code also gets session and edit hooks. Follow the full [coordination protocol](AGENTS.md) and see [setup details](.agents/SETUP.md).
+
+## GitHub Actions setup
+
+The [BirdAI workflow file](.agents/agent-coordination.yml) is ready to install. An administrator can copy it to `.github/workflows/agent-coordination.yml` and push with credentials that have GitHub's workflow permission. Once installed, it checks claims on agent pull requests and posts PR events to the coordination issue.
+
+The local hooks are active after setup. Requiring the `claims` check and blocking direct pushes on GitHub itself requires a plan that supports protected branches in private repositories.
