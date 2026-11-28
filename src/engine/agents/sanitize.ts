@@ -34,7 +34,12 @@ export function sanitizeEffects(effects: readonly Effect[], opts: SanitizeOption
       continue;
     }
     const path = pc.path;
-    if (!opts.companySide && (pc.rule.ownerOnly || COMPANY_ONLY_PATHS.some((p) => matchScope(p, path)))) {
+    // Agents never write player-owned paths (company.strategy.*): leadership decisions only.
+    if (pc.rule.owner === "player") {
+      rejected.push({ effect: e, reason: `${path} is a leadership decision; agents can't change it` });
+      continue;
+    }
+    if (!opts.companySide && (pc.rule.owner === "company" || COMPANY_ONLY_PATHS.some((p) => matchScope(p, path)))) {
       rejected.push({ effect: e, reason: `${path} is company-only; ${opts.self ?? opts.agentId} can't change it` });
       continue;
     }
