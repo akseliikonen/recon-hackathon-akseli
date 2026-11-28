@@ -1,0 +1,65 @@
+import type { CompanyProfile } from "../../src/engine/types";
+import { actorBase, fact } from "./fact";
+
+/** Fictional retailer "Acme Retail", home country "Homeland" (XB). Money in XTS. */
+export const testCompany: CompanyProfile = {
+  meta: { id: "acme-retail", version: "0.1.0", label: "curated", updatedAt: "2026-11-28" },
+  identity: {
+    name: "Acme Retail",
+    hq: fact("Home City", "estimate", "user_provided"),
+    homeCountry: fact("XB", "verified", "user_provided"),
+    founded: fact(1990, "verified", "user_provided"),
+    ownership: fact("Privately owned", "verified", "user_provided"),
+    description: fact("Fictional general-merchandise chain used by tests", "verified", "user_provided"),
+    industryIds: ["general-retail"],
+  },
+  currency: "XTS",
+  homeMarkets: [{ countryCode: "XB", name: "Homeland", stores: fact(60, "verified", "user_provided") }],
+  financials: {
+    revenueAnnual: fact(300_000_000, "estimate", "user_provided"),
+    revenueGrowthPct: fact(8, "estimate", "user_provided"),
+    grossMarginPct: fact(42, "estimate", "user_provided"),
+    ebitAnnual: fact(18_000_000, "estimate", "user_provided"),
+    cash: fact(40_000_000, "estimate", "user_provided"),
+    debtCapacity: fact(60_000_000, "assumption", "assumption"),
+    fiscalYear: "2025",
+  },
+  storeEconomics: {
+    revenuePerStoreAnnual: fact(4_500_000),
+    staffPerStore: fact(9),
+    capexPerStore: fact(1_200_000),
+    opexPerStoreAnnual: fact(1_100_000),
+  },
+  employees: fact(700, "estimate", "user_provided"),
+  channels: fact(["stores", "e-commerce"], "verified", "user_provided"),
+  channelIds: ["stores", "ecommerce"],
+  assortment: { categories: fact(["home", "garden", "tools"], "verified", "user_provided"), privateLabelPct: fact(15) },
+  capabilities: [{ id: "cap-logistics", ...fact("Efficient central warehouse", "estimate", "user_provided") }],
+  constraints: [{ id: "con-mgmt", ...fact("Thin management team", "estimate", "user_provided") }],
+  strategicGoals: [{ id: "goal-home", ...fact("Reach 80 home-market stores by 2028", "estimate", "user_provided") }],
+  riskAppetite: fact("medium" as const, "estimate", "user_provided"),
+  internalPriorities: [
+    {
+      id: "home-rollout",
+      title: "Home-market rollout",
+      description: "20 more home-market stores",
+      capexClaimAnnual: fact(12_000_000),
+      managementLoad: fact(0.4),
+      deadline: "2028",
+    },
+  ],
+  management: { bandwidth: fact(1), capexCapacityQ: fact(6_000_000) },
+  logistics: { nearestDc: fact("Home City DC"), dcCapacityStores: fact(75), spareCapacityStores: fact(12) },
+  entryDefaults: {
+    supplyChain: fact("Served from the home DC"),
+    brand: fact("Keep the home brand"),
+    staffing: fact("Local hires under the retail agreement"),
+    marketingPctOfRevenue: fact(3),
+    assortmentOverlapPct: fact(80),
+    management: fact("Country manager hired locally"),
+    entryBudget: fact(15_000_000),
+  },
+  stakeholders: [actorBase("cfo", "CFO", "internal", "blue_internal", "internal", ["ignore"])],
+  defaultStrategicQuestion: "How should Acme Retail enter Testland?",
+  sources: [{ id: "fixture", name: "Test fixture", kind: "other" }],
+};

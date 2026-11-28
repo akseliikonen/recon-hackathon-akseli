@@ -1,0 +1,193 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "posture": {
+      "type": "string",
+      "enum": [
+        "attack",
+        "defend",
+        "adapt",
+        "wait",
+        "retreat"
+      ]
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "lever": {
+            "type": "string",
+            "enum": [
+              "capacity",
+              "location",
+              "channel",
+              "price",
+              "assortment",
+              "marketing",
+              "partnership",
+              "finance",
+              "people",
+              "operations",
+              "timing",
+              "exit",
+              "none"
+            ]
+          },
+          "action": {
+            "type": "string"
+          },
+          "params": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            }
+          },
+          "timing": {
+            "type": "string",
+            "enum": [
+              "now",
+              "next_quarter",
+              "conditional"
+            ]
+          },
+          "condition": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "lever",
+          "action",
+          "params",
+          "timing"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rationale": {
+      "type": "string"
+    },
+    "source": {
+      "type": "string",
+      "enum": [
+        "analyst",
+        "player_custom",
+        "player_edited",
+        "default",
+        "opportunity"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "value": {
+            "type": [
+              "number",
+              "string",
+              "boolean"
+            ]
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "verified",
+              "estimate",
+              "assumption",
+              "placeholder"
+            ]
+          },
+          "provenance": {
+            "type": "string",
+            "enum": [
+              "fact",
+              "user_provided",
+              "inferred",
+              "assumption"
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "editable": {
+            "type": "boolean"
+          },
+          "category": {
+            "type": "string"
+          },
+          "affects": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "createdRound": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991
+          },
+          "brokenIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "confidence",
+          "provenance",
+          "owner"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "opportunityId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "posture",
+    "actions",
+    "rationale",
+    "source"
+  ],
+  "additionalProperties": false,
+  "title": "Move (decision language)"
+}

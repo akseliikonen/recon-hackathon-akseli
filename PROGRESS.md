@@ -1,0 +1,21 @@
+## HANDOFF
+
+The original repo integrates the simulation engine, model, agent team, data packs and the Start, Briefing and Entry Setup screens from build commit `b9b2f0d`. The evidence import from `9e36906` is included in the runtime packs. Source branches and their full history are available under [build-source branches](https://github.com/niilohelkearo/recon-hackathon/branches/all?query=build-source).
+
+The multi-round simulation CLI, war room and comparison screens are still in progress. The integrated API serves the health endpoint. API, pipeline and report work-in-progress snapshots are available on their respective source branches. The [build plan](docs/plans/recon-build-plan.md) tracks the remaining work.
+
+Verify with `npm ci`, `npm run typecheck`, `npm test` and `npm run build`. The separate offline pilot in `experiments/finland_simulation_experiment.py` also runs from this checkout.
+
+# Progress
+
+- [x] M0: Scaffold (Vite React TS, functions, vitest, zod, scripts, docs)
+- [x] M1: Domain + world + state model
+  - [x] M1 part 1: types, zod schemas, config, RNG
+  - [x] M1 part 2: world layer, state model, levers, feasibility, calibrator
+- [x] M2: Data layer + seed data + JSON Schema export
+- [ ] M3: Agent team + orchestrator (mock) + `npm run sim`
+- [ ] M4: API
+- [ ] M5: UI core
+- [ ] M6: Compare and report UI
+- [ ] M7: Polish
+- [x] Evidence import (Part 2)

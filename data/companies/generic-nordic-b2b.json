@@ -1,0 +1,465 @@
+{
+  "meta": {
+    "id": "generic-nordic-b2b",
+    "version": "0.1.0",
+    "label": "ai_generated_draft",
+    "updatedAt": "2026-11-28",
+    "title": "Nordvik Industrial Supply (fictional)",
+    "description": "Fictional industrial distributor used to prove that swapping data changes actors and numbers with the same engine."
+  },
+  "identity": {
+    "name": "Nordvik Industrial Supply",
+    "hq": {
+      "value": "Gothenburg, Sweden",
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "homeCountry": {
+      "value": "SE",
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "founded": {
+      "value": 1978,
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "ownership": {
+      "value": "Family-owned (fictional)",
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "description": {
+      "value": "Fictional Nordic distributor of maintenance, repair and operations supplies through trade counters and key-account contracts.",
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "industryIds": [
+      "industrial-supplies"
+    ]
+  },
+  "currency": "EUR",
+  "homeMarkets": [
+    {
+      "countryCode": "SE",
+      "name": "Sweden",
+      "stores": {
+        "value": 24,
+        "confidence": "assumption",
+        "provenance": "user_provided",
+        "source": "fictional"
+      },
+      "revenueSharePct": {
+        "value": 58,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    },
+    {
+      "countryCode": "NO",
+      "name": "Norway",
+      "stores": {
+        "value": 18,
+        "confidence": "assumption",
+        "provenance": "user_provided",
+        "source": "fictional"
+      },
+      "revenueSharePct": {
+        "value": 42,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      }
+    }
+  ],
+  "financials": {
+    "revenueAnnual": {
+      "value": 180000000,
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "revenueGrowthPct": {
+      "value": 5,
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "grossMarginPct": {
+      "value": 28,
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "ebitAnnual": {
+      "value": 12000000,
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "cash": {
+      "value": 25000000,
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "debtCapacity": {
+      "value": 30000000,
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "fiscalYear": "2025"
+  },
+  "storeEconomics": {
+    "revenuePerStoreAnnual": {
+      "value": 4300000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "Revenue / counters = 180M / 42."
+    },
+    "staffPerStore": {
+      "value": 8,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "capexPerStore": {
+      "value": 1100000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "opexPerStoreAnnual": {
+      "value": 430000,
+      "confidence": "placeholder",
+      "provenance": "assumption",
+      "notes": "EXCLUDES staff."
+    }
+  },
+  "employees": {
+    "value": 430,
+    "confidence": "assumption",
+    "provenance": "user_provided",
+    "source": "fictional"
+  },
+  "channels": {
+    "value": [
+      "trade counters",
+      "key-account contracts",
+      "e-commerce"
+    ],
+    "confidence": "assumption",
+    "provenance": "user_provided",
+    "source": "fictional"
+  },
+  "channelIds": [
+    "stores",
+    "b2b",
+    "ecommerce"
+  ],
+  "assortment": {
+    "categories": {
+      "value": [
+        "Fasteners",
+        "Bearings and power transmission",
+        "Tools and PPE",
+        "Hydraulics"
+      ],
+      "confidence": "assumption",
+      "provenance": "user_provided",
+      "source": "fictional"
+    },
+    "privateLabelPct": {
+      "value": 8,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "capabilities": [
+    {
+      "id": "key-accounts",
+      "value": "Strong key-account management with framework contracts",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    },
+    {
+      "id": "technical-advice",
+      "value": "Technical sales engineers",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "single-dc",
+      "value": "One DC in Sweden serves all counters",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    },
+    {
+      "id": "small-balance-sheet",
+      "value": "Limited debt capacity for large roll-outs",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    }
+  ],
+  "strategicGoals": [
+    {
+      "id": "nordic-growth",
+      "value": "Expand to a third Nordic market within three years",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    }
+  ],
+  "riskAppetite": {
+    "value": "low",
+    "confidence": "assumption",
+    "provenance": "assumption"
+  },
+  "internalPriorities": [
+    {
+      "id": "erp",
+      "title": "ERP replacement",
+      "description": "Group-wide ERP replacement.",
+      "capexClaimAnnual": {
+        "value": 2000000,
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "managementLoad": {
+        "value": 2,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Bandwidth units; placeholder"
+      }
+    }
+  ],
+  "management": {
+    "bandwidth": {
+      "value": 6,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "capexCapacityQ": {
+      "value": 2500000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "logistics": {
+    "nearestDc": {
+      "value": "Gothenburg DC (fictional)",
+      "confidence": "assumption",
+      "provenance": "assumption"
+    },
+    "dcCapacityStores": {
+      "value": 60,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "spareCapacityStores": {
+      "value": 8,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "entryDefaults": {
+    "supplyChain": {
+      "value": "Served from Gothenburg DC",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "brand": {
+      "value": "Nordvik brand kept",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "staffing": {
+      "value": "Local hires plus two transferred managers",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "marketingPctOfRevenue": {
+      "value": 4,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "assortmentOverlapPct": {
+      "value": 85,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "management": {
+      "value": "Country manager transferred from Sweden",
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    },
+    "entryBudget": {
+      "value": 5000000,
+      "confidence": "placeholder",
+      "provenance": "assumption"
+    }
+  },
+  "stakeholders": [
+    {
+      "id": "cfo",
+      "name": "CFO",
+      "type": "internal",
+      "kind": "finance",
+      "group": "blue_internal",
+      "description": "Fictional CFO guarding a small balance sheet.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Conservative; wants stage gates.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "cfo-cash",
+            "text": "Preserve liquidity",
+            "weight": 0.7,
+            "metric": "company.kpis.cash",
+            "direction": "maximize"
+          },
+          {
+            "id": "cfo-payback",
+            "text": "Quick payback",
+            "weight": 0.3,
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "internal",
+      "actionMenu": [
+        "cfo_stage_gate",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "cfo-cash",
+          "when": {
+            "path": "company.kpis.cash",
+            "op": "<",
+            "value": 10000000
+          },
+          "reason": "Liquidity shrinking",
+          "priority": 1
+        }
+      ],
+      "agentId": "cfo"
+    },
+    {
+      "id": "coo",
+      "name": "COO",
+      "type": "internal",
+      "kind": "operations",
+      "group": "blue_internal",
+      "description": "Fictional operations lead.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Protects delivery performance.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "coo-service",
+            "text": "On-time delivery",
+            "weight": 1,
+            "metric": "company.operating.serviceLevel",
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "internal",
+      "actionMenu": [
+        "ops_prioritise_home",
+        "ops_expand_capacity",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "coo-capacity",
+          "when": {
+            "path": "company.kpis.storesOpen",
+            "op": ">=",
+            "value": 6
+          },
+          "reason": "DC spare capacity used",
+          "priority": 1
+        }
+      ],
+      "agentId": "operations"
+    },
+    {
+      "id": "hr",
+      "name": "HR",
+      "type": "internal",
+      "kind": "people",
+      "group": "blue_internal",
+      "description": "Fictional HR lead.",
+      "posture": "watchful",
+      "reactionStyle": {
+        "value": "Hires technical sales staff slowly.",
+        "confidence": "placeholder",
+        "provenance": "assumption"
+      },
+      "incentives": {
+        "value": [
+          {
+            "id": "hr-hiring",
+            "text": "Fill technical roles",
+            "weight": 1,
+            "metric": "company.kpis.staff",
+            "direction": "maximize"
+          }
+        ],
+        "confidence": "assumption",
+        "provenance": "inferred",
+        "notes": "Derived from the actor's public position and typical incentives, not from interviews."
+      },
+      "resources": {},
+      "visibility": "internal",
+      "actionMenu": [
+        "people_hiring_difficulty",
+        "people_attrition",
+        "ignore"
+      ],
+      "triggers": [
+        {
+          "id": "hr-pipeline",
+          "when": {
+            "path": "company.kpis.storesPipeline",
+            "op": ">",
+            "value": 0
+          },
+          "reason": "Counters about to open",
+          "priority": 2
+        }
+      ],
+      "agentId": "people"
+    }
+  ],
+  "defaultStrategicQuestion": "How should Nordvik Industrial Supply expand into Finland?",
+  "sources": [
+    {
+      "id": "fictional",
+      "name": "Fictional data for demonstrating generality",
+      "kind": "other"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "companyId": {
+      "type": "string"
+    },
+    "companyJson": {},
+    "countryCode": {
+      "type": "string"
+    },
+    "industryId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "countryCode",
+    "industryId"
+  ],
+  "additionalProperties": false,
+  "title": "Game context reference (API)"
+}
