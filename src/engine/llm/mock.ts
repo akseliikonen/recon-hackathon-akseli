@@ -32,7 +32,8 @@ export function createMockLlm(opts: MockLlmOptions = {}): MockLlmClient {
   const pick = (req: LlmRequest<unknown>, idx: number): ScriptedReply => {
     if (!script) return undefined;
     if (typeof script === "function") return script(req, idx);
-    const entry = script[req.agentId];
+    // Own keys only: agentIds like "constructor" must not resolve to Object.prototype members.
+    const entry = Object.hasOwn(script, req.agentId) ? script[req.agentId] : undefined;
     if (Array.isArray(entry)) {
       const c = cursors.get(req.agentId) ?? 0;
       cursors.set(req.agentId, c + 1);
