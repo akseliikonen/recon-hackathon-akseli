@@ -130,7 +130,8 @@
         "value": "Large-format retail units need zoning that allows them; sites in established retail parks are quicker.",
         "confidence": "placeholder",
         "provenance": "assumption",
-        "source": "finlex"
+        "source": "finlex",
+        "notes": "to_verify against finlex."
       },
       "flag": "permit_delay"
     },
@@ -172,6 +173,18 @@
       "flag": "winter_tyre_rules"
     },
     {
+      "id": "retail-concentration",
+      "area": "competition",
+      "title": "Concentrated grocery retail (S Group and Kesko)",
+      "description": {
+        "value": "S Group and Kesko dominate Finnish grocery retail; their purchasing power, loyalty schemes (S-Bonus, K-Plussa) and retail-park footprint shape how large-format sites and supplier terms are negotiated. Non-grocery retail is more fragmented.",
+        "confidence": "estimate",
+        "provenance": "fact",
+        "source": "kkv",
+        "notes": "Market structure to verify."
+      }
+    },
+    {
       "id": "competition",
       "area": "competition",
       "title": "Competition Act and merger control",
@@ -192,7 +205,7 @@
         "confidence": "placeholder",
         "provenance": "assumption",
         "source": "finlex",
-        "notes": "to verify"
+        "notes": "to verify to_verify against finlex."
       }
     }
   ],

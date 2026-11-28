@@ -981,7 +981,8 @@
         "value": "Public buyers use framework tenders (Hilma).",
         "confidence": "placeholder",
         "provenance": "assumption",
-        "source": "hilma"
+        "source": "hilma",
+        "notes": "to_verify against hilma."
       }
     }
   ],
@@ -1881,7 +1882,7 @@
         {
           "path": "market.priceLevelIndex",
           "op": "mul",
-          "value": 0.96,
+          "value": 0.94,
           "reason": "Campaign",
           "durationRounds": 2
         },
@@ -2682,6 +2683,39 @@
           ],
           "reason": "Capacity running costs",
           "durationRounds": 4
+        }
+      ]
+    },
+    {
+      "id": "push_volume_discounts",
+      "label": "Push volume discounts",
+      "description": "Sales pushes promotions and discounts to hit its revenue target (bonus-driven); volume rises, margin is squeezed",
+      "actorTypes": [
+        "internal"
+      ],
+      "reactionType": "internal_sales",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.kpis.priceIndex",
+          "op": "mul",
+          "value": 0.97,
+          "range": [
+            0.95,
+            0.99
+          ],
+          "reason": "Discounting lowers the price index (and gross margin via the price effect)"
+        },
+        {
+          "path": "company.operating.demandMult",
+          "op": "mul",
+          "value": 1.04,
+          "range": [
+            1.02,
+            1.08
+          ],
+          "reason": "Promotions lift volume",
+          "durationRounds": 2
         }
       ]
     },

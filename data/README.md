@@ -43,6 +43,7 @@ Other conventions:
 
 - Money is in the pack currency (`EUR` everywhere in the seed; Thansen's DKK figures are converted at about 7.46 DKK/EUR). Fields ending `Q` are per quarter, `Annual`/`Pct` as named.
 - `meta.label` is `curated` or `ai_generated_draft` (the UI shows it). `industrial-supplies` is a draft.
+- A `placeholder` fact that names a `source` is flagged `to_verify against <source>` in its notes: the source is where to check it, not where the number came from (tests enforce this).
 - **Honesty:** `chancePerRound` (surprises) and `rate` (base rates) are inputs to a simulation, never shown to users as forecasts.
 
 ## Country pack (`country.json`)
@@ -53,7 +54,7 @@ Other conventions:
 | `macro` | `gdp`, `gdpGrowthPct`, `inflationPct`, `interestRatePct`, `consumerConfidence` (the baseline of the macroFactor), `unemploymentPct` |
 | `taxes` | `vatPct`, `corporateTaxPct` |
 | `labour` | `collectiveAgreements`, `typicalMonthlyWage`, `employerCostPct`, `holidayPay` |
-| `regulation[]` | `{ id, area, title, description: Fact, flag? }`; `flag` ties an item to `environment.regulatory.flags` |
+| `regulation[]` | `{ id, area, title, description: Fact, flag? }`; `flag` ties an item to `environment.regulatory.flags`. Market structure such as the S Group / Kesko grocery concentration is recorded here (`retail-concentration`, area `competition`) |
 | `consumer`, `seasonality` | qualitative behaviour; the numbers are in the industry pack `seasonCalendar` |
 | `cities[]` | `{ id, name, region, population, retailCentres, rentIndex (1.0 = average), catchmentPopulation }`; ids are used by `location` moves and `competitors[].cities` |
 | `media` | outlets and baseline sentiment |
@@ -67,6 +68,7 @@ Other conventions:
 |---|---|
 | `market` | `sizeAnnual`, `growthPctYoY`, `priceLevelIndex` (leader = 1.0), `concentration`, `onlineSharePct` |
 | `competitors[]` | `ActorDef` plus `revenueAnnual`, `stores`, `marketSharePct`, `priceIndex`, `positioning`, `aggressiveness` and `overlap` (both 0..1, they feed `competitorPressure`), `openingsPerYear`, `cities`. `others` is the remainder; the shares of all competitors sum to 100 |
+| (competitor basis) | `revenueAnnual` is whole-company (or whole-chain) revenue, while `marketSharePct` is a share of the addressable category pool. They are on different bases: never derive share from revenue or the other way round (both facts carry a note saying so) |
 | `customerSegments[]` | `ActorDef` plus `demandSharePct`, `priceSensitivity`, `switchingPropensity`, `channelPreference`, `seasonalDemand` (by `seasonId`) |
 | `partnerTypes[]` | `ActorDef` plus `leverage`, `dependency` (landlords, suppliers, distributors, carriers, marketplaces) |
 | `otherActors[]` | industry-specific regulators, associations |
@@ -81,6 +83,8 @@ Other conventions:
 | `actionMenu[]` | the shared "canDo" list: `{ id, label, actorTypes, reactionType, visibility public/private, effects: EffectTemplate[] }`. Effect paths may use `$self` (acting actor) and `$company`; `range` gives mocks a sampling interval |
 
 ### Actors as data (U3)
+
+Behaviour follows incentives: e.g. the Thansen sales director wants `company.kpis.revenueQ` (bonus), so its `push_volume_discounts` action cuts the price index and lifts volume (squeezing margin through the price effect).
 
 Every `ActorDef` has `incentives` (wants, with weights and a metric path), `actionMenu` (ids of `actionMenu`), `triggers` (what makes it react: `{ id, when, reason, priority 1..3 }`, priority 1 = must activate), `visibility` (`public`, `counterparty`, `regulator`, `internal`, `full`; what it may observe), `posture`, `reactionStyle` and `resources`. Adding a stakeholder = adding an entry, no code. Actor `id`s are short kebab-case slugs and double as effect paths (`actors.motonet.posture`); they must be unique across country, industry and company packs.
 
@@ -103,7 +107,7 @@ Every `ActorDef` has `incentives` (wants, with weights and a metric path), `acti
 
 ### Effect paths the pack uses
 
-`actors.<id>.kpis.{priceIndex,stores,aggressiveness,overlap}`, `actors.<id>.posture`, `actors.<id>.relationship`, `market.priceLevelIndex`, `company.kpis.{awareness,nps}`, `company.operating.{demandMult,costMult,wageMult,termsSqueezePct,serviceLevel,extraCostsQ,marketingQ,logisticsCapacityStores}`, `environment.macro.{interestRatePct,consumerConfidence}`, `environment.media.sentiment`, `environment.regulatory.flags` (push). The world layer's whitelist must accept these; clamps in the pack bound them.
+`company.kpis.priceIndex` (internal `push_volume_discounts`), `actors.<id>.kpis.{priceIndex,stores,aggressiveness,overlap}`, `actors.<id>.posture`, `actors.<id>.relationship`, `market.priceLevelIndex`, `company.kpis.{awareness,nps}`, `company.operating.{demandMult,costMult,wageMult,termsSqueezePct,serviceLevel,extraCostsQ,marketingQ,logisticsCapacityStores}`, `environment.macro.{interestRatePct,consumerConfidence}`, `environment.media.sentiment`, `environment.regulatory.flags` (push). The world layer's whitelist must accept these; clamps in the pack bound them.
 
 ## Company profile (`companies/<id>.json`)
 

@@ -148,8 +148,7 @@
         "value": 330000000,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "source": "prh-ytj",
-        "notes": "Revenue unknown at this precision; replace with filings."
+        "notes": "Revenue unknown at this precision; to_verify against PRH/YTJ filings. Whole-company (or whole-chain) revenue, not category revenue. Do not derive marketSharePct from it."
       },
       "stores": {
         "value": 32,
@@ -161,7 +160,7 @@
         "value": 18,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Share of the addressable category pool; derived from revenue / market size."
+        "notes": "Share of the addressable category pool; derived from revenue / market size. Share of the addressable category pool (auto, tyres, bikes, outdoor), a different basis than revenueAnnual (whole-chain revenue). Not revenueAnnual / market size."
       },
       "priceIndex": {
         "value": 1,
@@ -314,8 +313,7 @@
         "value": 300000000,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "source": "prh-ytj",
-        "notes": "Finnish revenue unknown; placeholder."
+        "notes": "Finnish revenue unknown; placeholder, to_verify against PRH/YTJ filings. Whole-company (or whole-chain) revenue, not category revenue. Do not derive marketSharePct from it."
       },
       "stores": {
         "value": 20,
@@ -327,7 +325,7 @@
         "value": 8,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Share in auto, tyres and bike lines only."
+        "notes": "Share in auto, tyres and bike lines only. Share of the addressable category pool (auto, tyres, bikes, outdoor), a different basis than revenueAnnual (whole-chain revenue). Not revenueAnnual / market size."
       },
       "priceIndex": {
         "value": 0.88,
@@ -462,7 +460,7 @@
         "value": 290000000,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Unknown; placeholder."
+        "notes": "Unknown; placeholder. Whole-company (or whole-chain) revenue, not category revenue. Do not derive marketSharePct from it."
       },
       "stores": {
         "value": 54,
@@ -474,7 +472,7 @@
         "value": 3.5,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Share of auto/leisure lines only."
+        "notes": "Share of auto/leisure lines only. Share of the addressable category pool (auto, tyres, bikes, outdoor), a different basis than revenueAnnual (whole-chain revenue). Not revenueAnnual / market size."
       },
       "priceIndex": {
         "value": 0.85,
@@ -601,7 +599,7 @@
         "confidence": "estimate",
         "provenance": "user_provided",
         "source": "tokmanni-fy2025",
-        "notes": "Revenue 2025 EUR 1,728M per the build brief; verify against the annual report."
+        "notes": "Revenue 2025 EUR 1,728M per the build brief; verify against the annual report. Whole-company (or whole-chain) revenue, not category revenue. Do not derive marketSharePct from it."
       },
       "stores": {
         "value": 220,
@@ -613,7 +611,7 @@
         "value": 2.5,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Share in the addressable category pool only (car care, accessories, bikes)."
+        "notes": "Share in the addressable category pool only (car care, accessories, bikes). Share of the addressable category pool (auto, tyres, bikes, outdoor), a different basis than revenueAnnual (whole-chain revenue). Not revenueAnnual / market size."
       },
       "priceIndex": {
         "value": 0.82,
@@ -752,7 +750,7 @@
         "value": 520000000,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Aggregate estimate of tyre sales and service."
+        "notes": "Aggregate estimate of tyre sales and service. Whole-company (or whole-chain) revenue, not category revenue. Do not derive marketSharePct from it."
       },
       "stores": {
         "value": 900,
@@ -764,7 +762,7 @@
         "value": 28,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Share of the category pool, tyre-heavy."
+        "notes": "Share of the category pool, tyre-heavy. Share of the addressable category pool (auto, tyres, bikes, outdoor), a different basis than revenueAnnual (whole-chain revenue). Not revenueAnnual / market size."
       },
       "priceIndex": {
         "value": 1.1,
@@ -828,7 +826,7 @@
         "value": 720000000,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Remainder of the market."
+        "notes": "Remainder of the market. Whole-company (or whole-chain) revenue, not category revenue. Do not derive marketSharePct from it."
       },
       "stores": {
         "value": 150,
@@ -840,7 +838,7 @@
         "value": 40,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Remainder to 100% (sum of the other competitors = 60%)."
+        "notes": "Remainder to 100% (sum of the other competitors = 60%). Share of the addressable category pool (auto, tyres, bikes, outdoor), a different basis than revenueAnnual (whole-chain revenue). Not revenueAnnual / market size."
       },
       "priceIndex": {
         "value": 0.98,
@@ -1808,7 +1806,8 @@
         "value": "Sellers participate in the tyre producer-responsibility scheme; admin cost for new entrants.",
         "confidence": "placeholder",
         "provenance": "assumption",
-        "source": "finlex"
+        "source": "finlex",
+        "notes": "to_verify against finlex."
       }
     },
     {
@@ -1819,7 +1818,8 @@
         "value": "Extra safety and recycling requirements for oils, chemicals and lead batteries.",
         "confidence": "placeholder",
         "provenance": "assumption",
-        "source": "finlex"
+        "source": "finlex",
+        "notes": "to_verify against finlex."
       }
     },
     {
@@ -1830,7 +1830,8 @@
         "value": "Large-format sites require suitable zoning; permits can slip by quarters.",
         "confidence": "placeholder",
         "provenance": "assumption",
-        "source": "finlex"
+        "source": "finlex",
+        "notes": "to_verify against finlex."
       },
       "flag": "permit_delay"
     }
@@ -2789,6 +2790,21 @@
       ]
     },
     {
+      "id": "br-sales-discounts",
+      "reactionType": "internal_sales",
+      "description": "Sales pushes volume discounts when revenue is behind plan",
+      "rate": {
+        "value": 0.4,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Placeholder base rate informed qualitatively by the analogies; to be replaced by researched frequencies."
+      },
+      "withinQuarters": 2,
+      "actorTypes": [
+        "internal"
+      ]
+    },
+    {
       "id": "br-cfo-gate",
       "reactionType": "internal_gate",
       "description": "Finance imposes a stage gate after sustained losses",
@@ -3235,8 +3251,8 @@
         {
           "path": "market.priceLevelIndex",
           "op": "mul",
-          "value": 0.96,
-          "reason": "Campaign price cuts",
+          "value": 0.94,
+          "reason": "Campaign price cuts (a 6% drop trips the price-war rule)",
           "durationRounds": 2
         },
         {
@@ -4269,6 +4285,39 @@
           ],
           "reason": "Capacity running costs",
           "durationRounds": 4
+        }
+      ]
+    },
+    {
+      "id": "push_volume_discounts",
+      "label": "Push volume discounts",
+      "description": "Sales pushes promotions and discounts to hit its revenue target (bonus-driven); volume rises, margin is squeezed",
+      "actorTypes": [
+        "internal"
+      ],
+      "reactionType": "internal_sales",
+      "visibility": "private",
+      "effects": [
+        {
+          "path": "company.kpis.priceIndex",
+          "op": "mul",
+          "value": 0.97,
+          "range": [
+            0.95,
+            0.99
+          ],
+          "reason": "Discounting lowers the price index (and gross margin via the price effect)"
+        },
+        {
+          "path": "company.operating.demandMult",
+          "op": "mul",
+          "value": 1.04,
+          "range": [
+            1.02,
+            1.08
+          ],
+          "reason": "Promotions lift volume",
+          "durationRounds": 2
         }
       ]
     },

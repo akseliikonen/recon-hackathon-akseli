@@ -678,6 +678,7 @@
       "resources": {},
       "visibility": "internal",
       "actionMenu": [
+        "push_volume_discounts",
         "people_attrition",
         "ignore"
       ],
@@ -685,12 +686,21 @@
         {
           "id": "sales-behind",
           "when": {
-            "path": "company.kpis.revenueQ",
-            "op": "<",
-            "value": 500000
+            "all": [
+              {
+                "path": "company.kpis.storesOpen",
+                "op": ">=",
+                "value": 1
+              },
+              {
+                "path": "company.kpis.revenueQ",
+                "op": "<",
+                "value": 500000
+              }
+            ]
           },
-          "reason": "Revenue is behind plan",
-          "priority": 3
+          "reason": "Revenue is behind plan, bonus at risk",
+          "priority": 2
         }
       ],
       "agentId": "people"

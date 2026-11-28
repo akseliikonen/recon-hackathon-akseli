@@ -7,6 +7,18 @@ import { CompanyProfileSchema, formatZodError } from "../../src/engine/schemas";
 import type { ActorDef, GameContext } from "../../src/engine/types";
 
 const providers = createFileProviders(bundle);
+
+interface FoundFact { path: string; confidence: string; provenance: string; source?: string; notes?: string }
+/** Every Fact ({value, confidence, provenance}) nested anywhere in a value. */
+function findFacts(v: unknown, path = ""): FoundFact[] {
+  if (Array.isArray(v)) return v.flatMap((x, i) => findFacts(x, `${path}[${i}]`));
+  if (v && typeof v === "object") {
+    const o = v as Record<string, unknown>;
+    const own = "value" in o && typeof o.confidence === "string" && typeof o.provenance === "string" ? [{ path, confidence: o.confidence, provenance: o.provenance, source: o.source as string | undefined, notes: o.notes as string | undefined }] : [];
+    return [...own, ...Object.entries(o).flatMap(([k, x]) => findFacts(x, path ? `${path}.${k}` : k))];
+  }
+  return [];
+}
 const auto = providers.countries.getIndustry("FI", "auto-retail");
 const industrial = providers.countries.getIndustry("FI", "industrial-supplies");
 const fi = providers.countries.getCountry("FI");
@@ -83,11 +95,64 @@ describe("pack content (PROMPT 5.4)", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("every provenance and confidence label is valid and uncertain numbers are not marked verified", () => {
-    // The schema already enforces the enums; here: nothing in the auto-retail pack is "verified".
-    const text = JSON.stringify(auto);
-    expect(text).not.toContain('"confidence": "verified"');
-    expect(JSON.stringify(auto)).toContain('"provenance":"assumption"');
+  it("nothing in the auto-retail pack is marked verified (walks the parsed object)", () => {
+    expect(findFacts(auto).filter((f) => f.confidence === "verified")).toEqual([]);
+    expect(findFacts(auto).length).toBeGreaterThan(200);
+  });
+
+  it("the verified-check would catch a planted verified fact", () => {
+    const planted = structuredClone(auto);
+    planted.market.sizeAnnual.confidence = "verified";
+    expect(findFacts(planted).filter((f) => f.confidence === "verified")).toHaveLength(1);
+  });
+
+  it("placeholder facts never cite a source unless flagged to_verify", () => {
+    for (const [name, pack] of [["auto-retail", auto], ["industrial-supplies", industrial], ["FI", fi], ["thansen", thansen]] as const) {
+      const bad = findFacts(pack).filter((f) => f.confidence === "placeholder" && f.source && !/to_verify|to verify/i.test(f.notes ?? ""));
+      expect(bad, name).toEqual([]);
+    }
+  });
+
+  it("the country pack records S Group and Kesko's grip on grocery retail as an estimate/fact", () => {
+    const item = fi.regulation.find((r) => /S Group/.test(r.title) && /Kesko/.test(r.title));
+    expect(item).toBeDefined();
+    expect(item!.description.confidence).toBe("estimate");
+    expect(item!.description.provenance).toBe("fact");
+    expect(item!.area).toBe("competition");
+  });
+
+  it("competitor revenue and share are documented as being on different bases", () => {
+    for (const c of auto.competitors) {
+      expect(c.revenueAnnual.notes, c.id).toMatch(/Do not derive marketSharePct/);
+      expect(c.marketSharePct.notes, c.id).toMatch(/different basis/);
+    }
+  });
+
+  it("the price-war trigger is reachable by a single surprise effect within the clamps", () => {
+    const rule = auto.triggerRules.find((r) => r.id === "price-war")!;
+    const when = rule.when as { value: number; measure: string };
+    expect(when.measure).toBe("deltaPct");
+    const clamp = auto.clamps.find((c) => c.path === "market.priceLevelIndex")!;
+    for (const pack of [auto, industrial]) {
+      const blitz = pack.surprises.find((s) => /price-blitz/.test(s.id))!;
+      const e = blitz.effects.find((x) => x.path === "market.priceLevelIndex")!;
+      const dropPct = (Number(e.value) - 1) * 100;
+      expect(dropPct).toBeLessThan(when.value);
+      expect(Math.abs(Number(e.value) - 1)).toBeLessThanOrEqual(clamp.maxRelDeltaPerRound!);
+    }
+  });
+
+  it("the sales director acts on its revenue-bonus incentive (U3: behaviour follows incentives)", () => {
+    const sales = thansen.stakeholders.find((a) => a.id === "sales-lead")!;
+    expect(sales.incentives.value.some((o) => o.metric === "company.kpis.revenueQ" && o.direction === "maximize")).toBe(true);
+    expect(sales.actionMenu).toContain("push_volume_discounts");
+    const action = auto.actionMenu.find((a) => a.id === "push_volume_discounts")!;
+    expect(action.actorTypes).toContain("internal");
+    const price = action.effects.find((e) => e.path === "company.kpis.priceIndex")!;
+    const volume = action.effects.find((e) => e.path === "company.operating.demandMult")!;
+    expect(Number(price.value)).toBeLessThan(1);
+    expect(Number(volume.value)).toBeGreaterThan(1);
+    expect(auto.baseRates.some((b) => b.reactionType === action.reactionType)).toBe(true);
   });
 });
 
