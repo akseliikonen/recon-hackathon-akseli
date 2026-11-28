@@ -2,6 +2,7 @@ STATUS: DONE (demo scope of PROMPT_UPDATE_2)
 
 ## HANDOFF (last updated: 2026-11-28 23:30, branch akseli/sim-continue)
 
+Live demo: https://akseliikonen.github.io/recon-hackathon-akseli/ (public) · https://claude.ai/artifact/UZLiPztDKNMBtaX1Ve4GA2 (Claude artifact) · see `DEMO.md`.
 `PROMPT_UPDATE_2.md` is binding (team priority §7–15, §20–21). Plan: `docs/plans/pu2-execution.md`. Demo: `docs/demo-script.md`.
 
 Done & working (mock mode, offline, in-browser):

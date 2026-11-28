@@ -17,6 +17,7 @@ flowchart LR
   UI -->|choose a world| WS
 ```
 
+**Play the demo:** [DEMO.md](DEMO.md) — public link https://akseliikonen.github.io/recon-hackathon-akseli/ · Claude artifact https://claude.ai/artifact/UZLiPztDKNMBtaX1Ve4GA2
 **Run:** `npm ci` · `npm run dev` (app + API) · `npm test` · `npm run sim -- --rounds 10` · `npm run learn` (two-profile demo) · `npm run build` (static `dist/`, works without a backend: `MOCK · IN-BROWSER`).
 **Deploy (Cloudflare Pages):** build command `npm run build`, output `dist`, functions in `/functions`. Optional env: `LLM_MODE=live`, `OPENROUTER_API_KEY`, `MODEL_FAST`, `MODEL_SMART`.
 **Docs:** [PROMPT_UPDATE_2](PROMPT_UPDATE_2.md) (current direction) · [execution plan](docs/plans/pu2-execution.md) · [3-minute demo script](docs/demo-script.md) · [PROGRESS](PROGRESS.md).
