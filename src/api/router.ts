@@ -5,7 +5,6 @@
 // JSON. Errors are `{ error, details }`: 400 invalid input, 404 unknown path, 405 wrong method,
 // 501 engine function not wired yet, 500 anything else.
 import { z } from "zod";
-import { DataError } from "../engine/data";
 import {
   ChooseWorldRequestSchema,
   EntryOptionsRequestSchema,
@@ -21,6 +20,7 @@ import {
 import { createEngineFacade, type EngineFacade } from "./engine";
 import type { Env } from "./env";
 import { ApiHttpError } from "./errors";
+import { checkMoveParams } from "./moveParams";
 
 export type { Env } from "./env";
 export type { EngineFacade } from "./engine";
@@ -64,30 +64,64 @@ function fail(status: number, error: string, details?: unknown, extra?: Record<s
 }
 
 /**
- * Path below the API mount point: everything after the first "/api" segment, so the app also works
- * when it is served from a sub-path. Null when the URL has no /api segment.
+ * Path below `/api`: the URL path must be exactly `/api` or start with `/api/` (no sub-path mounts,
+ * no slash collapsing). A trailing slash is ignored. Null when the path is not under /api.
  */
 export function apiPath(pathname: string): string | null {
-  const m = /(?:^|\/)api(\/.*)?$/.exec(pathname.replace(/\/+/g, "/"));
+  const m = /^\/api(\/.*)?$/.exec(pathname);
   if (!m) return null;
   const rest = (m[1] ?? "").replace(/\/+$/, "");
   return rest === "" ? "/" : rest;
 }
 
-async function readJson(request: Request): Promise<{ ok: true; value: unknown } | { ok: false; message: string }> {
-  let text: string;
+/** Largest request body accepted, in bytes (public endpoint; live mode spends an API key). */
+export const MAX_BODY_BYTES = 1_500_000;
+
+type BodyResult = { ok: true; value: unknown } | { ok: false; status: number; error: string; message: string };
+
+/** Reads the body with a hard byte cap: Content-Length pre-check plus a counted stream read (chunked has no length). */
+async function readJson(request: Request): Promise<BodyResult> {
+  const tooLarge: BodyResult = { ok: false, status: 413, error: "payload_too_large", message: `The request body exceeds the ${MAX_BODY_BYTES} byte limit.` };
+  const declared = request.headers.get("content-length");
+  if (declared !== null && Number(declared) > MAX_BODY_BYTES) return tooLarge;
+
+  let text = "";
   try {
-    text = await request.text();
+    const reader = request.body?.getReader();
+    if (reader) {
+      const chunks: Uint8Array[] = [];
+      let total = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        total += value.byteLength;
+        if (total > MAX_BODY_BYTES) {
+          await reader.cancel().catch(() => {});
+          return tooLarge;
+        }
+        chunks.push(value);
+      }
+      const all = new Uint8Array(total);
+      let at = 0;
+      for (const c of chunks) {
+        all.set(c, at);
+        at += c.byteLength;
+      }
+      text = new TextDecoder().decode(all);
+    }
   } catch (e) {
-    return { ok: false, message: `Could not read the request body: ${e instanceof Error ? e.message : String(e)}` };
+    return { ok: false, status: 400, error: "invalid_json", message: `Could not read the request body: ${e instanceof Error ? e.message : String(e)}` };
   }
-  if (text.trim() === "") return { ok: false, message: "The request body is empty; expected a JSON object." };
+  const bad = (message: string): BodyResult => ({ ok: false, status: 400, error: "invalid_json", message });
+  if (text.trim() === "") return bad("The request body is empty; expected a JSON object.");
   try {
     return { ok: true, value: JSON.parse(text) };
   } catch (e) {
-    return { ok: false, message: `The request body is not valid JSON: ${e instanceof Error ? e.message : String(e)}` };
+    return bad(`The request body is not valid JSON: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
+
+const isJsonContentType = (ct: string | null) => ct !== null && /^application\/json\s*(;|$)/i.test(ct.trim());
 
 /** Handles one request. `engine` defaults to the real facade; tests inject a fake. */
 export async function handleApi(request: Request, env: Env = {}, engine?: EngineFacade): Promise<Response> {
@@ -107,20 +141,36 @@ export async function handleApi(request: Request, env: Env = {}, engine?: Engine
 
     let body: unknown;
     if (route.schema) {
+      if (!isJsonContentType(request.headers.get("content-type"))) {
+        return fail(415, "unsupported_media_type", "Send the body with Content-Type: application/json.");
+      }
       const raw = await readJson(request);
-      if (!raw.ok) return fail(400, "invalid_json", raw.message);
+      if (!raw.ok) return fail(raw.status, raw.error, raw.message);
       const parsed = route.schema.safeParse(raw.value);
       if (!parsed.success) return fail(400, "invalid_request", formatZodError(parsed.error));
       body = parsed.data;
+      const move = (body as { move?: Parameters<typeof checkMoveParams>[0] }).move;
+      if (move) {
+        const issues = checkMoveParams(move);
+        if (issues.length > 0) return fail(400, "invalid_request", issues.join("\n"));
+      }
     }
 
     const result = await route.call(engine ?? createEngineFacade(env), body as never);
     return json(result);
   } catch (err) {
     if (err instanceof ApiHttpError) return fail(err.status, err.code, err.details ?? err.message);
-    // Unknown pack ids, invalid uploaded company JSON: the caller's input, not a server fault.
-    if (err instanceof DataError) return fail(400, "invalid_context", err.message);
-    console.error("[api] unhandled error", err);
-    return fail(500, "internal_error", err instanceof Error ? err.message : String(err));
+    // Anything else is a server fault: log the detail with a reference, tell the caller only the reference.
+    const id = correlationId();
+    console.error(`[api] internal_error ${id}`, err);
+    return fail(500, "internal_error", `Unexpected server error (reference ${id}).`);
+  }
+}
+
+function correlationId(): string {
+  try {
+    return crypto.randomUUID().slice(0, 8);
+  } catch {
+    return Math.random().toString(16).slice(2, 10);
   }
 }

@@ -4,9 +4,10 @@
 // Endpoints whose engine function does not exist yet throw NotImplementedError (HTTP 501).
 // The controller wires them at merge (see the TODO(wire) markers).
 import bundle from "../../data/bundle";
-import { createFileProviders, resolveContext, type ProviderSet } from "../engine/data";
+import { DataError, createFileProviders, parseCompanyProfile, resolveContext, type ProviderSet } from "../engine/data";
 import { createRoot, buildInitialState } from "../engine/world";
-import type { Briefing, GameContext } from "../engine/types";
+import type { Briefing, GameContext, GameContextRef } from "../engine/types";
+import { ApiHttpError } from "./errors";
 import { buildCatalog } from "./catalog";
 import { NotImplementedError } from "./errors";
 import { readEnv } from "./env";
@@ -79,6 +80,40 @@ export function stubBriefing(ctx: GameContext, question: string): Briefing {
   };
 }
 
+const invalidContext = (message: string) => new ApiHttpError(400, "invalid_context", message);
+
+/**
+ * `resolveContext` for request input: only the caller's mistakes (unknown ids, a bad uploaded company)
+ * become 400 invalid_context. A DataError from a corrupt bundled pack is a server fault and propagates (500).
+ */
+export function resolveRequestContext(ref: GameContextRef, providers: ProviderSet): GameContext {
+  let upload: unknown = ref.companyJson;
+  if (upload !== undefined) {
+    try {
+      if (typeof upload === "string") {
+        try {
+          upload = JSON.parse(upload);
+        } catch (e) {
+          throw new DataError(`Uploaded company JSON is not valid JSON: ${e instanceof Error ? e.message : String(e)}`);
+        }
+      }
+      parseCompanyProfile(upload, "uploaded company profile");
+    } catch (e) {
+      if (e instanceof DataError) throw invalidContext(e.message);
+      throw e;
+    }
+  } else if (ref.companyId === undefined || !providers.companies.listCompanies().includes(ref.companyId)) {
+    throw invalidContext(`Unknown company "${ref.companyId}". Known: ${providers.companies.listCompanies().join(", ")}`);
+  }
+  if (!providers.countries.listCountries().includes(ref.countryCode)) {
+    throw invalidContext(`Unknown country "${ref.countryCode}". Known: ${providers.countries.listCountries().join(", ")}`);
+  }
+  if (!providers.countries.listIndustries(ref.countryCode).includes(ref.industryId)) {
+    throw invalidContext(`Unknown industry "${ref.industryId}" for country "${ref.countryCode}". Known: ${providers.countries.listIndustries(ref.countryCode).join(", ")}`);
+  }
+  return resolveContext(upload === undefined ? ref : { ...ref, companyJson: upload }, providers);
+}
+
 export interface FacadeOptions {
   /** Packs to serve; default: data/bundle.ts. */
   providers?: ProviderSet;
@@ -94,7 +129,7 @@ export function createEngineFacade(env: Env = {}, opts: FacadeOptions = {}): Eng
     catalog: () => buildCatalog(providers()),
 
     newGame(req) {
-      const context = resolveContext(req.context, providers());
+      const context = resolveRequestContext(req.context, providers());
       const state = buildInitialState(context, req.seed ?? DEFAULT_SEED, req.strategicQuestion);
       return {
         tree: createRoot(state),
@@ -104,7 +139,7 @@ export function createEngineFacade(env: Env = {}, opts: FacadeOptions = {}): Eng
     },
 
     entryPreview(req) {
-      const context = resolveContext(req.context, providers());
+      const context = resolveRequestContext(req.context, providers());
       return previewEntry(req.state, req.move, context);
     },
 
