@@ -406,16 +406,16 @@
   ],
   "management": {
     "bandwidth": {
-      "value": 9,
-      "confidence": "placeholder",
-      "provenance": "assumption",
-      "notes": "Management bandwidth in load units; internal priorities use 4.3 of 9 (strain 0.48 at start)."
+      "value": 10,
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "notes": "Calibrated so the real state model gives a homeMarketStrain peak of about 0.6-0.85 for a 3-store pilot, 0.9-1.0 for a 6-store regional cluster and clearly above 1 for a national roll-out, with the Sweden roll-out priority active (earlier placeholder 9 gave 1.24 for a pilot). Management bandwidth in load units; internal priorities use 4.3 of 10 (strain from management alone 0.43 at start). Not measured."
     },
     "capexCapacityQ": {
-      "value": 6000000,
-      "confidence": "placeholder",
-      "provenance": "assumption",
-      "notes": "Capex per quarter the organisation can absorb without strain, after the home programmes."
+      "value": 13000000,
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "notes": "Calibrated with management.bandwidth (see there; earlier placeholder 6M made a 3-store pilot spike to 1.24). Total quarterly capex the group absorbs without strain, INCLUDING the home programmes (Sweden roll-out, e-commerce, refits claim about EUR 5.25M a quarter), so about EUR 7.75M a quarter is free for a Finnish entry. Not measured."
     }
   },
   "logistics": {
