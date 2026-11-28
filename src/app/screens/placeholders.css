@@ -24,7 +24,7 @@
   font-weight: 500 !important;
 }
 .hold__params {
-  color: #c9cbd0;
+  color: var(--text-2);
   white-space: normal;
   word-break: break-word;
 }

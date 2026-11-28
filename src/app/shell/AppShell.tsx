@@ -202,7 +202,7 @@ function StatusBar({ game }: { game: GameSession | null }) {
             <span>GAME {game.tree.gameId}</span>
             <span>SEED {String(node.state.meta.seed)}</span>
             <span>NODE {node.id}</span>
-            <span className={cx(!persisted && "tone-amber")}>{persisted ? "SAVED IN THIS BROWSER" : "NOT SAVED · BROWSER STORAGE IS FULL"}</span>
+            <span className={cx(!persisted && "tone-amber")}>{persisted ? "SAVED IN THIS BROWSER" : "NOT SAVED · THIS GAME LIVES IN THIS TAB ONLY"}</span>
           </>
         ) : (
           <span>READY</span>

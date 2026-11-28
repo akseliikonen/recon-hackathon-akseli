@@ -16,6 +16,7 @@ import type {
   WorldState,
 } from "../../../engine/types";
 import { money, quarterLabel } from "../../lib/format";
+import { marketLeader } from "../../lib/market";
 import type { EntryPreview, EntryPreviewQuarter } from "../types";
 
 function toActorState(def: ActorDef, kpis: Record<string, number> = {}): ActorState {
@@ -97,7 +98,7 @@ export function buildWorldState0(ctx: GameContext, gameId: string, seed: number 
     actors[def.id] = toActorState(def);
   }
   const homeLoad = company.internalPriorities.reduce((sum, p) => sum + p.managementLoad.value, 0);
-  const leader = industry.competitors[0];
+  const leader = marketLeader(industry.competitors);
 
   return {
     meta: {
@@ -230,7 +231,7 @@ export function buildRootTree(state: WorldState): GameTree {
 export function buildBriefing(ctx: GameContext): Briefing {
   const { company, country, industry } = ctx;
   const cur = industry.currency;
-  const leader = industry.competitors[0];
+  const leader = marketLeader(industry.competitors);
   const stores = company.homeMarkets.reduce((sum, m) => sum + m.stores.value, 0);
   const peaks = industry.seasonCalendar.filter((s) => s.isPeak).map((s) => s.label.toLowerCase());
   return {
@@ -402,8 +403,9 @@ function strParams(move: Move, lever: string, action: string, key: string): stri
 }
 
 /**
- * TODO(wire to the engine state model): simplified stand-in for
- * `applyMove` + `recomputeDerived` over four quarters with no actor reactions.
+ * TODO(wire to the engine): simplified stand-in. The real preview is
+ * `applyMove(state, move, ctx, { applyEffects })`, then four times
+ * `advanceQuarter → expireTemporaryEffects → runScheduledActions`, with no actor reactions.
  */
 export function previewEntry(state: WorldState, move: Move, ctx: GameContext): EntryPreview {
   const { company, industry } = ctx;
@@ -430,7 +432,8 @@ export function previewEntry(state: WorldState, move: Move, ctx: GameContext): E
   const hasOnline = channels.includes("ecommerce") || channels.includes("click_collect");
   const ramp = L.rampCurve.value;
 
-  const cashStart = envelope ?? state.company.kpis.cash;
+  // Cash starts from the company's cash stock. The envelope is a budget line, used only for the over-envelope warning.
+  const cashStart = state.company.kpis.cash;
   let cash = cashStart;
   let awareness = industry.awareness.initial.value;
   let toOpen = hasStores ? nStores : 0;

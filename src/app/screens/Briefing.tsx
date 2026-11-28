@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import type { ActorDef, AgentGroup, Analogy, Fact, GameContext, VisibilityClass } from "../../engine/types";
 import { countFacts, mergeCounts } from "../lib/facts";
 import { compact, index, money, num, pct, shortDate, titleCase } from "../lib/format";
+import { marketLeader, tripwireSummary } from "../lib/market";
 import { currentWorld, useGame, useStore } from "../state/store";
 import { ConfidenceBar, FactTag, FactValue, ProvTag } from "../ui/Fact";
 import { Button, cx, MicroLabel, Panel } from "../ui/primitives";
@@ -39,7 +40,8 @@ const SEES: Record<VisibilityClass, string> = {
 };
 
 function jump(id: string) {
-  document.getElementById(`b-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById(`b-${id}`)?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
 }
 
 /** Label + fact value row. */
@@ -124,7 +126,8 @@ export function Briefing() {
   const b = game.briefing;
 
   const m = (v: number) => money(v, cur);
-  const leader = industry.competitors[0];
+  const leader = marketLeader(industry.competitors);
+  const signals = tripwireSummary(world.tripwires);
   const maxShare = Math.max(...industry.competitors.map((c) => c.marketSharePct.value), world.market.shares.others ?? 0, 1);
   const homeStores = company.homeMarkets.reduce((sum, h) => sum + h.stores.value, 0);
 
@@ -582,7 +585,11 @@ export function Briefing() {
           </Panel>
 
           {/* Risks & assumptions */}
-          <Panel id="b-risks" className="span-7" flush title="Signals to watch" meta={<span className="mono">{world.tripwires.length} TRIPWIRES · ALL OK</span>}>
+          <Panel id="b-risks" className="span-7" flush title="Signals to watch" meta={
+              <span className={cx("mono", signals.worst === "tripped" && "tone-red", signals.worst === "warning" && "tone-amber")}>
+                {world.tripwires.length} TRIPWIRE{world.tripwires.length === 1 ? "" : "S"} · {signals.label}
+              </span>
+            }>
             <table className="tbl">
               <thead>
                 <tr>

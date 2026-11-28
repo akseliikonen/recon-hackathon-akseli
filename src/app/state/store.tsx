@@ -15,6 +15,8 @@ interface Store {
 
 const StoreContext = createContext<Store | null>(null);
 
+const SAVE_DEBOUNCE_MS = 300;
+
 function screenFromHash(): Screen | null {
   const raw = window.location.hash.replace(/^#\/?/, "");
   return SCREENS.includes(raw as Screen) ? (raw as Screen) : null;
@@ -30,12 +32,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [state, dispatch] = useReducer(reducer, undefined, init);
   const [persisted, setPersisted] = useState(true);
   const lastSaved = useRef<AppState | null>(null);
+  const latest = useRef(state);
 
+  // Saves are debounced (typing in a field dispatches per keystroke; the save serialises the whole tree).
   useEffect(() => {
+    latest.current = state;
     if (lastSaved.current === state) return;
-    lastSaved.current = state;
-    setPersisted(saveState(state));
+    const save = () => {
+      if (lastSaved.current === latest.current) return;
+      lastSaved.current = latest.current;
+      setPersisted(saveState(latest.current));
+    };
+    // A discarded game is removed from storage at once; it must never resurface after a reload.
+    if (!state.game) {
+      save();
+      return;
+    }
+    const timer = window.setTimeout(save, SAVE_DEBOUNCE_MS);
+    return () => window.clearTimeout(timer);
   }, [state]);
+
+  // Never lose the last change to a reload or a closed tab: flush the pending save.
+  useEffect(() => {
+    const flush = () => {
+      if (lastSaved.current === latest.current) return;
+      lastSaved.current = latest.current;
+      saveState(latest.current);
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+      flush();
+    };
+  }, []);
 
   // state → hash
   useEffect(() => {

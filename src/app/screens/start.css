@@ -72,7 +72,7 @@
   background: var(--panel-raised);
 }
 .pick__row:not(.is-on):not(.pick__row--stub) .pick__name {
-  color: #c9cbd0;
+  color: var(--text-2);
 }
 .pick__row:has(input:focus-visible) {
   outline: 2px solid var(--accent);

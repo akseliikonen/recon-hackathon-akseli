@@ -73,9 +73,12 @@ function DecisionBlock({ decision, number, draft, ctx }: DecisionProps) {
 
   const options: SelectorOption[] = decision.options.map((o) => ({ id: o.id, label: o.label, description: o.description, meta: optionMeta(decision, o, ctx) }));
 
+  // Enter followed by blur (or a click on "Interpret" while the field blurs) must not parse the same text twice.
+  const inFlight = useRef<string | null>(null);
   const interpret = async () => {
     const text = custom.trim();
-    if (!text || parsed?.text === text) return;
+    if (!text || parsed?.text === text || inFlight.current === text) return;
+    inFlight.current = text;
     setParsing(true);
     setParseError(null);
     try {
@@ -84,6 +87,7 @@ function DecisionBlock({ decision, number, draft, ctx }: DecisionProps) {
     } catch (err) {
       setParseError(err instanceof Error ? err.message : String(err));
     } finally {
+      if (inFlight.current === text) inFlight.current = null;
       setParsing(false);
     }
   };
@@ -318,6 +322,11 @@ function PreviewPanel({ preview, loading, error, currency, started }: { preview:
 
   return (
     <div className={cx("preview", loading && "is-loading")}>
+      {error && (
+        <Notice tone="error" title="The preview could not be updated">
+          {error} The numbers below are from your earlier answers.
+        </Notice>
+      )}
       <div className="preview__kpis">
         <div className="pk">
           <MicroLabel>Capex, year 1</MicroLabel>
@@ -449,6 +458,8 @@ export function EntrySetup() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
   const [committing, setCommitting] = useState(false);
+  /** Commit failures (incl. interpreting leftover custom text) are separate from preview failures. */
+  const [commitError, setCommitError] = useState<string | null>(null);
   const requestId = useRef(0);
 
   useEffect(() => {
@@ -490,8 +501,9 @@ export function EntrySetup() {
   }, [moveKey, started]);
 
   const commit = async () => {
-    if (!options || !move) return;
+    if (!options || !move || committing) return;
     setCommitting(true);
+    setCommitError(null);
     try {
       // Custom answers that were never interpreted are interpreted now, so nothing is silently dropped.
       let finalDraft = draft;
@@ -505,12 +517,10 @@ export function EntrySetup() {
       }
       dispatch({ type: "entry/committed", move: buildEntryMove(options, finalDraft) });
     } catch (err) {
-      setPreviewError(err instanceof Error ? err.message : String(err));
+      setCommitError(err instanceof Error ? err.message : String(err));
       setCommitting(false);
     }
   };
-
-  const nextQuarter = node.state.meta.quarterLabel;
 
   return (
     <div className="grid12 entry">
@@ -560,6 +570,11 @@ export function EntrySetup() {
         </Panel>
 
         <div className="commit">
+          {commitError && (
+            <Notice tone="error" title="The entry move was not committed">
+              {commitError} Your decisions are kept; press commit to try again.
+            </Notice>
+          )}
           <Button
             variant="primary"
             size="lg"
@@ -577,7 +592,7 @@ export function EntrySetup() {
               ? "LOADING"
               : progress.missing.length > 0
                 ? `${progress.missing.length} OPEN: ${progress.missing.join(", ").toUpperCase()}`
-                : `STARTS ROUND 1 · ${nextQuarter.toUpperCase()} · ACTORS REACT NEXT`}
+                : "STARTS ROUND 1 · ACTORS REACT NEXT"}
           </p>
           <Button variant="ghost" size="sm" icon="arrow-left" onClick={() => dispatch({ type: "screen/set", screen: "briefing" })}>
             Back to the briefing

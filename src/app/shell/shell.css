@@ -77,8 +77,8 @@
   height: 100%;
 }
 .backdrop__cols span {
-  border-inline: 1px solid rgba(255, 255, 255, 0.028);
-  background: rgba(255, 255, 255, 0.004);
+  border-inline: 1px solid var(--grid-line);
+  background: var(--grid-fill);
 }
 .backdrop__rows {
   position: absolute;
@@ -91,7 +91,7 @@
 .backdrop__rows span {
   height: 96px;
   padding: 3px 0 0 10px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-top: 1px solid var(--grid-tick);
   width: 22px;
   font-size: 0.5625rem;
   color: var(--faint);
@@ -190,7 +190,7 @@
   color: var(--text);
 }
 .readout__value.is-empty {
-  color: var(--faint);
+  color: var(--muted);
 }
 .badge {
   display: inline-flex;
@@ -207,7 +207,7 @@
 }
 .badge--mock {
   color: var(--amber);
-  border-color: rgba(255, 176, 32, 0.45);
+  border-color: var(--amber-line);
   cursor: help;
 }
 
@@ -237,7 +237,8 @@
   border-radius: var(--r-1);
   font-size: var(--fs-xs);
   font-weight: 500;
-  color: var(--faint);
+  /* Upcoming steps: readable (--muted), told apart from done steps by the hollow marker. */
+  color: var(--muted);
   white-space: nowrap;
   transition: color var(--t-fast), background var(--t-fast);
 }
@@ -249,7 +250,7 @@
   flex: none;
 }
 .rail__step.is-done button {
-  color: var(--muted);
+  color: var(--text-2);
 }
 .rail__step.is-done .rail__dot {
   background: currentColor;
@@ -284,7 +285,7 @@
   place-items: center;
   width: 20px;
   height: 20px;
-  color: var(--faint);
+  color: var(--muted);
   cursor: help;
 }
 .rail__clock {

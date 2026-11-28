@@ -100,15 +100,21 @@ export interface EntryPreviewQuarter {
 
 /**
  * Live year-1 capex/cash preview on Entry setup (PROMPT §12 screen 3).
- * TODO(wire to the engine state model): the real implementation runs
- * `applyMove` + `recomputeDerived` for four quarters with no actor reactions.
+ * TODO(wire to the engine): the real preview is
+ * `applyMove(state, move, ctx, { applyEffects })`, then four times
+ * `advanceQuarter → expireTemporaryEffects → runScheduledActions`, with no actor reactions.
+ * (`recomputeDerived` alone neither books cash nor moves time, so it is not enough.)
  */
 export interface EntryPreview {
   quarters: EntryPreviewQuarter[];
   totals: {
     capexYear1: number;
-    /** The year-1 capex envelope chosen in "Budget & pace" (undefined until chosen). */
+    /**
+     * The year-1 capex envelope chosen in "Budget & pace" (undefined until chosen).
+     * A budget line, not cash: it is only compared with `capexYear1` (over-envelope warning).
+     */
     capexEnvelope?: number;
+    /** The company's cash stock before the move: `state.company.kpis.cash`. Never the envelope. */
     cashStart: number;
     cashEndYear1: number;
     /** Lowest end-of-quarter cash in year 1. */

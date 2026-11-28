@@ -10,9 +10,16 @@
 
   /* Ink */
   --text: #e8e9ec;
+  /* Secondary ink for long prose and inactive-but-readable labels (12.0:1 on the background). */
+  --text-2: #c9cbd0;
+  /* The floor for anything that must be read: 5.6:1 on panels, 6.0:1 on the background. */
   --muted: #8a8f98;
-  /* Decorative only (grid coordinates, rails). Never for text that must be read. */
+  /* Decorative only (grid coordinates, ruler numbers), 2.8:1. Never for text or controls. */
   --faint: #555a64;
+  /* Third data tone after --text and --muted: bar fills that carry no text. */
+  --data-dim: #4a4f5a;
+  /* Floating surfaces (tooltips). */
+  --panel-overlay: #1c1f25;
 
   /* The one accent: the player's move and primary actions. */
   --accent: #ff6a1a;
@@ -27,7 +34,17 @@
   --red: #ff4d5e;
   --amber: #ffb020;
   --amber-wash: rgba(255, 176, 32, 0.08);
+  --amber-line: rgba(255, 176, 32, 0.4);
   --red-wash: rgba(255, 77, 94, 0.08);
+  --red-line: rgba(255, 77, 94, 0.4);
+
+  /* Tints on top of the surfaces: text selection, the grid backdrop, table row hover, overlay shadow. */
+  --selection: rgba(255, 106, 26, 0.32);
+  --grid-line: rgba(255, 255, 255, 0.028);
+  --grid-fill: rgba(255, 255, 255, 0.004);
+  --grid-tick: rgba(255, 255, 255, 0.05);
+  --row-hover: rgba(255, 255, 255, 0.015);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
 
   /* Type */
   --font-ui: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;

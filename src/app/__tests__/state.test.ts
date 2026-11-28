@@ -7,6 +7,7 @@ import { createFakeApi } from "../api/fake";
 import type { NewGameResult } from "../api/types";
 import { money, plausibilityPct, quarterLabel } from "../lib/format";
 import { countFacts } from "../lib/facts";
+import { byShare, marketLeader, tripwireSummary } from "../lib/market";
 import { buildEntryMove, entryProgress } from "../state/entryMove";
 import { loadState, saveState, STORAGE_KEY } from "../state/persist";
 import { initialState, reducer } from "../state/reducer";
@@ -81,6 +82,41 @@ describe("fake ReconApi", () => {
     expect(preview.quarters).toHaveLength(4);
     expect(preview.totals.capexEnvelope).toBeGreaterThan(0);
     expect(preview.warnings.length).toBeGreaterThan(0);
+    // Ruling: cash starts from the company's cash stock; the envelope is only a budget line.
+    expect(preview.totals.cashStart).toBe(root.state.company.kpis.cash);
+    expect(preview.totals.capexEnvelope).not.toBe(preview.totals.cashStart);
+    expect(preview.warnings.some((w) => w.includes("exceeds") && w.includes("envelope"))).toBe(true);
+  });
+
+  it("starts the preview cash from the cash stock whichever envelope is chosen", async () => {
+    const { state, result } = await started();
+    const root = result.tree.nodes[result.tree.rootId];
+    const options = await api.entryOptions({ state: root.state, context: ref });
+    const starts: number[] = [];
+    for (const optionId of ["cautious", "accelerated"]) {
+      let s = reducer(state, { type: "entry/options-loaded", options });
+      s = reducer(s, { type: "entry/select", decisionId: "budget_pace", optionId, multi: false });
+      const preview = await api.entryPreview({ state: root.state, move: buildEntryMove(options, s.game!.entryDraft), context: ref });
+      starts.push(preview.totals.cashStart);
+    }
+    expect(starts).toEqual([root.state.company.kpis.cash, root.state.company.kpis.cash]);
+  });
+});
+
+describe("market helpers", () => {
+  it("picks the leader by market share, not by list order", async () => {
+    const { result } = await started();
+    const competitors = [...result.context.industry.competitors].reverse();
+    expect(marketLeader(competitors)?.id).toBe("ridgeline");
+    expect(byShare(competitors).map((c) => c.id).slice(0, 2)).toEqual(["ridgeline", "bolt"]);
+    expect(marketLeader([])).toBeUndefined();
+  });
+
+  it("derives the tripwire summary from the statuses", () => {
+    expect(tripwireSummary([])).toEqual({ label: "NONE SET", worst: "ok" });
+    expect(tripwireSummary([{ status: "ok" }, { status: "ok" }])).toEqual({ label: "ALL OK", worst: "ok" });
+    expect(tripwireSummary([{ status: "ok" }, { status: "warning" }])).toEqual({ label: "1 WARNING", worst: "warning" });
+    expect(tripwireSummary([{ status: "tripped" }, { status: "warning" }, { status: "warning" }])).toEqual({ label: "1 TRIPPED · 2 WARNING", worst: "tripped" });
   });
 });
 
@@ -166,6 +202,36 @@ describe("persistence (recon.game.v1)", () => {
 
     saveState(initialState, storage);
     expect(storage.map.has(STORAGE_KEY)).toBe(false);
+  });
+
+  it("defaults a missing or malformed entry draft and keeps unknown session fields", async () => {
+    const { state } = await started();
+    const storage = memoryStorage();
+    const game = { ...state.game!, extraFromALaterTask: { kept: true } } as Record<string, unknown>;
+    delete game.entryDraft;
+    storage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, screen: "entry", game }));
+    let loaded = loadState(storage);
+    expect(loaded.screen).toBe("entry");
+    expect(loaded.game?.entryDraft).toEqual({ selections: {}, custom: {}, parsed: {}, cities: [], defaults: null });
+    expect((loaded.game as unknown as { extraFromALaterTask: unknown }).extraFromALaterTask).toEqual({ kept: true });
+
+    game.entryDraft = { selections: { entry_mode: ["greenfield"], footprint: "pilot" }, custom: { channels: 3, positioning: "cheap" }, parsed: { positioning: { text: "cheap" } }, cities: ["aldermere", 7], defaults: "nope" };
+    game.pendingMove = { id: "broken" };
+    game.entryOptions = { decisions: "nope" };
+    storage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, screen: "entry", game }));
+    loaded = loadState(storage);
+    expect(loaded.game?.entryDraft).toEqual({ selections: { entry_mode: ["greenfield"] }, custom: { positioning: "cheap" }, parsed: {}, cities: ["aldermere"], defaults: null });
+    expect(loaded.game?.pendingMove).toBeNull();
+    expect(loaded.game?.entryOptions).toBeNull();
+  });
+
+  it("drops a save whose context ref is missing or invalid", async () => {
+    const { state } = await started();
+    const storage = memoryStorage();
+    for (const contextRef of [undefined, { countryCode: "XV", industryId: "auto-outdoor-retail" }, "kestrel"]) {
+      storage.setItem(STORAGE_KEY, JSON.stringify({ v: 1, screen: "briefing", game: { ...state.game!, contextRef } }));
+      expect(loadState(storage)).toEqual(initialState);
+    }
   });
 
   it("reports a failed write instead of throwing", async () => {

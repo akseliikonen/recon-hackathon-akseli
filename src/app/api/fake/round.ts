@@ -26,6 +26,7 @@ import type {
   WorldState,
 } from "../../../engine/types";
 import { money, quarterLabel } from "../../lib/format";
+import { byShare, marketLeader } from "../../lib/market";
 import type { ChooseWorldResult, ParseMoveResult, SuggestMovesResult } from "../types";
 
 const KEYWORDS: { re: RegExp; lever: LeverId; action: string; label: string }[] = [
@@ -103,7 +104,7 @@ function hash(s: string): string {
 }
 
 export function fakeSuggestMoves(state: WorldState, ctx: GameContext): SuggestMovesResult {
-  const leader = ctx.industry.competitors[0];
+  const leader = marketLeader(ctx.industry.competitors);
   const cur = ctx.industry.currency;
   const mk = (id: string, title: string, posture: Move["posture"], rationale: string, actions: LeverAction[]): Move => ({
     id: `move-r${state.meta.round}-${id}`,
@@ -187,8 +188,7 @@ export function fakeRunRound(node: TreeNode, move: Move, ctx: GameContext, resam
   const state = node.state;
   const round = state.meta.round + 1;
   const k = state.company.kpis;
-  const leader: CompetitorDef | undefined = industry.competitors[0];
-  const second: CompetitorDef | undefined = industry.competitors[1];
+  const [leader, second]: (CompetitorDef | undefined)[] = byShare(industry.competitors);
   const landlord = industry.partnerTypes[0];
   const segment = industry.customerSegments[0];
   const internal = company.stakeholders[0];

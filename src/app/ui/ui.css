@@ -271,14 +271,14 @@
   flex: none;
 }
 .notice--warning {
-  border-color: rgba(255, 176, 32, 0.35);
+  border-color: var(--amber-line);
   background: var(--amber-wash);
 }
 .notice--warning .notice__icon {
   color: var(--amber);
 }
 .notice--error {
-  border-color: rgba(255, 77, 94, 0.4);
+  border-color: var(--red-line);
   background: var(--red-wash);
 }
 .notice--error .notice__icon {
@@ -343,7 +343,7 @@
 }
 .tag--amber {
   color: var(--amber);
-  border-color: rgba(255, 176, 32, 0.5);
+  border-color: var(--amber-line);
 }
 .tag--accent {
   color: var(--accent);
@@ -402,10 +402,10 @@
   z-index: var(--z-tooltip);
   max-width: 300px;
   padding: var(--s-2) var(--s-3);
-  background: #1c1f25;
+  background: var(--panel-overlay);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-2);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--shadow-overlay);
   color: var(--text);
   font-size: var(--fs-xs);
   line-height: 1.45;
@@ -471,7 +471,7 @@
   background: var(--muted);
 }
 .confbar__seg--assumption {
-  background: #4a4f5a;
+  background: var(--data-dim);
 }
 .confbar__seg--placeholder {
   background: var(--amber);
@@ -491,9 +491,9 @@
 .confbar__legend .mono {
   color: var(--text);
 }
-.confbar__legend .is-zero,
+/* A zero count stays readable; it only loses the emphasis of the number. */
 .confbar__legend .is-zero .mono {
-  color: var(--faint);
+  color: var(--muted);
 }
 .confbar__key {
   width: 6px;
@@ -580,7 +580,7 @@
   color: var(--muted);
 }
 .opt.is-on .opt__desc {
-  color: #b9bcc3;
+  color: var(--text-2);
 }
 .opt__meta {
   display: flex;

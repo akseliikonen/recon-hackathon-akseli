@@ -114,7 +114,7 @@
 }
 .brief__narrative p {
   max-width: 70ch;
-  color: #c9cbd0;
+  color: var(--text-2);
   line-height: 1.6;
 }
 .brief__byline {
@@ -227,7 +227,7 @@
   justify-content: flex-end;
 }
 .tbl tbody tr:not(.tbl__group):hover > * {
-  background: rgba(255, 255, 255, 0.015);
+  background: var(--row-hover);
 }
 .who__name {
   display: block;
@@ -384,7 +384,7 @@
   border-radius: var(--r-1);
   font-size: var(--fs-xs);
   line-height: 1.5;
-  color: #c9cbd0;
+  color: var(--text-2);
   background: var(--panel-sunken);
 }
 .sees {
@@ -454,7 +454,7 @@
   min-height: 2px;
   display: block;
   width: 100%;
-  background: #4a4f5a;
+  background: var(--data-dim);
 }
 .season.is-peak .season__bar span {
   background: var(--text);
@@ -594,7 +594,7 @@
 }
 .tbl--plain td:first-child {
   padding-right: var(--s-4);
-  color: #c9cbd0;
+  color: var(--text-2);
 }
 
 /* Company fit */
@@ -713,7 +713,7 @@
 .dataconf__sources ul {
   margin-top: var(--s-2);
   font-size: var(--fs-xs);
-  color: #c9cbd0;
+  color: var(--text-2);
 }
 .dataconf__sources li {
   display: flex;
