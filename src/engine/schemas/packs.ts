@@ -126,9 +126,9 @@ export const ActionDefSchema = z.object({
 /** PROMPT §4.2 clamps: limits per path pattern (`*` = any segment). */
 export const ClampRuleSchema = z.object({
   path: z.string(),
-  /** Max |change| one effect/round may cause, absolute units. */
+  /** Max |change| a SINGLE effect may cause, absolute units (applied per effect, not summed per round). */
   maxAbsDeltaPerRound: z.number().min(0).optional(),
-  /** Max |change| relative to the current value, e.g. 0.15 = ±15%. */
+  /** Max |change| a SINGLE effect may cause relative to the current value, e.g. 0.15 = ±15% (per effect). */
   maxRelDeltaPerRound: z.number().min(0).optional(),
   min: z.number().optional(),
   max: z.number().optional(),
@@ -219,6 +219,12 @@ export const LeverParamsSchema = z.object({
   /** rampFactor by store age in quarters, e.g. [0.4, 0.65, 0.85, 1.0]; last value holds after. */
   rampCurve: factOf(z.array(z.number()).min(1)),
   matureRevenuePerStoreQ: FactNumberSchema,
+  /**
+   * Non-staff opex per store per quarter (rent, utilities, store running costs), EXCLUDING staff.
+   * Staff cost = staff × staffCostPerHeadQ × operating.wageMult, and
+   * opexQ = stores × opexPerStoreQ (× costMult, rent part × rentIndex) + staff cost
+   *       + countryHqFixedCostQ + marketingQ + temporary costs (extraCostsQ).
+   */
   opexPerStoreQ: FactNumberSchema,
   /** Share of opexPerStoreQ that is rent (scaled by the city rentIndex), 0..1. */
   rentShareOfOpex: FactUnitSchema,
@@ -228,7 +234,7 @@ export const LeverParamsSchema = z.object({
   staffPerStore: FactNumberSchema,
   hqStaff: FactNumberSchema,
   countryHqFixedCostQ: FactNumberSchema,
-  /** Staff cost per head per quarter (people lever, wageMult). */
+  /** Fully loaded staff cost per head per quarter at wageMult = 1 (the staff-cost base). */
   staffCostPerHeadQ: FactNumberSchema,
   /** competitiveness ∝ (1/priceIndex)^priceElasticity. */
   priceElasticity: FactNumberSchema,
@@ -282,6 +288,7 @@ export const MarginParamsSchema = z.object({
   baseGmPct: FactNumberSchema,
   /** GM points lost per 0.01 price index below 1.0 (grossMargin priceCutEffect). */
   priceCutGmSensitivity: FactNumberSchema,
+  /** Cap in gross-margin POINTS that private label / services can add (bounds operating.privateLabelPct). */
   maxPrivateLabelPct: FactNumberSchema,
 });
 
@@ -351,7 +358,19 @@ export const IndustryPackSchema = z.object({
   baseRates: z.array(BaseRateSchema),
   triggerRules: z.array(TriggerRuleSchema),
   surprises: z.array(SurpriseDefSchema),
-  seasonCalendar: z.array(SeasonEntrySchema).length(4),
+  /** Exactly one entry per quarter 1–4. */
+  seasonCalendar: z
+    .array(SeasonEntrySchema)
+    .length(4)
+    .superRefine((entries, ctx) => {
+      const seen = new Set<number>();
+      entries.forEach((e, i) => {
+        if (seen.has(e.quarter)) {
+          ctx.addIssue({ code: "custom", path: [i, "quarter"], message: `Duplicate quarter ${e.quarter}; each of 1–4 must appear once` });
+        }
+        seen.add(e.quarter);
+      });
+    }),
   actionMenu: z.array(ActionDefSchema),
   sources: z.array(SourceRefSchema),
 });
@@ -490,6 +509,7 @@ export const CompanyProfileSchema = z.object({
     revenuePerStoreAnnual: FactNumberSchema,
     staffPerStore: FactNumberSchema,
     capexPerStore: FactNumberSchema,
+    /** Non-staff opex per store per year, EXCLUDING staff (same basis as industry levers.opexPerStoreQ). */
     opexPerStoreAnnual: FactNumberSchema,
   }),
   employees: FactNumberSchema,
@@ -499,6 +519,7 @@ export const CompanyProfileSchema = z.object({
   channelIds: z.array(ChannelIdSchema),
   assortment: z.object({
     categories: FactStringListSchema,
+    /** Private-label share of the assortment in % (informational; not GM points). */
     privateLabelPct: FactNumberSchema.optional(),
     services: FactStringListSchema.optional(),
   }),

@@ -73,17 +73,72 @@ function formatPath(path: ReadonlyArray<PropertyKey>): string {
   return out;
 }
 
+type Issue = z.core.$ZodIssue;
+type FlatIssue = { path: PropertyKey[]; message: string };
+
+function isMissing(i: Issue): boolean {
+  return i.code === "invalid_type" && /received undefined/.test(i.message);
+}
+
+/** Lower is a better guess of the branch the author meant: fewest missing keys, fewest issues, deepest path. */
+function branchScore(branch: Issue[]): [number, number, number] {
+  const missing = branch.filter(isMissing).length;
+  const depth = Math.max(0, ...branch.map((i) => i.path.length));
+  return [missing, branch.length, -depth];
+}
+
+function compareScore(a: [number, number, number], b: [number, number, number]): number {
+  return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
+}
+
+/**
+ * Flattens issues; an `invalid_union` is replaced by the issues of its closest branch
+ * (paths inside union branches are relative to the union). When the best branches are
+ * all single type mismatches at the same spot (e.g. `number | string`), they are merged.
+ */
+function flattenIssues(issues: readonly Issue[], prefix: PropertyKey[]): FlatIssue[] {
+  const out: FlatIssue[] = [];
+  for (const issue of issues) {
+    const path = [...prefix, ...issue.path];
+    const branches = issue.code === "invalid_union" ? (issue as { errors?: Issue[][] }).errors : undefined;
+    if (!branches || branches.length === 0) {
+      out.push({ path, message: issue.message });
+      continue;
+    }
+    const scored = branches.map((b) => ({ b, s: branchScore(b) }));
+    const best = scored.reduce((m, x) => (compareScore(x.s, m.s) < 0 ? x : m)).s;
+    const tied = scored.filter((x) => compareScore(x.s, best) === 0).map((x) => x.b);
+    const allTypeMismatches =
+      tied.length > 1 &&
+      tied.every((b) => b.length === 1 && b[0].code === "invalid_type" && b[0].path.length === 0);
+    if (allTypeMismatches) {
+      const expected = tied.map((b) => String((b[0] as { expected?: unknown }).expected));
+      const received = /received (\S+)/.exec(tied[0][0].message)?.[1];
+      out.push({
+        path,
+        message: `Invalid input: expected ${expected.join(" | ")}${received ? `, received ${received}` : ""}`,
+      });
+      continue;
+    }
+    out.push(...flattenIssues(tied[0], path));
+  }
+  return out;
+}
+
 /**
  * Readable multi-line message for a validation error, one issue per line:
  * `financials.cash.value: Invalid input: expected number, received string`.
+ * Union failures are unpacked to the closest branch, e.g.
+ * `when.all[0].op: Invalid option: …` or `value: Invalid input: expected number | string, received boolean`.
  * Accepts a ZodError (or anything with `issues`); other errors fall back to their message.
  */
 export function formatZodError(err: unknown, maxIssues = 20): string {
-  const issues = (err as { issues?: z.core.$ZodIssue[] } | null)?.issues;
+  const issues = (err as { issues?: Issue[] } | null)?.issues;
   if (!Array.isArray(issues)) {
     return err instanceof Error ? err.message : String(err);
   }
-  const lines = issues.slice(0, maxIssues).map((i) => `${formatPath(i.path)}: ${i.message}`);
-  if (issues.length > maxIssues) lines.push(`… and ${issues.length - maxIssues} more issue(s)`);
+  const flat = flattenIssues(issues, []);
+  const lines = flat.slice(0, maxIssues).map((i) => `${formatPath(i.path)}: ${i.message}`);
+  if (flat.length > maxIssues) lines.push(`… and ${flat.length - maxIssues} more issue(s)`);
   return lines.join("\n");
 }

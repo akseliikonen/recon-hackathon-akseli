@@ -18,7 +18,7 @@ export interface Rng {
   int(min: number, maxInclusive: number): number;
   /** Uniform element of a non-empty array. */
   pick<T>(arr: readonly T[]): T;
-  /** True with probability p (p ≤ 0 → never, p ≥ 1 → always). */
+  /** True with probability p (p ≤ 0 → never, p ≥ 1 → always; NaN throws RangeError). */
   chance(p: number): boolean;
   /** Normally distributed sample (Box–Muller). */
   normal(mean?: number, sd?: number): number;
@@ -85,6 +85,7 @@ export function createRng(...keys: RngKey[]): Rng {
       return arr[Math.floor(raw() * arr.length)];
     },
     chance(p) {
+      if (Number.isNaN(p)) throw new RangeError("rng.chance(NaN)");
       if (p <= 0) return false;
       if (p >= 1) return true;
       return raw() < p;

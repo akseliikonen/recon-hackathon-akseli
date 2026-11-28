@@ -30,6 +30,7 @@ import {
   ScribeSchema,
   TrajectoryStatsSchema,
   TreeNodeSchema,
+  TriggerRuleSchema,
   WorldStateSchema,
   formatZodError,
 } from "../src/engine/schemas";
@@ -89,6 +90,23 @@ describe("data packs", () => {
     bad.seasonCalendar.pop();
     expect(IndustryPackSchema.safeParse(bad).success).toBe(false);
   });
+
+  it("season calendar quarters must be unique", () => {
+    const bad = structuredClone(testIndustry);
+    bad.seasonCalendar[3].quarter = 1;
+    const r = IndustryPackSchema.safeParse(bad);
+    expect(r.success).toBe(false);
+    expect(formatZodError(r.error)).toBe("seasonCalendar[3].quarter: Duplicate quarter 1; each of 1–4 must appear once");
+  });
+
+  it("optional operating.staffingGapPct and company.flags parse", () => {
+    const s = testWorldState();
+    s.company.operating.staffingGapPct = 0.2;
+    s.company.flags = ["stage_gate_pending"];
+    expectValid(WorldStateSchema, s);
+    s.company.operating.staffingGapPct = 1.5;
+    expect(WorldStateSchema.safeParse(s).success).toBe(false);
+  });
 });
 
 describe("world, moves and futures", () => {
@@ -134,6 +152,32 @@ describe("conditions", () => {
   });
   it("rejects unknown comparators", () => {
     expect(ConditionExprSchema.safeParse({ path: "a", op: "=~", value: 1 }).success).toBe(false);
+  });
+
+  it("formatZodError unpacks union failures to the closest branch", () => {
+    const rule = {
+      id: "r",
+      when: { all: [{ path: "company.kpis.cash", op: "<", value: 0 }, { path: "a", op: "=~", value: 1 }] },
+      create: { kind: "threat", title: "t", description: "d", suggestedLevers: [], urgency: 1 },
+    };
+    const r = TriggerRuleSchema.safeParse(rule);
+    expect(r.success).toBe(false);
+    const msg = formatZodError(r.error);
+    expect(msg.split("\n")).toHaveLength(1);
+    expect(msg).toMatch(/^when\.all\[1\]\.op: Invalid option/);
+
+    const missing = formatZodError(ConditionExprSchema.safeParse({ path: "a", op: "<" }).error);
+    expect(missing).toBe("value: Invalid input: expected number | string | boolean, received undefined");
+  });
+
+  it("formatZodError merges primitive union mismatches (Effect.value)", () => {
+    const r = EffectSchema.safeParse({ path: "company.kpis.nps", op: "add", value: true, reason: "r" });
+    expect(formatZodError(r.error)).toBe("value: Invalid input: expected number | string, received boolean");
+    const nested = WorldStateSchema.safeParse({
+      ...testWorldState(),
+      eventLog: [{ id: "e", round: 0, wave: 0, source: "x", type: "move", title: "t", description: "d", evidence: [], timestamp: "r0", effects: [{ path: "p", op: "set", value: null, reason: "r" }] }],
+    });
+    expect(formatZodError(nested.error)).toBe("eventLog[0].effects[0].value: Invalid input: expected number | string, received null");
   });
 });
 

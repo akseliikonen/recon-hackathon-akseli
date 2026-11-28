@@ -90,6 +90,7 @@ describe("rng ranges", () => {
   it("chance(p) respects edges and frequency", () => {
     expect(take(100, () => (r.chance(0) ? 1 : 0)).every((x) => x === 0)).toBe(true);
     expect(take(100, () => (r.chance(1) ? 1 : 0)).every((x) => x === 1)).toBe(true);
+    expect(() => r.chance(Number.NaN)).toThrow(RangeError);
     const hits = take(10_000, () => (r.chance(0.3) ? 1 : 0)).reduce((s: number, x) => s + x, 0);
     expect(hits / 10_000).toBeGreaterThan(0.28);
     expect(hits / 10_000).toBeLessThan(0.32);

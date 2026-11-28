@@ -10,7 +10,12 @@ import {
 } from "./futures";
 import { KpisSchema, MechanismSchema, TripwireSchema } from "./world";
 
-/** Interface contract: which company/country/industry a request is about. */
+/**
+ * Interface contract: which company/country/industry a request is about.
+ * Carries a .refine check (companyId or companyJson). Request body schemas must NEST it
+ * (`{ context: GameContextRefSchema, ... }`, as every POST body after game/new does), not
+ * extend it or spread `.shape` — spreading the shape silently drops the check.
+ */
 export const GameContextRefSchema = z
   .object({
     companyId: z.string().optional(),

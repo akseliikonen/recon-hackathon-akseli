@@ -82,11 +82,14 @@ export const CompanyOperatingSchema = z.object({
   demandMult: z.number(),
   /** Partner/regulator modifier on opex (rents, terms, compliance). */
   costMult: z.number(),
-  /** People modifier on staff costs (wage changes, agreements). */
+  /**
+   * People modifier on staff costs (wage changes, agreements), 1 = neutral.
+   * Staff cost = kpis.staff × industry levers.staffCostPerHeadQ × wageMult.
+   */
   wageMult: z.number(),
   /** Gross-margin points lost to supplier terms. */
   termsSqueezePct: z.number(),
-  /** Gross-margin points gained from private label / services. */
+  /** Gross-margin POINTS currently gained from private label / services (≤ industry margin.maxPrivateLabelPct). */
   privateLabelPct: z.number(),
   /** Operations service level, 1 = nominal. */
   serviceLevel: z.number(),
@@ -94,6 +97,8 @@ export const CompanyOperatingSchema = z.object({
   logisticsCapacityStores: z.number(),
   /** Management load of active moves, in company bandwidth units (§9 homeMarketStrain). */
   managementLoad: z.number(),
+  /** Share of planned positions unfilled, 0..1 (People agent target). Omitted = 0. */
+  staffingGapPct: UnitSchema.optional(),
 });
 
 export const FootprintEntrySchema = z.object({
@@ -134,6 +139,8 @@ export const CompanyStateSchema = z.object({
   commitments: z.array(CommitmentSchema),
   /** Editable defaults + agent-made assumptions. */
   assumptions: z.array(AssumptionSchema),
+  /** Finance / stage-gate flags, e.g. "capex_frozen", "stage_gate_pending" (CFO agent target). Omitted = []. */
+  flags: z.array(z.string()).optional(),
 });
 
 export const MarketStateSchema = z.object({
