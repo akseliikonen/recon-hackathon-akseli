@@ -142,3 +142,4 @@ export function formatZodError(err: unknown, maxIssues = 20): string {
   if (flat.length > maxIssues) lines.push(`… and ${flat.length - maxIssues} more issue(s)`);
   return lines.join("\n");
 }
+export * from "./schemas/report";
