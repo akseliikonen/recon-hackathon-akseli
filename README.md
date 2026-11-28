@@ -1,5 +1,7 @@
 # ReCon · Prompt Strategy Hackathon
 
+**The entire backend is built around the [Strategic Response Simulation framework](docs/strategic-response-simulation.md).** The board chooses a Finland-entry move, agents react, the backend updates the situation, and leadership responds. Each branch carries its consequences forward so the board can compare decisions across rounds.
+
 **Current team focus: build the Atenos agent backend that rehearses a company's expansion into Finland.** The team estimated about three hours at the time of the discussion. The demo can replay branches generated in advance. Start with the [team's scope and demo decisions (Finnish)](docs/atenos-team-context-fi.md). Earlier work includes the [Finland simulation experiment](docs/research/finland-entry.md) and [Viran procurement research](docs/viran.md).
 
 **Submit by Sunday 29 November at 15:00 Helsinki time.** The [event guide](docs/prompt-hack.md) covers the schedule, team rules, submission steps, demo rooms, judging and tools.

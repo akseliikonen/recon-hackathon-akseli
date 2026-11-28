@@ -1,5 +1,11 @@
 # Atenos · tiimin tilannekuva 28.11.2026
 
+## Koko backendin perusta
+
+[Strategic Response Simulation](strategic-response-simulation.md) määrittää koko backendin toimintalogiikan. Hallitus tai johtoryhmä voi esimerkiksi verrata ensimmäisen myymälän avaamista ja verkkokaupalla aloittamista. Kilpailijat, asiakkaat, viranomaiset ja kumppanit reagoivat valintaan yritys- ja Suomi-aineiston pohjalta. Malli päivittää tilanteen, ja johto valitsee vastatoimen. Seuraava kierros alkaa näiden päätösten, viivästyneiden vaikutusten ja yllätysten muokkaamasta tilanteesta. Yrityksen sisäisiä reaktioita voidaan mallintaa näiden rinnalla.
+
+Lopuksi backend vertaa kokonaisia päätöspolkuja ja tuottaa toteutussuunnitelmat, varasuunnitelmat, päätöspisteet, riskit ja seurattavat signaalit. Demo voi esittää etukäteen lasketut haarat. Kierrosmäärä, pisteytys ja esitysmuoto ovat joustavia.
+
 **Päätös: keskitytään seuraavaksi agenttijärjestelmään, joka simuloi yrityksen laajentumista Suomeen.** Keskusteluhetkellä aikaa arvioitiin olevan noin kolme tuntia. Demon on tarkoitus näyttää backendin oikeasti tuottama analyysi. Tulokset ja vaihtoehtoiset päätöshaarat voi laskea etukäteen. Live-syötteitä tai uutta malliajoa esityksen aikana ei tarvita.
 
 ## Mitä johtoryhmä tekisi?
