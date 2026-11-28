@@ -66,3 +66,18 @@ export function simulateTrajectory(postMove: WorldState, input: SimulateInput, c
   n = recomputeDerived(sched.state, ctx);
   return { inQuarter, next: n, warnings };
 }
+
+/**
+ * Carries a future forward `quarters` more quarters with no further reactions, so persistent
+ * consequences (store ramp-up, competitor posture, cost changes) show up in the KPIs the Analyst
+ * reads. Deterministic; used for analysis only (the child node keeps `next`).
+ */
+export function projectHorizon(next: WorldState, ctx: GameContext, quarters = 3): WorldState {
+  let s = next;
+  for (let q = 0; q < quarters; q++) {
+    s = advanceQuarter(s, ctx);
+    s = expireTemporaryEffects(s);
+    s = recomputeDerived(runScheduledActions(s, ctx, LEVER_DEPS).state, ctx);
+  }
+  return s;
+}

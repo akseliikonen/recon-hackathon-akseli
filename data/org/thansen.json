@@ -1,0 +1,344 @@
+{
+  "meta": {
+    "id": "org-thansen",
+    "companyId": "thansen",
+    "version": "0.1.0",
+    "label": "synthetic_demo",
+    "updatedAt": "2026-11-28",
+    "notice": "SYNTHETIC DEMONSTRATION DATA. Internal leadership records below are fictional and written for the hackathon demo. They are not real Thansen documents and we have no access to confidential Thansen information. Public facts are marked public_fact."
+  },
+  "sources": [
+    {
+      "id": "pub-sweden-target",
+      "title": "Public growth target: 40 stores in Sweden by end of 2026, ~100 long term",
+      "kind": "public_report",
+      "provenance": "public_fact",
+      "date": "2025-12-31",
+      "excerpt": "Company communication on the Swedish rollout target."
+    },
+    {
+      "id": "pub-revenue-2025",
+      "title": "Revenue 2025 DKK 3.1bn (+14%), 172 stores in DK/NO/SE",
+      "kind": "public_report",
+      "provenance": "public_fact",
+      "date": "2026-03-01",
+      "excerpt": "Annual figures."
+    },
+    {
+      "id": "syn-board-2026-06",
+      "title": "Board meeting minutes, June 2026 (synthetic)",
+      "kind": "board_minutes",
+      "provenance": "synthetic",
+      "date": "2026-06-12",
+      "excerpt": "Finland discussed as next market. Concern: Motonet will defend on price. Brand unknown in Finland."
+    },
+    {
+      "id": "syn-mgmt-2026-09",
+      "title": "Management team notes, September 2026 (synthetic)",
+      "kind": "meeting_notes",
+      "provenance": "synthetic",
+      "date": "2026-09-03",
+      "excerpt": "CEO: Finland can be launched alongside Sweden; the organisation has done parallel rollouts before."
+    },
+    {
+      "id": "syn-cfo-memo",
+      "title": "CFO memo on entry budget (synthetic)",
+      "kind": "memo",
+      "provenance": "synthetic",
+      "date": "2026-10-01",
+      "excerpt": "Year-1 envelope proposed; financing headroom exists; stage gates recommended."
+    },
+    {
+      "id": "syn-coo-memo",
+      "title": "COO note on logistics (synthetic)",
+      "kind": "memo",
+      "provenance": "synthetic",
+      "date": "2026-10-08",
+      "excerpt": "Finnish stores served from the Swedish DC initially; capacity review planned for 2027."
+    },
+    {
+      "id": "syn-strategy-2026",
+      "title": "Strategy plan 2026–2028 (synthetic)",
+      "kind": "strategy_plan",
+      "provenance": "synthetic",
+      "date": "2026-02-15",
+      "excerpt": "Priorities: Sweden rollout, e-commerce platform, home-market modernisation; Finland as an option."
+    },
+    {
+      "id": "syn-board-2026-10-b",
+      "title": "Board meeting minutes, October 2026 — profile B variant (synthetic)",
+      "kind": "board_minutes",
+      "provenance": "synthetic",
+      "date": "2026-10-20",
+      "excerpt": "Long discussion of capital allocation between Sweden and Finland, management load and DC capacity. Competitor reaction mentioned briefly."
+    }
+  ],
+  "profiles": [
+    {
+      "id": "profile-a",
+      "name": "Leadership profile A — market-focused team",
+      "description": "Has discussed competitive pressure, price retaliation and brand awareness in depth. Internal resource conflicts between markets are not addressed in the available records.",
+      "belief": {
+        "profileId": "profile-a",
+        "strategicObjectives": [
+          "Profitable entry into Finland within 3 years",
+          "Keep the Swedish rollout on plan"
+        ],
+        "assumptions": [
+          {
+            "id": "A-as-1",
+            "statement": "Motonet will respond mainly through price matching.",
+            "themes": [
+              "competitive_price"
+            ],
+            "sourceIds": [
+              "syn-board-2026-06"
+            ],
+            "status": "explicit",
+            "confidence": "high",
+            "strategicRelevance": "Shapes the pricing plan for year 1",
+            "owner": "CEO",
+            "stance": "expected"
+          },
+          {
+            "id": "A-as-2",
+            "statement": "The Finnish launch can run alongside the Swedish expansion without delaying it.",
+            "themes": [
+              "resource_strain"
+            ],
+            "sourceIds": [
+              "syn-mgmt-2026-09",
+              "pub-sweden-target"
+            ],
+            "status": "explicit",
+            "confidence": "medium",
+            "strategicRelevance": "Determines whether Finland and Sweden compete for capital and management",
+            "owner": "CEO",
+            "stance": "benign"
+          },
+          {
+            "id": "A-as-3",
+            "statement": "Finnish stores can be served from the existing Swedish distribution centre.",
+            "themes": [
+              "resource_strain",
+              "supplier_dependency"
+            ],
+            "sourceIds": [
+              "syn-coo-memo"
+            ],
+            "status": "inferred",
+            "confidence": "unknown",
+            "strategicRelevance": "Logistics capacity is shared between markets",
+            "owner": "COO",
+            "stance": "benign"
+          }
+        ],
+        "expectedReactions": [
+          {
+            "actorRef": "competitors",
+            "expectation": "Price matching on overlapping lines",
+            "themes": [
+              "competitive_price"
+            ],
+            "sourceIds": [
+              "syn-board-2026-06"
+            ]
+          }
+        ],
+        "knownRisks": [
+          {
+            "text": "Price retaliation by incumbents",
+            "themes": [
+              "competitive_price"
+            ],
+            "sourceIds": [
+              "syn-board-2026-06"
+            ]
+          },
+          {
+            "text": "Low initial brand awareness",
+            "themes": [
+              "customer_response"
+            ],
+            "sourceIds": [
+              "syn-board-2026-06"
+            ]
+          },
+          {
+            "text": "Incumbent marketing and loyalty campaigns",
+            "themes": [
+              "competitive_escalation"
+            ],
+            "sourceIds": [
+              "syn-board-2026-06"
+            ]
+          },
+          {
+            "text": "Permits, lobbying by incumbents and collective-agreement obligations",
+            "themes": [
+              "regulatory"
+            ],
+            "sourceIds": [
+              "syn-board-2026-06"
+            ]
+          }
+        ],
+        "knownOpportunities": [
+          {
+            "text": "Tyre season demand peaks",
+            "themes": [
+              "demand_upside"
+            ],
+            "sourceIds": [
+              "syn-board-2026-06"
+            ]
+          }
+        ],
+        "openQuestions": [
+          {
+            "text": "How fast will awareness build in the first year?",
+            "themes": [
+              "customer_response"
+            ],
+            "sourceIds": [
+              "syn-board-2026-06"
+            ]
+          }
+        ],
+        "priorDecisions": [
+          {
+            "id": "A-dec-1",
+            "title": "Prioritise the Swedish rollout (40 stores by end 2026)",
+            "date": "2025-12-31",
+            "sourceIds": [
+              "pub-sweden-target"
+            ]
+          }
+        ],
+        "disagreements": [],
+        "exploredInsights": []
+      }
+    },
+    {
+      "id": "profile-b",
+      "name": "Leadership profile B — resource-focused team",
+      "description": "Has discussed internal resource constraints, financing and cross-market operational dependencies in depth. Competitor retaliation and customer switching are mentioned only briefly.",
+      "belief": {
+        "profileId": "profile-b",
+        "strategicObjectives": [
+          "Profitable entry into Finland within 3 years",
+          "Keep the Swedish rollout on plan"
+        ],
+        "assumptions": [
+          {
+            "id": "B-as-1",
+            "statement": "Incumbents will not escalate beyond normal seasonal promotions in year 1.",
+            "themes": [
+              "competitive_price",
+              "competitive_escalation"
+            ],
+            "sourceIds": [
+              "syn-board-2026-10-b"
+            ],
+            "status": "inferred",
+            "confidence": "unknown",
+            "strategicRelevance": "The pricing plan assumes a calm first year",
+            "owner": "CEO",
+            "stance": "benign"
+          },
+          {
+            "id": "B-as-2",
+            "statement": "Customers will try the stores once awareness exists.",
+            "themes": [
+              "customer_response"
+            ],
+            "sourceIds": [
+              "syn-board-2026-10-b"
+            ],
+            "status": "inferred",
+            "confidence": "unknown",
+            "strategicRelevance": "Revenue ramp-up depends on trial and switching",
+            "owner": "Sales",
+            "stance": "benign"
+          }
+        ],
+        "expectedReactions": [],
+        "knownRisks": [
+          {
+            "text": "Finland and Sweden compete for capital and management attention",
+            "themes": [
+              "resource_strain"
+            ],
+            "sourceIds": [
+              "syn-board-2026-10-b",
+              "pub-sweden-target"
+            ]
+          },
+          {
+            "text": "Entry losses consume financing headroom",
+            "themes": [
+              "capital"
+            ],
+            "sourceIds": [
+              "syn-cfo-memo"
+            ]
+          },
+          {
+            "text": "Shared distribution centre capacity",
+            "themes": [
+              "resource_strain",
+              "supplier_dependency"
+            ],
+            "sourceIds": [
+              "syn-coo-memo",
+              "syn-board-2026-10-b"
+            ]
+          },
+          {
+            "text": "Permits, lobbying by incumbents and collective-agreement obligations",
+            "themes": [
+              "regulatory"
+            ],
+            "sourceIds": [
+              "syn-board-2026-10-b"
+            ]
+          }
+        ],
+        "knownOpportunities": [],
+        "openQuestions": [
+          {
+            "text": "What stage gates should release further Finnish capex?",
+            "themes": [
+              "capital"
+            ],
+            "sourceIds": [
+              "syn-cfo-memo"
+            ]
+          }
+        ],
+        "priorDecisions": [
+          {
+            "id": "B-dec-1",
+            "title": "Ring-fence the Swedish rollout budget",
+            "date": "2026-10-20",
+            "sourceIds": [
+              "syn-board-2026-10-b"
+            ]
+          }
+        ],
+        "disagreements": [
+          {
+            "text": "CFO prefers a pilot; CEO prefers a regional cluster",
+            "themes": [
+              "capital"
+            ],
+            "sourceIds": [
+              "syn-board-2026-10-b"
+            ]
+          }
+        ],
+        "exploredInsights": []
+      }
+    }
+  ]
+}

@@ -6,7 +6,7 @@ import type { Env, LlmMode, ModelTier } from "./types";
 
 export const DEFAULTS = {
   /** U4 step 2: candidate trajectories sampled per decision. */
-  trajectories: 300,
+  trajectories: 60,
   /** U4 beam search: branches kept per level (likelihood × impact). */
   beamWidth: 5,
   /** U4 beam search depth (levels = waves + surprise roll). */

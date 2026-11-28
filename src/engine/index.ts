@@ -17,3 +17,4 @@ export * from "./llm/repair";
 export * from "./agents";
 export * from "./report";
 export * from "./orchestrator";
+export * from "./learning";

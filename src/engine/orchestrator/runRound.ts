@@ -5,7 +5,7 @@
 // so two moves at the same node share their surprise draws (U6 common random numbers).
 import { DEFAULTS } from "../config";
 import { createRng, type Rng } from "../rng";
-import { applyMove, calibrate, checkFeasibility } from "../model";
+import { applyMove, checkFeasibility } from "../model";
 import {
   agentRng,
   createAgentRegistry,
@@ -23,6 +23,7 @@ import type {
   ActorReaction,
   AgentTraceStep,
   CausalStep,
+  Effect,
   FutureWorld,
   GameContext,
   KpiKey,
@@ -38,10 +39,16 @@ import type {
   TreeNode,
   WorldState,
 } from "../types";
-import { LEVER_DEPS, simulateTrajectory, type RealisedSurprise } from "./simulate";
+import { runAnalyst } from "../learning/analyst";
+import type { LeadershipBeliefState, LearningResult } from "../learning/schemas";
+import { LEVER_DEPS, projectHorizon, simulateTrajectory, type RealisedSurprise } from "./simulate";
 
 export interface RoundDeps {
   llm: LlmClient;
+  /** Leadership Belief State of the active profile (PROMPT_UPDATE_2 §8); omitted = generic selection. */
+  belief?: LeadershipBeliefState;
+  /** Worlds shown (default DEFAULTS.worlds = 3). */
+  worlds?: number;
   /** Trajectories per decision (default DEFAULTS.trajectories). */
   trajectories?: number;
 }
@@ -53,6 +60,9 @@ export interface RoundOutput {
   reactionTree: ReactionTree;
   agentTrace: AgentTraceStep[];
   warnings: string[];
+  /** All candidate futures the Director built (cached for profile comparisons). */
+  candidates: FutureWorld[];
+  learning: LearningResult;
 }
 
 const STAT_KPIS: KpiKey[] = ["revenueQ", "ebitQ", "cash", "marketSharePct", "nps"];
@@ -325,65 +335,79 @@ function causalTimelineOf(sample: Sample, move: Move, round: number): CausalStep
   return steps;
 }
 
-/** Step 4: Baseline (typical), Critical Risk (credible bad), Discovery (credible upside). */
-export function selectWorlds(samples: Sample[], postMove: WorldState, move: Move, mechanisms: Mechanism[], previous: FutureWorld[] = [], macroDrift: readonly import("../types").Effect[] = []): FutureWorld[] {
-  const all = expand(samples);
-  const harms = all.map((s) => s.harm);
-  const median = quantile(harms, 0.5);
-  const credible = samples.filter((s) => s.count / all.length >= 0.02);
-  const pool = credible.length >= 3 ? credible : samples;
-  const prevKeys = new Set(previous.map((w) => w.representativeTrajectoryId));
-  const fresh = (s: Sample) => !prevKeys.has(s.key);
-  const byCountNearMedian = [...pool].sort((a, b) => Math.abs(a.harm - median) - Math.abs(b.harm - median) || b.count - a.count);
-  const baseline = byCountNearMedian.find(fresh) ?? byCountNearMedian[0];
-  const worst = [...pool].sort((a, b) => b.harm - a.harm).find((s) => s !== baseline && fresh(s)) ?? [...pool].sort((a, b) => b.harm - a.harm)[0];
-  const best = [...pool].sort((a, b) => a.harm - b.harm).find((s) => s !== baseline && s !== worst && fresh(s)) ?? [...pool].sort((a, b) => a.harm - b.harm).find((s) => s !== baseline && s !== worst) ?? baseline;
-  const cand: { kind: FutureWorld["kind"]; s: Sample }[] = [
-    { kind: "baseline", s: baseline },
-    { kind: "critical_risk", s: worst },
-    { kind: "discovery", s: best },
-  ];
-  const reps = cand.filter((r, i, arr) => arr.findIndex((x) => x.s === r.s) === i);
+/** The two most salient reactions (most effects; ties by actor id), from different actors. */
+function salientPair(rs: readonly ActorReaction[]): ActorReaction[] {
+  const sorted = rs.filter((x) => x.action !== "ignore" && x.reactionType !== "internal_gate").sort((a, b) => b.effects.length - a.effects.length || a.actorId.localeCompare(b.actorId));
+  const first = sorted[0];
+  const second = sorted.find((x) => x.actorId !== first?.actorId);
+  return [first, second].filter((x): x is ActorReaction => !!x);
+}
 
-  // Each trajectory counts towards the nearest representative (by harm), so shares sum to 1.
-  const counts = reps.map(() => 0);
-  for (const s of samples) {
-    let bi = 0;
-    reps.forEach((r, i) => {
-      if (Math.abs(r.s.harm - s.harm) < Math.abs(reps[bi].s.harm - s.harm)) bi = i;
-    });
-    counts[bi] += s.count;
-  }
+/**
+ * Step 4 (PROMPT_UPDATE_2 §3.2): the Director's 5–8 meaningfully different candidate futures.
+ * Distinct trajectories are ranked by how often the construction produced them and spread over
+ * the outcome range (most common, worst, best, quantiles), so risk and upside are both present.
+ */
+export function buildCandidates(samples: Sample[], postMove: WorldState, move: Move, mechanisms: Mechanism[], previous: FutureWorld[] = [], macroDrift: readonly Effect[] = [], max = 8): { worlds: FutureWorld[]; weights: Record<string, number> } {
+  const prevKeys = new Set(previous.map((w) => w.representativeTrajectoryId));
+  const all = expand(samples);
+  const credible = samples.filter((s) => s.count / Math.max(1, all.length) >= 0.02);
+  const pool = (credible.length >= 3 ? credible : samples).filter((s) => !prevKeys.has(s.key));
+  const src = pool.length ? pool : samples;
+  const byHarm = [...src].sort((a, b) => a.harm - b.harm);
+  const byCount = [...src].sort((a, b) => b.count - a.count);
+  const picks: Sample[] = [];
+  // Meaningfully different = a different pair of most salient reactions (not just a different minor detail).
+  const sig = (s: Sample) => salientPair(s.reactions).map((x) => `${x.actorId}:${x.reactionType}`).sort().join("+") + "#" + s.surpriseIds.join("+");
+  const sigs = new Set<string>();
+  const add = (s: Sample | undefined) => {
+    if (!s || picks.includes(s) || picks.length >= max || sigs.has(sig(s))) return;
+    sigs.add(sig(s));
+    picks.push(s);
+  };
+  add(byCount[0]);
+  add(byHarm[byHarm.length - 1]);
+  add(byHarm[0]);
+  for (const q of [0.25, 0.5, 0.75]) add(byHarm[Math.floor(q * (byHarm.length - 1))]);
+  for (const s of byCount) add(s);
+  // Weight = how often the construction produced this kind of development (same salient pair).
+  const groupCount = new Map<string, number>();
+  for (const x of samples) groupCount.set(sig(x), (groupCount.get(sig(x)) ?? 0) + x.count);
+  const counts = picks.map((p) => groupCount.get(sig(p)) ?? p.count);
   const round = postMove.meta.round;
   const kp = postMove.company.kpis;
-  return reps.map((r, i) => {
+  const weights: Record<string, number> = {};
+  const worlds = picks.map((s, i) => {
     const share = counts[i] / Math.max(1, all.length);
-    const k = r.s.kpis;
-    const kpiPreview: Partial<Kpis> = { revenueQ: k.revenueQ, ebitQ: k.ebitQ, cash: k.cash, marketSharePct: k.marketSharePct, nps: k.nps, awareness: k.awareness, grossMarginPct: k.grossMarginPct, storesOpen: k.storesOpen };
-    const mechIds = mechanisms.filter((m) => r.s.trajectoryIds.some((t) => m.trajectoryIds?.includes(t))).map((m) => m.id);
-    const lead = r.s.reactions.find((x) => x.effects.length) ?? r.s.reactions[0];
+    const k = s.kpis;
+    const kpiPreview: Partial<Kpis> = { revenueQ: k.revenueQ, ebitQ: k.ebitQ, cash: k.cash, marketSharePct: k.marketSharePct, nps: k.nps, awareness: k.awareness, grossMarginPct: k.grossMarginPct, storesOpen: k.storesOpen, homeMarketStrain: k.homeMarketStrain };
+    const mechIds = mechanisms.filter((m) => s.trajectoryIds.some((t) => m.trajectoryIds?.includes(t))).map((m) => m.id);
+    const [lead, second] = salientPair(s.reactions);
+    const id = `w-r${round}-${move.id}-c${i}-${(previous.length + 1)}`.replace(/[^A-Za-z0-9_-]/g, "");
+    weights[id] = s.count;
     return {
-      id: `w-${round}-${move.id}-${r.kind}-${r.s.key.length}-${i}`.replace(/[^A-Za-z0-9_-]/g, ""),
-      kind: r.kind,
-      title: lead ? `${lead.actorName}: ${lead.title}` : "Quiet quarter",
-      narrative: r.s.reactions.map((x) => `${x.actorName}: ${x.title}.`).join(" ") + (r.s.surprises.length ? ` Surprise: ${r.s.surprises.map((s) => s.title).join(", ")}.` : ""),
+      id,
+      kind: "other",
+      title: lead ? `${lead.title}${second ? ` · ${second.title}` : ""}` : "Quiet quarter",
+      narrative: s.reactions.filter((x) => x.action !== "ignore").map((x) => `${x.actorName}: ${x.title}.`).join(" ") + (s.surprises.length ? ` Surprise: ${s.surprises.map((x) => x.title).join(", ")}.` : ""),
       simShare: Math.round(share * 1000) / 1000,
       plausibility: plausibilityOf(share),
       estimatedLikelihood: share,
-      trajectoryIds: r.s.trajectoryIds.slice(0, 50),
-      effects: [...r.s.surprises.flatMap((s) => s.effects.map((e) => ({ ...e, source: `surprise:${s.id}` }))), ...macroDrift.map((e) => ({ ...e, source: "macro" }))],
-      reactions: r.s.reactions,
-      causalTimeline: causalTimelineOf(r.s, move, round),
+      trajectoryIds: s.trajectoryIds.slice(0, 50),
+      effects: [...s.surprises.flatMap((x) => x.effects.map((e) => ({ ...e, source: `surprise:${x.id}` }))), ...macroDrift.map((e) => ({ ...e, source: "macro" }))],
+      reactions: s.reactions,
+      causalTimeline: causalTimelineOf(s, move, round),
       mechanismIds: mechIds,
       kpiPreview,
-      rationale: r.s.reactions.flatMap((x) => x.evidence).slice(0, 6),
+      rationale: s.reactions.flatMap((x) => x.evidence).slice(0, 6),
       newOpportunityHints: [],
-      isCriticalRisk: r.kind === "critical_risk",
-      surpriseIds: r.s.surpriseIds,
-      representativeTrajectoryId: r.s.key,
-      assumptions: k.cash < kp.cash && k.cash < 0 ? [{ id: `as-fin-${round}`, text: "Assumes additional financing is secured if cash goes negative", confidence: "assumption", provenance: "assumption", owner: "model" }] : [],
+      isCriticalRisk: false,
+      surpriseIds: s.surpriseIds,
+      representativeTrajectoryId: s.key,
+      assumptions: k.cash < kp.cash && k.cash < 0 ? [{ id: `as-fin-${round}-${i}`, text: "Assumes additional financing is secured if cash goes negative", confidence: "assumption", provenance: "assumption", owner: "model" }] : [],
     } as FutureWorld;
   });
+  return { worlds, weights };
 }
 
 /** Whole round: reaction tree → sampling → mechanisms → selection → narratives → red team → calibrator. */
@@ -429,40 +453,82 @@ async function futuresFromTree(
     mechanisms = mechanisms.map((m) => ({ ...m, title: byId.get(m.id)?.title ?? m.title, description: byId.get(m.id)?.description ?? m.description }));
   }
 
-  let worlds = selectWorlds(samples, state, move, mechanisms, extra.previous, reactionTree.macroDrift);
-  trace.push(systemStep("selection", round, 3, `Selected ${worlds.length} worlds: ${worlds.map((w) => w.kind).join(", ")}`, t0 + 1));
+  const built = buildCandidates(samples, state, move, mechanisms, extra.previous, reactionTree.macroDrift);
+  let candidates = built.worlds;
+  trace.push(systemStep("director-candidates", round, 3, `Director built ${candidates.length} candidate futures`, t0 + 1));
 
-  const narrInput = worlds.map((w) => ({
+  const deltaOf = (w: FutureWorld) => Object.fromEntries(Object.entries(w.kpiPreview).map(([k, v]) => [k, (v as number) - (state.company.kpis[k as KpiKey] ?? 0)])) as Partial<Kpis>;
+  const narrInput = candidates.map((w) => ({
     worldId: w.id,
     kind: w.kind,
     simShare: w.simShare,
     plausibility: w.plausibility,
-    reactions: w.reactions.map((r) => ({ actorId: r.actorId, actorName: r.actorName, title: r.title, action: r.action })),
+    reactions: w.reactions.filter((r) => r.action !== "ignore").map((r) => ({ actorId: r.actorId, actorName: r.actorName, title: r.title, action: r.action })),
     surpriseTitles: reactionTree.surprises.filter((s) => w.surpriseIds?.includes(s.id)).map((s) => s.title),
     mechanismTitles: mechanisms.filter((m) => w.mechanismIds.includes(m.id)).map((m) => m.title),
-    kpiDelta: Object.fromEntries(Object.entries(w.kpiPreview).map(([k, v]) => [k, (v as number) - (state.company.kpis[k as KpiKey] ?? 0)])) as Partial<Kpis>,
+    kpiDelta: deltaOf(w),
   }));
   const narr = await runAgent(registry.director.narratives, ctx({ worlds: narrInput }), deps.llm, agentRng(state, "narratives", 0, node.id));
   trace.push(narr.trace);
   warnings.push(...narr.warnings);
-  worlds = worlds.map((w) => {
+  candidates = candidates.map((w) => {
     const t = narr.output.worlds.find((x) => x.worldId === w.id);
-    return t ? { ...w, title: t.title || w.title, narrative: t.narrative || w.narrative, newOpportunityHints: t.newOpportunityHints } : w;
+    // Titles name the actors (code); the narrative text comes from the Director narrative agent.
+    return t ? { ...w, narrative: t.narrative || w.narrative, newOpportunityHints: t.newOpportunityHints } : w;
   });
 
-  const red = await runAgent(registry.redTeam, ctx({ worlds: narrInput.map((x, i) => ({ ...x, title: worlds[i].title })), mechanisms }), deps.llm, agentRng(state, "red_team", 0, node.id));
-  trace.push(red.trace);
-  warnings.push(...red.warnings);
-  const cr = worlds.find((w) => w.isCriticalRisk);
-  if (cr) {
-    const i = worlds.indexOf(cr);
-    worlds[i] = {
-      ...cr,
-      assumptions: [...(cr.assumptions ?? []), ...red.output.criticalRisk.preventiveActions.slice(0, 2).map((p, k) => ({ id: `as-prev-${round}-${k}`, text: `Preventive action: ${p}`, confidence: "assumption" as const, provenance: "inferred" as const, owner: "red_team" }))],
-    };
+  // Analyst reads consequences over a short horizon (decision quarter + 3), vs the decision point.
+  const horizon = new Map(candidates.map((w) => {
+    const sim = simulateTrajectory(state, { reactions: w.reactions, surprises: (w.surpriseIds ?? []).map((id) => ({ id, title: id, effects: w.effects.filter((e) => e.source === `surprise:${id}`) })), macroDrift: w.effects.filter((e) => e.source === "macro") }, game);
+    return [w.id, projectHorizon(sim.next, game, 3).company.kpis] as const;
+  }));
+  const hDelta = (w: FutureWorld) => horizonDelta(horizon.get(w.id)!, node.state.company.kpis);
+  // Strategic Learning layer (PROMPT_UPDATE_2 §9–§12): the AI Analyst picks ~3 futures for this team.
+  const belief = deps.belief ?? emptyBelief();
+  const catById = new Map(reactionTree.surprises.map((s) => [s.id, s.category]));
+  const learning = runAnalyst(
+    candidates.map((w) => ({ world: w, kpiDelta: hDelta(w), horizonKpis: horizon.get(w.id), weight: built.weights[w.id] ?? 1, surpriseCategories: (w.surpriseIds ?? []).map((id) => catById.get(id) ?? "other") })),
+    belief,
+    game,
+    state,
+    move,
+    deps.worlds ?? DEFAULTS.worlds,
+  );
+  const ROLE_KIND = { reference: "baseline", risk_or_challenge: "critical_risk", discovery: "discovery", other: "other" } as const;
+  const chosen = deps.belief ? learning.selection.map((s) => ({ id: s.worldId, role: s.role, why: s.whyThisMatters })) : learning.baseline.map((b, i) => ({ id: b.worldId, role: i === 0 ? ("reference" as const) : ("other" as const), why: b.reason }));
+  const byIdW = new Map(candidates.map((w) => [w.id, w]));
+  let worlds = chosen.map((c) => {
+    const w = byIdW.get(c.id)!;
+    const kind = c.role === "other" ? (hDelta(w).ebitQ ?? 0) < 0 ? "critical_risk" : "discovery" : ROLE_KIND[c.role];
+    return { ...w, kind, isCriticalRisk: kind === "critical_risk", newOpportunityHints: [c.why, ...w.newOpportunityHints] } as FutureWorld;
+  });
+  if (!worlds.some((w) => w.isCriticalRisk) && worlds.length > 1) {
+    const worst = [...worlds].slice(1).sort((a, b) => (hDelta(a).ebitQ ?? 0) - (hDelta(b).ebitQ ?? 0))[0];
+    worlds = worlds.map((w) => (w === worst ? { ...w, isCriticalRisk: true } : w));
   }
+  trace.push(systemStep("ai-analyst", round, 3, `AI Analyst selected ${worlds.length} of ${candidates.length} futures for ${belief.profileId}; ${learning.insights.length} insights`, t0 + 2));
+  return { worlds, mechanisms, trajectoryStats: stats, reactionTree, agentTrace: trace, warnings: [...new Set(warnings)], candidates, learning };
+}
 
-  worlds = calibrate(worlds, game);
-  trace.push(systemStep("calibrator", round, 3, "Blended sim shares with pack base rates (uncalibrated)", t0 + 2));
-  return { worlds, mechanisms, trajectoryStats: stats, reactionTree, agentTrace: trace, warnings: [...new Set(warnings)] };
+/** A belief state with no records (generic baseline when no leadership profile is given). */
+export function emptyBelief(profileId = "generic"): LeadershipBeliefState {
+  return { profileId, strategicObjectives: [], assumptions: [], expectedReactions: [], knownRisks: [], knownOpportunities: [], openQuestions: [], priorDecisions: [], disagreements: [], exploredInsights: [] };
+}
+
+/** Re-runs only the Analyst on a cached candidate pool (PROMPT_UPDATE_2 §20 controlled comparison, §23 caching). */
+export function analyzeForProfile(candidates: FutureWorld[], reactionTree: ReactionTree, node: TreeNode, move: Move, game: GameContext, belief: LeadershipBeliefState, n = DEFAULTS.worlds): LearningResult {
+  const state = postMoveState(node, move, game).state;
+  const catById = new Map(reactionTree.surprises.map((s) => [s.id, s.category]));
+  const total = candidates.reduce((a, w) => a + w.simShare, 0) || 1;
+  const hz = (w: FutureWorld) => {
+    const sim = simulateTrajectory(state, { reactions: w.reactions, surprises: (w.surpriseIds ?? []).map((id) => ({ id, title: id, effects: w.effects.filter((e) => e.source === `surprise:${id}`) })), macroDrift: w.effects.filter((e) => e.source === "macro") }, game);
+    return projectHorizon(sim.next, game, 3).company.kpis;
+  };
+  return runAnalyst(candidates.map((w) => { const h = hz(w); return { world: w, kpiDelta: horizonDelta(h, node.state.company.kpis), horizonKpis: h, weight: w.simShare / total, surpriseCategories: (w.surpriseIds ?? []).map((id) => catById.get(id) ?? "other") }; }), belief, game, state, move, n);
+}
+
+function horizonDelta(h: Kpis, base: Kpis): Partial<Kpis> {
+  const out: Partial<Kpis> = {};
+  for (const k of Object.keys(h) as KpiKey[]) out[k] = h[k] - base[k];
+  return out;
 }
