@@ -467,7 +467,7 @@ export function advanceQuarter(state: WorldState, ctx: GameContext): WorldState 
   for (const c of co.commitments) {
     if (c.status !== "active") continue;
     if (c.kind === "capex" && c.madeRound <= round && c.amountPerQ === undefined) c.status = "fulfilled";
-    else if (c.untilRound !== undefined && c.untilRound < next) c.status = "fulfilled";
+    else if (c.untilRound !== undefined && c.untilRound < next) c.status = c.terms?.scheduled === "conditional" ? "cancelled" : "fulfilled";
   }
 
   const due = co.pipeline.filter((e) => e.opensRound <= next);
@@ -481,7 +481,8 @@ export function advanceQuarter(state: WorldState, ctx: GameContext): WorldState 
 
   const liveMoveIds = new Set<string>([
     ...co.pipeline.map((e) => e.sourceMoveId ?? ""),
-    ...co.commitments.filter((c) => c.status === "active").map((c) => c.sourceMoveId ?? ""),
+    // Untriggered conditional actions don't keep a move active (no management load until triggered).
+    ...co.commitments.filter((c) => c.status === "active" && c.terms?.scheduled !== "conditional").map((c) => c.sourceMoveId ?? ""),
   ]);
   co.strategy.activeMoves = co.strategy.activeMoves.filter((m) => liveMoveIds.has(m.id));
 

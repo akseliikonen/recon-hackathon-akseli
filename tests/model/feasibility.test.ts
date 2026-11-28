@@ -120,3 +120,13 @@ describe("checkFeasibility", () => {
     expect(s).toEqual(before);
   });
 });
+
+describe("checkFeasibility: deferred deals", () => {
+  it("counts a next_quarter acquisition price against cash", () => {
+    const c = roomyCtx();
+    const s = recomputeDerived(testWorldState(), c);
+    const m: Move = { ...move([]), actions: [{ lever: "partnership", action: "acquire_chain", params: { stores: 10, city: "beta-town" }, timing: "next_quarter" }] };
+    const r = checkFeasibility(s, m, c);
+    expect(r.issues.map((i) => i.kind)).toContain("cash");
+  });
+});

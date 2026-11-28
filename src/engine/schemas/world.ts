@@ -114,6 +114,8 @@ export const PipelineEntrySchema = z.object({
   sourceMoveId: z.string().optional(),
   /** Taken over from an acquired chain: opens already ramped up (no ramp curve). */
   acquired: z.boolean().optional(),
+  /** Earliest round it may open (decision + pack/entry-mode/deal lead time, U7); accelerate can't go below it. */
+  earliestOpensRound: z.number().int().optional(),
 });
 
 export const CompanyStrategySchema = z.object({

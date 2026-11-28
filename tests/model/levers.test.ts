@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { LEVER_CATALOGUE, applyMove, planMove, runScheduledActions } from "../../src/engine/model/levers";
+import { CONDITIONAL_TTL_ROUNDS, LEVER_CATALOGUE, applyMove, planMove, runScheduledActions } from "../../src/engine/model/levers";
 import { DERIVED_KPI_KEYS, advanceQuarter, modelBreakdown, recomputeDerived } from "../../src/engine/model/stateModel";
 import { WorldStateSchema } from "../../src/engine/schemas";
 import type { LeverAction, Move, WorldState } from "../../src/engine/types";
@@ -333,5 +333,79 @@ describe("applyMove bookkeeping", () => {
     });
     expect(r.warnings.some((w) => w.includes("not whitelisted"))).toBe(true);
     expect(r.state.company.operating.marketingQ).toBe(0);
+  });
+});
+
+describe("review fixes", () => {
+  it("accelerate cannot beat a deal lead time (acquisition)", () => {
+    const s = applyMove(base(), move([act("partnership", "acquire_chain", { stores: 5, city: "beta-town" })], "m-acq"), ctx, deps).state;
+    expect(s.company.pipeline[0]).toMatchObject({ opensRound: 2, earliestOpensRound: 2 });
+    const plan = planMove(s, move([act("timing", "accelerate", { quarters: 1 })], "m-acc"), ctx);
+    expect(plan.structural).toEqual([]);
+    expect(plan.warnings.some((w) => /lead time/i.test(w))).toBe(true);
+  });
+
+  it("accelerate cannot beat the entry-mode lead time of a first opening", () => {
+    const s0 = base();
+    s0.company.strategy.entryMode = "acquire";
+    const s = applyMove(s0, move([act("capacity", "open_stores", { n: 2, city: "alpha-city" })], "m-open"), ctx, deps).state;
+    expect(s.company.pipeline[0]).toMatchObject({ opensRound: 2, earliestOpensRound: 2 });
+    const r = applyMove(s, move([act("timing", "accelerate", { quarters: 1 })], "m-acc"), ctx, deps).state;
+    expect(r.company.pipeline[0].opensRound).toBe(2);
+  });
+
+  it("accelerate still works within the lead time after a delay", () => {
+    const s = applyMove(base(), move([act("capacity", "open_stores", { n: 1, city: "alpha-city" })], "m-open"), ctx, deps).state;
+    const d = applyMove(s, move([act("timing", "delay", { quarters: 2 })], "m-delay"), ctx, deps).state;
+    const a = applyMove(d, move([act("timing", "accelerate", { quarters: 5 })], "m-acc"), ctx, deps).state;
+    expect(a.company.pipeline[0].opensRound).toBe(1);
+  });
+
+  it("a next_quarter acquisition books its price next quarter, not at this quarter's close", () => {
+    const s0 = base();
+    const r = applyMove(s0, move([act("partnership", "acquire_chain", { stores: 5, city: "beta-town" }, "next_quarter")], "m-acq"), ctx, deps);
+    expect(r.state.company.operating.acquisitionsQ).toBe(0);
+    expect(r.state.company.operating.managementLoad).toBe(0);
+    expect(r.state.company.pipeline[0]).toMatchObject({ decidedRound: 1, opensRound: 3 });
+    const closed = advanceQuarter(r.state, ctx);
+    const k = r.state.company.kpis;
+    expect(closed.company.kpis.cash).toBeCloseTo(k.cash + k.ebitQ - k.capexThisQ, 6);
+    const run = runScheduledActions(closed, ctx, deps);
+    expect(run.executed).toHaveLength(1);
+    expect(run.state.company.operating.acquisitionsQ).toBe(10_000_000);
+    expect(runScheduledActions(run.state, ctx, deps).executed).toEqual([]);
+  });
+
+  it("untriggered conditional actions expire and never count as active load", () => {
+    const m = move([{ ...act("price", "price_cut", { pct: 5 }), timing: "conditional", condition: "leader cuts" }], "m-cond");
+    let s = applyMove(base(), m, ctx, deps).state;
+    expect(s.company.strategy.activeMoves).toEqual([]);
+    const c = s.company.commitments[0];
+    expect(c.untilRound).toBe(CONDITIONAL_TTL_ROUNDS);
+    for (let i = 0; i <= CONDITIONAL_TTL_ROUNDS; i++) s = advanceQuarter(s, ctx);
+    expect(s.company.commitments[0].status).toBe("cancelled");
+  });
+
+  it("unknown actions do not count as active load", () => {
+    const s = applyMove(base(), move([act("operations", "teleport", {})], "m-unk"), ctx, deps).state;
+    expect(s.company.strategy.activeMoves).toEqual([]);
+  });
+
+  it("private actions go into an internal event, not the public move event", () => {
+    const r = applyMove(
+      base(),
+      move([act("capacity", "open_stores", { n: 1, city: "alpha-city" }), act("finance", "raise_capital", { amount: 5_000_000 }), act("people", "wage_change", { pct: 2 })], "m-mix"),
+      ctx,
+      deps,
+    );
+    const pub = r.events.find((e) => e.visibility === "public")!;
+    const priv = r.events.find((e) => e.visibility === "private")!;
+    expect(pub.description).toContain("open_stores");
+    expect(pub.description).not.toMatch(/raise_capital|wage_change/);
+    expect(pub.effects.every((e) => !e.path.includes("financingQ") && !e.path.includes("wageMult"))).toBe(true);
+    expect(priv.description).toMatch(/raise_capital/);
+    expect(priv.effects.map((e) => e.path)).toEqual(["company.operating.financingQ", "company.operating.wageMult"]);
+    expect(r.applied).toHaveLength(2);
+    expect(r.state.eventLog.filter((e) => e.type === "move")).toHaveLength(2);
   });
 });

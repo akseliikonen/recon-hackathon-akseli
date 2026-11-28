@@ -71,10 +71,24 @@ const projectEffects: ApplyEffectsFn = (state, effects) => {
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
+/** Net outflow of deferred (next_quarter) acquisition/financing effects not yet booked. */
+function deferredCashNeed(s: WorldState): number {
+  let need = 0;
+  for (const c of s.company.commitments) {
+    if (c.status !== "active" || c.terms?.scheduled !== "effects") continue;
+    for (const e of JSON.parse(String(c.terms.effects ?? "[]")) as Effect[]) {
+      if (e.op !== "add" || typeof e.value !== "number") continue;
+      if (e.path === "company.operating.acquisitionsQ") need += e.value;
+      if (e.path === "company.operating.financingQ") need -= e.value;
+    }
+  }
+  return need;
+}
+
 function needCash(s: WorldState): number {
-  // End-of-quarter cash minus capex decided for later quarters (capital can't be spent twice).
+  // End-of-quarter cash minus capex and deferred deals decided for later quarters (capital can't be spent twice).
   const future = s.company.kpis.capexCommitted - s.company.kpis.capexThisQ;
-  return projectedCash(s) - Math.max(0, future);
+  return projectedCash(s) - Math.max(0, future) - deferredCashNeed(s);
 }
 
 export function checkFeasibility(state: WorldState, move: Move, ctx: GameContext, deps?: Partial<LeverDeps>): FeasibilityCheck {

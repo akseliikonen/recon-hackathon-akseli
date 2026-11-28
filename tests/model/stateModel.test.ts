@@ -250,3 +250,14 @@ describe("advanceQuarter", () => {
     expect(s).toEqual(before);
   });
 });
+
+describe("macroFactor units (sensitivity per index point, no /100)", () => {
+  it("consumer confidence 10 below baseline and rates +1 pt", async () => {
+    const { macroFactor } = await import("../../src/engine/model/stateModel");
+    const s = testWorldState();
+    s.environment.macro.consumerConfidence = -10; // baseline 0
+    expect(macroFactor(s, ctx)).toBeCloseTo(1 - 0.005 * 10, 12);
+    s.environment.macro.interestRatePct = 3.5; // baseline 2.5
+    expect(macroFactor(s, ctx)).toBeCloseTo(1 - 0.05 - 0.02, 12);
+  });
+});

@@ -227,6 +227,7 @@ const openStores: Handler = (h) => {
     stores: n,
     decidedRound: h.startRound,
     opensRound: h.startRound + lead,
+    earliestOpensRound: h.startRound + packLead,
     capexPerStore: p.capexPerStore * (mode?.capexMult.value ?? 1),
     sourceMoveId: h.move.id,
   });
@@ -426,6 +427,7 @@ const acquireChain: Handler = (h) => {
     stores: n,
     decidedRound: h.startRound,
     opensRound: h.startRound + lead,
+    earliestOpensRound: h.startRound + lead,
     capexPerStore: p.capexPerStore * (mode?.capexMult.value ?? 1),
     sourceMoveId: h.move.id,
     acquired: true,
@@ -555,7 +557,7 @@ const accelerate: Handler = (h) => {
   const q = Math.max(1, Math.round(num(h.action.params, ["quarters", "rounds", "n"]) ?? 1));
   let blocked = 0;
   for (const e of h.state.company.pipeline) {
-    const earliest = Math.max(e.decidedRound + h.p.openingLeadTimeQ, h.state.meta.round + 1);
+    const earliest = Math.max(e.earliestOpensRound ?? e.decidedRound + h.p.openingLeadTimeQ, h.state.meta.round + 1);
     const target = Math.max(earliest, e.opensRound - q);
     if (target < e.opensRound) h.plan.structural.push({ kind: "reschedule_pipeline", id: e.id, opensRound: target });
     else blocked++;
@@ -700,6 +702,9 @@ export function moveEventId(round: number, moveId: string) {
   return `ev-r${round}-move-${moveId}`;
 }
 
+/** Untriggered conditional actions lapse (status "cancelled") after this many rounds. */
+export const CONDITIONAL_TTL_ROUNDS = 4;
+
 function scheduleCommitment(h: HandlerCtx, kind: "lever_action" | "conditional"): Commitment {
   const a = h.action;
   return {
@@ -707,6 +712,7 @@ function scheduleCommitment(h: HandlerCtx, kind: "lever_action" | "conditional")
     kind: "other",
     description: kind === "conditional" ? `Conditional: ${a.lever}.${a.action} when "${a.condition ?? "?"}"` : `Scheduled for next quarter: ${a.lever}.${a.action}`,
     madeRound: h.state.meta.round,
+    ...(kind === "conditional" ? { untilRound: h.state.meta.round + CONDITIONAL_TTL_ROUNDS } : {}),
     status: "active",
     sourceMoveId: h.move.id,
     terms: {
@@ -719,15 +725,47 @@ function scheduleCommitment(h: HandlerCtx, kind: "lever_action" | "conditional")
   };
 }
 
-/** Pure: what the move would do, without applying anything. */
+/** Commitment carrying effects deferred to a later round (next_quarter pipeline actions). */
+function deferredEffectsCommitment(h: HandlerCtx, effects: Effect[]): Commitment {
+  return {
+    id: `cm-${h.move.id}-${h.index}-deferred`,
+    kind: "other",
+    description: `Deferred effects of ${h.action.lever}.${h.action.action} (round ${h.startRound})`,
+    madeRound: h.state.meta.round,
+    status: "active",
+    sourceMoveId: h.move.id,
+    terms: {
+      scheduled: "effects",
+      lever: h.action.lever,
+      action: h.action.action,
+      effects: JSON.stringify(effects),
+      executeRound: h.startRound,
+      visibility: PUBLIC_LEVERS.has(h.action.lever) ? "public" : "private",
+    },
+  };
+}
+
+const isPublicAction = (a: LeverAction) => PUBLIC_LEVERS.has(a.lever);
+const describeAction = (a: LeverAction) =>
+  `${a.lever}.${a.action}${Object.keys(a.params).length ? ` ${JSON.stringify(a.params)}` : ""}${a.timing !== "now" ? ` (${a.timing})` : ""}`;
+
+/**
+ * Pure: what the move would do, without applying anything. Market-facing actions go into the
+ * public move event (`ev-r<round>-move-<id>`); finance/people/operations/... actions into an
+ * internal event (`…-internal`, private), so outside actors never see them (U3).
+ */
 export function planMove(state: WorldState, move: Move, ctx: GameContext): MovePlan {
   const p = modelInputs(ctx);
   const plan: MovePlan = { effects: [], pipeline: [], commitments: [], events: [], warnings: [], requiredAssumptions: [], structural: [] };
   const round = state.meta.round;
+  const groups = { public: { actions: [] as LeverAction[], effects: [] as Effect[] }, private: { actions: [] as LeverAction[], effects: [] as Effect[] } };
 
   move.actions.forEach((action, index) => {
     const entry = findLeverAction(action.lever, action.action);
     const h: HandlerCtx = { state, ctx, p, move, action, index, startRound: round, plan };
+    const group = isPublicAction(action) ? groups.public : groups.private;
+    if (action.lever !== "none") group.actions.push(action);
+    const before = plan.effects.length;
     if (!entry) {
       plan.warnings.push(`${action.lever}.${action.action} is not modelled by the state model; recorded as an assumption with no direct numeric effect.`);
       assume(h, "unmodelled", `"${action.lever}.${action.action}" (${JSON.stringify(action.params)}) has no direct numeric effect in the model`, {
@@ -742,29 +780,37 @@ export function planMove(state: WorldState, move: Move, ctx: GameContext): MoveP
       return;
     }
     if (action.timing === "next_quarter") {
-      if (entry.pipeline) h.startRound = round + 1;
-      else {
+      if (!entry.pipeline) {
         plan.commitments.push(scheduleCommitment(h, "lever_action"));
         return;
       }
+      h.startRound = round + 1;
     }
     entry.handler(h);
+    const added = plan.effects.slice(before);
+    if (h.startRound > round && added.length > 0) {
+      // Pipeline actions dated next quarter: their money/load effects wait for that quarter too.
+      plan.effects.splice(before);
+      plan.commitments.push(deferredEffectsCommitment(h, added));
+    } else group.effects.push(...added);
   });
 
-  const isPublic = move.actions.some((a) => PUBLIC_LEVERS.has(a.lever) && a.lever !== "none");
-  plan.events.push({
-    id: moveEventId(round, move.id),
+  const event = (suffix: string, g: { actions: LeverAction[]; effects: Effect[] }, visibility: "public" | "private"): WorldEvent => ({
+    id: moveEventId(round, move.id) + suffix,
     round,
     wave: 0,
     source: "player",
     type: "move",
-    title: move.title,
-    description: move.actions.map((a) => `${a.lever}.${a.action}${Object.keys(a.params).length ? ` ${JSON.stringify(a.params)}` : ""}${a.timing !== "now" ? ` (${a.timing})` : ""}`).join("; ") || move.rationale,
-    effects: [...plan.effects],
+    title: suffix ? `${move.title} (internal)` : move.title,
+    description: g.actions.map(describeAction).join("; ") || move.rationale,
+    effects: [...g.effects],
     evidence: [],
     timestamp: `round-${round}`,
-    visibility: isPublic ? "public" : "private",
+    visibility,
   });
+  const hasPrivate = groups.private.actions.length > 0;
+  if (groups.public.actions.length > 0 || !hasPrivate) plan.events.push(event("", groups.public, "public"));
+  if (hasPrivate) plan.events.push(event("-internal", groups.private, "private"));
   return plan;
 }
 
@@ -795,39 +841,52 @@ function applyStructural(state: WorldState, ops: StructuralOp[]) {
   }
 }
 
-/** Applies a move: plan → injected applyEffects → structural changes, pipeline, commitments → recomputeDerived. */
+/** True if the action changes the world now (not unknown, not a no-op, not conditional). */
+function isSubstantive(a: LeverAction): boolean {
+  if (a.lever === "none" || a.timing === "conditional") return false;
+  const entry = findLeverAction(a.lever, a.action);
+  return entry !== undefined && entry.handler !== noop;
+}
+
+/**
+ * Applies a move: plan → injected applyEffects (once per event: public, then internal) →
+ * structural changes, pipeline, commitments → recomputeDerived.
+ */
 export function applyMove(state: WorldState, move: Move, ctx: GameContext, deps: LeverDeps): ApplyMoveResult {
   const plan = planMove(state, move, ctx);
   const round = state.meta.round;
-  const eventId = moveEventId(round, move.id);
-  const r = deps.applyEffects(state, plan.effects, ctx, { source: "player", round, eventId, moveId: move.id });
-  const s = structuredClone(r.state);
+  let cur = state;
+  const applied: Effect[] = [];
+  const rejected: { effect: Effect; reason: string }[] = [];
+  const events: WorldEvent[] = [];
+  for (const ev of plan.events) {
+    if (ev.effects.length === 0) {
+      events.push({ ...ev, effects: [] });
+      continue;
+    }
+    const r = deps.applyEffects(cur, ev.effects, ctx, { source: "player", round, eventId: ev.id, moveId: move.id });
+    cur = r.state;
+    applied.push(...r.applied);
+    rejected.push(...r.rejected);
+    events.push({ ...ev, effects: [...r.applied] });
+  }
+  const s = structuredClone(cur);
 
   applyStructural(s, plan.structural);
   s.company.pipeline.push(...plan.pipeline);
   s.company.commitments.push(...plan.commitments);
   for (const a of plan.requiredAssumptions) if (!s.company.assumptions.some((x) => x.id === a.id)) s.company.assumptions.push(a);
-  const substantive = move.actions.some((a) => a.lever !== "none" && findLeverAction(a.lever, a.action)?.handler !== noop);
-  if (substantive && !s.company.strategy.activeMoves.some((m) => m.id === move.id)) s.company.strategy.activeMoves.push(structuredClone(move));
-
-  const events = plan.events.map((e) => ({ ...e, effects: [...r.applied] }));
+  if (move.actions.some(isSubstantive) && !s.company.strategy.activeMoves.some((m) => m.id === move.id)) s.company.strategy.activeMoves.push(structuredClone(move));
   for (const e of events) if (!s.eventLog.some((x) => x.id === e.id)) s.eventLog.push(e);
 
-  const warnings = [...plan.warnings, ...r.rejected.map((x) => `Effect on ${x.effect.path} rejected: ${x.reason}`)];
-  return {
-    state: recomputeDerived(s, ctx),
-    events,
-    warnings,
-    applied: r.applied,
-    rejected: r.rejected,
-    requiredAssumptions: plan.requiredAssumptions,
-    plan,
-  };
+  const warnings = [...plan.warnings, ...rejected.map((x) => `Effect on ${x.effect.path} rejected: ${x.reason}`)];
+  return { state: recomputeDerived(s, ctx), events, warnings, applied, rejected, requiredAssumptions: plan.requiredAssumptions, plan };
 }
 
 /**
- * Runs lever actions scheduled with timing "next_quarter" whose round has come (call after
- * `advanceQuarter`). Marks their commitments fulfilled. Conditional actions are left alone.
+ * Runs what was scheduled for this round or earlier (call after `advanceQuarter`): lever actions
+ * with timing "next_quarter", and the deferred effects of next_quarter pipeline actions.
+ * Marks those commitments fulfilled. Conditional actions are left alone.
  */
 export function runScheduledActions(
   state: WorldState,
@@ -835,27 +894,59 @@ export function runScheduledActions(
   deps: LeverDeps,
 ): { state: WorldState; executed: string[]; events: WorldEvent[]; warnings: string[] } {
   const round = state.meta.round;
-  const due = state.company.commitments.filter(
-    (c) => c.status === "active" && c.terms?.scheduled === "lever_action" && Number(c.terms.executeRound) <= round,
-  );
-  if (due.length === 0) return { state, executed: [], events: [], warnings: [] };
-  const actions: LeverAction[] = due.map((c) => ({
-    lever: String(c.terms!.lever) as LeverId,
-    action: String(c.terms!.action),
-    params: JSON.parse(String(c.terms!.params ?? "{}")) as Record<string, LeverParamValue>,
-    timing: "now",
-  }));
-  const first = due[0].sourceMoveId ?? "move";
-  const move: Move = {
-    id: `${first}-sched-r${round}`,
-    title: `Scheduled actions (${actions.map((a) => `${a.lever}.${a.action}`).join(", ")})`,
-    posture: "adapt",
-    actions,
-    rationale: "Decided last quarter with timing next_quarter",
-    source: "default",
-  };
-  const r = applyMove(state, move, ctx, deps);
-  const ids = new Set(due.map((c) => c.id));
-  for (const c of r.state.company.commitments) if (ids.has(c.id)) c.status = "fulfilled";
-  return { state: r.state, executed: due.map((c) => c.id), events: r.events, warnings: r.warnings };
+  const isDue = (kind: string) => (c: Commitment) => c.status === "active" && c.terms?.scheduled === kind && Number(c.terms.executeRound) <= round;
+  const dueActions = state.company.commitments.filter(isDue("lever_action"));
+  const dueEffects = state.company.commitments.filter(isDue("effects"));
+  if (dueActions.length === 0 && dueEffects.length === 0) return { state, executed: [], events: [], warnings: [] };
+
+  let s = state;
+  const events: WorldEvent[] = [];
+  const warnings: string[] = [];
+  for (const c of dueEffects) {
+    const effects = JSON.parse(String(c.terms!.effects ?? "[]")) as Effect[];
+    const id = `ev-r${round}-deferred-${c.id}`;
+    const r = deps.applyEffects(s, effects, ctx, { source: "player", round, eventId: id, moveId: c.sourceMoveId });
+    s = structuredClone(r.state);
+    const ev: WorldEvent = {
+      id,
+      round,
+      wave: 0,
+      source: "player",
+      type: "move",
+      title: `Scheduled: ${c.terms!.lever}.${c.terms!.action}`,
+      description: c.description,
+      effects: [...r.applied],
+      evidence: [],
+      timestamp: `round-${round}`,
+      visibility: c.terms!.visibility === "private" ? "private" : "public",
+    };
+    if (!s.eventLog.some((x) => x.id === id)) s.eventLog.push(ev);
+    events.push(ev);
+    warnings.push(...r.rejected.map((x) => `Effect on ${x.effect.path} rejected: ${x.reason}`));
+  }
+  if (dueActions.length > 0) {
+    const actions: LeverAction[] = dueActions.map((c) => ({
+      lever: String(c.terms!.lever) as LeverId,
+      action: String(c.terms!.action),
+      params: JSON.parse(String(c.terms!.params ?? "{}")) as Record<string, LeverParamValue>,
+      timing: "now",
+    }));
+    const first = dueActions[0].sourceMoveId ?? "move";
+    const move: Move = {
+      id: `${first}-sched-r${round}`,
+      title: `Scheduled actions (${actions.map((a) => `${a.lever}.${a.action}`).join(", ")})`,
+      posture: "adapt",
+      actions,
+      rationale: "Decided last quarter with timing next_quarter",
+      source: "default",
+    };
+    const r = applyMove(s, move, ctx, deps);
+    s = r.state;
+    events.push(...r.events);
+    warnings.push(...r.warnings);
+  }
+  const ids = new Set([...dueActions, ...dueEffects].map((c) => c.id));
+  s = structuredClone(s);
+  for (const c of s.company.commitments) if (ids.has(c.id)) c.status = "fulfilled";
+  return { state: recomputeDerived(s, ctx), executed: [...ids], events, warnings };
 }

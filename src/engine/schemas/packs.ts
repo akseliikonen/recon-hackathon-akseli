@@ -301,7 +301,7 @@ export const ModelParamsSchema = z.object({
   pressureWeights: factOf(PostureWeightsSchema),
   /** Cap on total competitorPressure (keeps 1 − pressure > 0). */
   maxCompetitorPressure: FactUnitSchema,
-  /** macroFactor = 1 + consumerConfidence × (confidence − baseline)/100 − interestRate × (rate − baseline). */
+  /** macroFactor = 1 + consumerConfidence × (confidence − baseline) − interestRate × (rate − baseline), clamped 0.5..1.5 (sensitivities are per index point / per rate point, no /100). */
   macroSensitivity: z.object({
     consumerConfidence: FactNumberSchema,
     interestRate: FactNumberSchema,
