@@ -48,6 +48,8 @@ export const WorldEventSchema = z.object({
   /** Deterministic: from an injected clock or derived from the round (never the wall clock in logic). */
   timestamp: z.string(),
   actorId: z.string().optional(),
+  /** Move id when the event records the player's move (state model applyMove). */
+  moveId: z.string().optional(),
   /** Whether outside actors can observe this event (U3). Default: public. */
   visibility: z.enum(["public", "private"]).optional(),
 });
