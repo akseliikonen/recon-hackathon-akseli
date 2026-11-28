@@ -56,12 +56,13 @@ function simulate(opts: {
 }
 
 describe("seed economics are believable (simplified PROMPT 9 formulas)", () => {
-  it("a 3-store pilot loses money first and breaks even after several quarters, not immediately", () => {
+  it("a 3-store pilot loses money first and turns profitable within a few quarters, not immediately", () => {
     const rows = simulate({ industry, company, decide: [3], marketingQ: 150_000, priceIndex: 1.0, quarters: 16 });
     const firstPositive = rows.find((r) => r.ebitQ > 0);
     expect(firstPositive, "pilot never turns profitable in 16 quarters").toBeDefined();
-    expect(firstPositive!.quarter).toBeGreaterThanOrEqual(5);
-    expect(firstPositive!.quarter).toBeLessThanOrEqual(12);
+    // Calibrated to the Puuilo payback benchmark (data/README.md): profitable early, payback of the capex later.
+    expect(firstPositive!.quarter).toBeGreaterThanOrEqual(3);
+    expect(firstPositive!.quarter).toBeLessThanOrEqual(8);
     expect(rows[1]!.ebitQ).toBeLessThan(0);
     // The pilot never threatens the cash gate.
     expect(Math.min(...rows.map((r) => r.cash))).toBeGreaterThan(30_000_000);
@@ -70,8 +71,8 @@ describe("seed economics are believable (simplified PROMPT 9 formulas)", () => {
     expect(peaks.every((r) => r.ebitQ > 0)).toBe(true);
   });
 
-  it("a national rollout without financing trips the cash gate within 4-6 quarters", () => {
-    const rows = simulate({ industry, company, decide: [4, 4, 4, 4, 4, 4], marketingQ: 600_000, priceIndex: 0.95, quarters: 10 });
+  it("a national rollout (24 stores in 4 quarters) without financing trips the cash gate within 4-6 quarters", () => {
+    const rows = simulate({ industry, company, decide: [6, 6, 6, 6], marketingQ: 600_000, priceIndex: 0.95, quarters: 10 });
     const gate = industry.triggerRules.find((r) => r.id === "cash-gate")!;
     const threshold = (gate.when as { value: number }).value;
     const tripped = rows.find((r) => r.cash < threshold);

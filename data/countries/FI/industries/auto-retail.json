@@ -1852,21 +1852,21 @@
   "levers": {
     "rampCurve": {
       "value": [
-        0.4,
-        0.6,
-        0.78,
-        0.9,
+        0.45,
+        0.68,
+        0.85,
+        0.95,
         1
       ],
-      "confidence": "placeholder",
-      "provenance": "assumption",
-      "notes": "Revenue ramp by store age in quarters; last value holds. Shape follows the analogies (slow start), magnitudes assumed."
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "notes": "Calibrated to peer benchmark puuilo-opening-payback (evidence.json): revenue ramp by store age in quarters (last value holds), steeper than the earlier 0.4/0.6/0.78/0.9/1 seed so a 3-store at-par pilot recovers its capex in about 7-9 quarters after opening (the benchmark is about 19 months of store EBITDA). Shape still follows the analogies (slow start); magnitudes are an estimate, not measured."
     },
     "matureRevenuePerStoreQ": {
-      "value": 720000,
-      "confidence": "placeholder",
-      "provenance": "assumption",
-      "notes": "Per store per quarter at competitiveness = 1.0. Home average is EUR 2.4M/yr (EUR 600k/Q); mature Finnish stores are expected at competitiveness ~0.8-0.9."
+      "value": 1650000,
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "notes": "Calibrated to peer benchmark puuilo-opening-payback (evidence.json): revenue of a mature store per quarter at competitiveness 1.0 (earlier seed 720k). At the pilot competitiveness of about 0.85-0.9 a mature Finnish store sells about EUR 5.5-6M a year, in line with the seed estimates for Finnish peers (Puuilo ~5.4M per store, Motonet ~10M, Biltema ~15M) and above the Thansen group average of EUR 2.4M, which includes small stores, mail order and non-Finnish formats. Not a Thansen measurement."
     },
     "opexPerStoreQ": {
       "value": 63000,
@@ -1957,10 +1957,10 @@
   },
   "awareness": {
     "initial": {
-      "value": 0.08,
-      "confidence": "placeholder",
-      "provenance": "assumption",
-      "notes": "Some Finns know the brand via the web shop, travel and neighbours; low."
+      "value": 0.12,
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "notes": "Calibrated to peer benchmark puuilo-opening-payback (evidence.json): starting brand awareness in Finland (earlier seed 0.08): some pull from the Nordic webshop and Swedish/Danish neighbours; still low. Not measured."
     },
     "decayPerQ": {
       "value": 0.08,
@@ -2126,10 +2126,10 @@
     },
     "managementLoad": {
       "perStoreOpening": {
-        "value": 0.15,
-        "confidence": "placeholder",
-        "provenance": "assumption",
-        "notes": "Bandwidth units per store opening."
+        "value": 0.2,
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "notes": "Bandwidth units per store opening (earlier placeholder 0.15). Calibrated with thansen management.bandwidth/capexCapacityQ so that a 24-store national roll-out exceeds the management bandwidth on its own (1.07) while a pilot stays clearly below it (0.63); see data/README.md (strain calibration)."
       },
       "perActiveMove": {
         "value": 0.2,
