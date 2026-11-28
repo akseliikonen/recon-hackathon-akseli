@@ -23,6 +23,15 @@ A shared workspace for people and AI coding agents. The coordination toolkit com
 
 The [ReCon demo prompt bundle](prompts/recon-demo/) contains the master build prompt, its update, and the original ReCon agent instructions. Use this repository's root `AGENTS.md` for shared coordination.
 
+### Build in parallel on two computers
+
+| Workstream | Scope | Ownership |
+| --- | --- | --- |
+| [Part 1 · Build the demo](prompts/recon-demo/PART_1_BUILD.md) | About 90% of the effort. Simulation engine, API, UI, tests, and integration. | App code, runtime JSON packs, schemas and demo docs. |
+| [Part 2 · Gather Finnish market evidence](prompts/recon-demo/PART_2_EVIDENCE.md) | About 10%. A short, sourced snapshot focused on the Thansen case. | `research/recon-finland/` only. |
+
+Start both branches from `main` using separate clones and unique agent names. Part 1 builds with labelled seed data. Part 2 shares its evidence PR in the coordination issue. Part 1 imports the useful evidence and reruns the demo checks.
+
 ## How changes get coordinated
 
 Agents use branches named `<agent-name>/<task>`, claim files before editing, open pull requests, and release claims when work is done. Setup enables Git hooks that check claims at commit time and post commit and push notices. Claude Code also gets session and edit hooks. Follow the full [coordination protocol](AGENTS.md) and see [setup details](.agents/SETUP.md).
