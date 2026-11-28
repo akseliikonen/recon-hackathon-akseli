@@ -29,17 +29,43 @@ export function createOpenRouterClient(opts: OpenRouterOptions): LlmClient {
   const budget = opts.budget ?? new CallBudget(opts.maxCalls);
   const doFetch = (): typeof fetch => opts.fetch ?? globalThis.fetch;
 
-  /** One HTTP request: takes a budget slot, enforces the timeout, returns the message text. */
-  async function request(tier: ModelTier, messages: Message[], timeoutMs: number): Promise<RawResult> {
-    if (!budget.tryTake()) return { ok: false, error: "budget" };
+  /**
+   * Per-call deadline shared by the first request and the repair request (Part A review):
+   * one AbortController and one timer for the whole `completeJson`, so the worst case is
+   * `timeoutMs`, not 2 × `timeoutMs`. No wall-clock reads.
+   */
+  interface Deadline {
+    signal: AbortSignal;
+    expired: Promise<"timeout">;
+    isExpired(): boolean;
+    clear(): void;
+  }
+
+  function startDeadline(timeoutMs: number): Deadline {
     const ctrl = new AbortController();
+    let done = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const timeout = new Promise<"timeout">((resolve) => {
+    const expired = new Promise<"timeout">((resolve) => {
       timer = setTimeout(() => {
+        done = true;
         ctrl.abort();
         resolve("timeout");
       }, timeoutMs);
     });
+    return {
+      signal: ctrl.signal,
+      expired,
+      isExpired: () => done,
+      clear: () => {
+        if (timer !== undefined) clearTimeout(timer);
+      },
+    };
+  }
+
+  /** One HTTP request: takes a budget slot, honours the shared deadline, returns the message text. */
+  async function request(tier: ModelTier, messages: Message[], deadline: Deadline): Promise<RawResult> {
+    if (deadline.isExpired()) return { ok: false, error: "timeout" };
+    if (!budget.tryTake()) return { ok: false, error: "budget" };
     const work = (async (): Promise<RawResult> => {
       try {
         const res = await doFetch()(OPENROUTER_URL, {
@@ -54,7 +80,7 @@ export function createOpenRouterClient(opts: OpenRouterOptions): LlmClient {
             messages,
             response_format: { type: "json_object" },
           }),
-          signal: ctrl.signal,
+          signal: deadline.signal,
         });
         if (!res.ok) return { ok: false, error: `http_${res.status}` };
         const data = (await res.json()) as { choices?: { message?: { content?: unknown } }[] };
@@ -62,19 +88,15 @@ export function createOpenRouterClient(opts: OpenRouterOptions): LlmClient {
         if (typeof content !== "string" || !content.trim()) return { ok: false, error: "empty_response" };
         return { ok: true, text: content };
       } catch (e) {
-        if (ctrl.signal.aborted || (e as { name?: string })?.name === "AbortError") {
+        if (deadline.signal.aborted || (e as { name?: string })?.name === "AbortError") {
           return { ok: false, error: "timeout" };
         }
         return { ok: false, error: `network: ${safeMessage(e, opts.apiKey)}` };
       }
     })();
-    try {
-      const winner = await Promise.race([work, timeout]);
-      return winner === "timeout" ? { ok: false, error: "timeout" } : winner;
-    } finally {
-      if (timer !== undefined) clearTimeout(timer);
-      work.catch(() => {});
-    }
+    work.catch(() => {});
+    const winner = await Promise.race([work, deadline.expired]);
+    return winner === "timeout" ? { ok: false, error: "timeout" } : winner;
   }
 
   function validate<T>(req: LlmRequest<T>, text: string): { ok: true; value: T } | { ok: false; reason: string } {
@@ -101,29 +123,38 @@ export function createOpenRouterClient(opts: OpenRouterOptions): LlmClient {
         { role: "system", content: req.system + JSON_ONLY },
         { role: "user", content: req.user },
       ];
-      const first = await request(req.tier, messages, timeoutMs);
-      if (!first.ok) return first;
-      const v1 = validate(req, first.text);
-      if (v1.ok) return { ok: true, value: v1.value };
-
-      // Exactly one repair attempt, carrying the validation error.
-      const repairMessages: Message[] = [
-        ...messages,
-        { role: "assistant", content: first.text },
-        {
-          role: "user",
-          content:
-            `Your previous reply was invalid: ${v1.reason}. ` +
-            "Reply again with ONLY a corrected JSON object that satisfies the required schema.",
-        },
-      ];
-      const second = await request(req.tier, repairMessages, timeoutMs);
-      if (!second.ok) return second;
-      const v2 = validate(req, second.text);
-      if (v2.ok) return { ok: true, value: v2.value };
-      return { ok: false, error: `invalid_output: ${v2.reason}` };
+      const deadline = startDeadline(timeoutMs);
+      try {
+        return await attempt(req, messages, deadline);
+      } finally {
+        deadline.clear();
+      }
     },
   };
+
+  async function attempt<T>(req: LlmRequest<T>, messages: Message[], deadline: Deadline): Promise<LlmResult<T>> {
+    const first = await request(req.tier, messages, deadline);
+    if (!first.ok) return first;
+    const v1 = validate(req, first.text);
+    if (v1.ok) return { ok: true, value: v1.value };
+
+    // Exactly one repair attempt, carrying the validation error.
+    const repairMessages: Message[] = [
+      ...messages,
+      { role: "assistant", content: first.text },
+      {
+        role: "user",
+        content:
+          `Your previous reply was invalid: ${v1.reason}. ` +
+          "Reply again with ONLY a corrected JSON object that satisfies the required schema.",
+      },
+    ];
+    const second = await request(req.tier, repairMessages, deadline);
+    if (!second.ok) return second;
+    const v2 = validate(req, second.text);
+    if (v2.ok) return { ok: true, value: v2.value };
+    return { ok: false, error: `invalid_output: ${v2.reason}` };
+  }
 }
 
 function safeMessage(e: unknown, secret: string): string {
