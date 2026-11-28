@@ -160,12 +160,18 @@ export const CatalogSchema = z.object({
   countries: z.array(CatalogCountrySchema),
 });
 
+/** Size limits for free text on public endpoints (the whole body is capped separately by the router). */
+export const API_LIMITS = { strategicQuestion: 500, moveText: 2000, seed: 64, id: 200, pathLeafIds: 100, worlds: 20 } as const;
+
+const SeedSchema = z.union([z.number(), z.string().max(API_LIMITS.seed)]);
+const IdSchema = z.string().max(API_LIMITS.id);
+
 /** POST /api/game/new */
 export const NewGameRequestSchema = z.object({
   context: GameContextRefSchema,
-  seed: z.union([z.number(), z.string()]).optional(),
+  seed: SeedSchema.optional(),
   /** U1: stored in meta.strategicQuestion. */
-  strategicQuestion: z.string().optional(),
+  strategicQuestion: z.string().max(API_LIMITS.strategicQuestion).optional(),
 });
 
 export const NewGameResultSchema = z.object({
@@ -224,7 +230,7 @@ export const EntryPreviewSchema = z.object({
 /** POST /api/move/parse */
 export const ParseMoveRequestSchema = z.object({
   state: WorldStateSchema,
-  text: z.string().min(1, "text must not be empty"),
+  text: z.string().min(1, "text must not be empty").max(API_LIMITS.moveText),
   context: GameContextRefSchema,
 });
 
@@ -255,17 +261,17 @@ export const RunRoundRequestSchema = z.object({
 /** POST /api/round/more: re-sample from the same reaction tree. */
 export const MoreFuturesRequestSchema = RunRoundRequestSchema.extend({
   reactionTree: ReactionTreeSchema,
-  resampleSeed: z.union([z.number(), z.string()]).optional(),
+  resampleSeed: SeedSchema.optional(),
 });
 
 /** POST /api/round/choose */
 export const ChooseWorldRequestSchema = z.object({
   tree: GameTreeSchema,
-  nodeId: z.string(),
+  nodeId: IdSchema,
   move: MoveSchema,
-  worlds: z.array(FutureWorldSchema).min(1),
+  worlds: z.array(FutureWorldSchema).min(1).max(API_LIMITS.worlds),
   /** "worst" = the Critical Risk world. */
-  worldId: z.string(),
+  worldId: IdSchema,
   context: GameContextRefSchema,
 });
 
@@ -280,7 +286,7 @@ export const ChooseWorldResultSchema = z.object({
 /** POST /api/report */
 export const ReportRequestSchema = z.object({
   tree: GameTreeSchema,
-  pathLeafIds: z.array(z.string()).min(1, "pathLeafIds must name at least one leaf"),
+  pathLeafIds: z.array(IdSchema).min(1, "pathLeafIds must name at least one leaf").max(API_LIMITS.pathLeafIds),
   context: GameContextRefSchema,
 });
 

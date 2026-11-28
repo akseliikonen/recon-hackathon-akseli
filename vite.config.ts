@@ -21,9 +21,19 @@ function apiDevMiddleware(mode: string): Plugin {
         const url = req.url ?? "";
         if (url !== "/api" && !url.startsWith("/api/") && !url.startsWith("/api?")) return next();
         try {
-          const { handleApi } = (await server.ssrLoadModule("/src/api/router.ts")) as typeof import("./src/api/router");
+          const { handleApi, MAX_BODY_BYTES } = (await server.ssrLoadModule("/src/api/router.ts")) as typeof import("./src/api/router");
+          // Same cap as the router, enforced while reading so an oversized body is never buffered.
           const chunks: Buffer[] = [];
-          for await (const chunk of req) chunks.push(chunk as Buffer);
+          let total = 0;
+          for await (const chunk of req) {
+            total += (chunk as Buffer).length;
+            if (total > MAX_BODY_BYTES) {
+              sendJson(res, 413, { error: "payload_too_large", details: `The request body exceeds the ${MAX_BODY_BYTES} byte limit.` });
+              req.destroy();
+              return;
+            }
+            chunks.push(chunk as Buffer);
+          }
           const method = req.method ?? "GET";
           const hasBody = method !== "GET" && method !== "HEAD";
           const headers = new Headers();
@@ -42,7 +52,7 @@ function apiDevMiddleware(mode: string): Plugin {
           res.end(Buffer.from(await response.arrayBuffer()));
         } catch (err) {
           server.config.logger.error(`[api] ${String(err)}`);
-          sendJson(res, 500, { error: "internal_error", details: err instanceof Error ? err.message : String(err) });
+          sendJson(res, 500, { error: "internal_error", details: "Unexpected server error in the dev middleware; see the Vite console." });
         }
       });
     },

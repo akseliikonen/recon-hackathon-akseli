@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import bundle from "../../data/bundle";
 import { createEngineFacade, DEFAULT_SEED, type EngineFacade } from "../../src/api/engine";
-import { apiPath, ROUTES } from "../../src/api/router";
+import { apiPath, handleApi, MAX_BODY_BYTES, ROUTES } from "../../src/api/router";
+import { createFileProviders } from "../../src/engine/data";
 import { readEnv } from "../../src/api/env";
 import { previewEntry } from "../../src/api/preview";
 import {
@@ -185,12 +186,21 @@ describe("404 and 405", () => {
     expect((await call("OPTIONS", "/api/report")).status).toBe(405);
   });
 
-  it("apiPath tolerates a trailing slash and a mount prefix", () => {
+  it("apiPath is anchored at /api: no mount prefix, no slash collapsing", () => {
+    expect(apiPath("/api/catalog")).toBe("/catalog");
     expect(apiPath("/api/catalog/")).toBe("/catalog");
-    expect(apiPath("/sub/dir/api/game/new")).toBe("/game/new");
-    expect(apiPath("//api//catalog")).toBe("/catalog");
+    expect(apiPath("/api")).toBe("/");
+    expect(apiPath("/sub/dir/api/game/new")).toBeNull();
+    expect(apiPath("//api//catalog")).toBeNull();
+    expect(apiPath("/api//catalog")).toBe("//catalog");
     expect(apiPath("/apis/catalog")).toBeNull();
     expect(apiPath("/catalog")).toBeNull();
+  });
+
+  it("does not route a prefixed or double-slash path", async () => {
+    expect((await call("GET", "/sub/api/catalog")).status).toBe(404);
+    expect((await call("GET", "//api/catalog")).status).toBe(404);
+    expect((await call("GET", "/api//catalog")).status).toBe(404);
   });
 });
 
@@ -369,7 +379,207 @@ describe("router with an injected fake facade", () => {
     expect(a.json).toEqual({ error: "conflict", details: "state is stale" });
     const b = await call("POST", "/api/move/parse", validBodies()["/api/move/parse"], fake);
     expect(b.status).toBe(500);
-    expect(b.json).toEqual({ error: "internal_error", details: "kaboom" });
+    expect(b.json.error).toBe("internal_error");
+    const ref = /reference ([0-9a-f]{8})/.exec(b.json.details)?.[1];
+    expect(ref).toBeTruthy();
+    expect(b.text).not.toContain("kaboom");
+    // the detail stays in the server log, tagged with the same reference
+    expect(spy).toHaveBeenCalledWith(expect.stringContaining(ref!), expect.objectContaining({ message: "kaboom" }));
+    const c = await call("POST", "/api/move/parse", validBodies()["/api/move/parse"], fake);
+    expect(/reference ([0-9a-f]{8})/.exec(c.json.details)?.[1]).not.toBe(ref);
     spy.mockRestore();
+  });
+});
+
+
+// --- hardening: size caps, content type, lever params, error classes -------------------------
+
+describe("request size limits (413)", () => {
+  const bodyOf = (n: number) => JSON.stringify({ context: THANSEN_REF, strategicQuestion: "x".repeat(n) });
+
+  it("rejects by Content-Length without reading the body", async () => {
+    const big = "{" + " ".repeat(MAX_BODY_BYTES + 10) + "}";
+    const r = await call("POST", "/api/game/new", big);
+    expect(r.status).toBe(413);
+    expect(r.json.error).toBe("payload_too_large");
+  });
+
+  it("rejects on a declared Content-Length before touching the stream", async () => {
+    let pulled = 0;
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        controller.enqueue(new TextEncoder().encode("{}"));
+        controller.close();
+      },
+    });
+    const req = new Request("http://localhost/api/game/new", {
+      method: "POST",
+      headers: { "content-type": "application/json", "content-length": String(MAX_BODY_BYTES + 1) },
+      body: stream,
+      duplex: "half",
+    } as RequestInit);
+    expect(req.headers.get("content-length")).toBe(String(MAX_BODY_BYTES + 1));
+    const res = await handleApi(req, {});
+    expect(res.status).toBe(413);
+    expect(pulled).toBeLessThanOrEqual(1); // at most the engine's own initial pull, never read by the router
+  });
+
+  it("rejects a chunked body (no Content-Length) once it passes the cap, and stops reading", async () => {
+    let pulled = 0;
+    const chunk = new TextEncoder().encode(" ".repeat(512 * 1024));
+    const stream = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        pulled++;
+        if (pulled > 50) return controller.close();
+        controller.enqueue(chunk);
+      },
+    });
+    const req = new Request("http://localhost/api/game/new", { method: "POST", headers: { "content-type": "application/json" }, body: stream, duplex: "half" } as RequestInit);
+    expect(req.headers.get("content-length")).toBeNull();
+    const res = await handleApi(req, {});
+    expect(res.status).toBe(413);
+    expect(((await res.json()) as any).error).toBe("payload_too_large");
+    expect(pulled).toBeLessThan(10);
+  });
+
+  it("applies to every POST route", async () => {
+    const big = JSON.stringify({ pad: "x".repeat(MAX_BODY_BYTES) });
+    for (const path of Object.keys(validBodies())) {
+      expect((await call("POST", path, big, fakeFacade())).status, path).toBe(413);
+    }
+  });
+
+  it("accepts a body just under the cap (then 400 on content, not 413)", async () => {
+    const r = await call("POST", "/api/game/new", JSON.stringify({ pad: "x".repeat(MAX_BODY_BYTES - 100) }));
+    expect(r.status).toBe(400);
+  });
+
+  it("caps free-text fields", async () => {
+    const q = await call("POST", "/api/game/new", bodyOf(501));
+    expect(q.status).toBe(400);
+    expect(q.json.details).toMatch(/strategicQuestion/);
+    expect((await call("POST", "/api/game/new", bodyOf(500))).status).toBe(200);
+    const seed = await call("POST", "/api/game/new", { context: THANSEN_REF, seed: "s".repeat(65) });
+    expect(seed.status).toBe(400);
+    expect(seed.json.details).toMatch(/seed/);
+    const text = await call("POST", "/api/move/parse", { ...(validBodies()["/api/move/parse"] as object), text: "t".repeat(2001) }, fakeFacade());
+    expect(text.status).toBe(400);
+    expect(text.json.details).toMatch(/text/);
+    const more = await call("POST", "/api/round/more", { ...(validBodies()["/api/round/more"] as object), resampleSeed: "s".repeat(65) }, fakeFacade());
+    expect(more.status).toBe(400);
+    const choose = await call("POST", "/api/round/choose", { ...(validBodies()["/api/round/choose"] as object), worldId: "w".repeat(201) }, fakeFacade());
+    expect(choose.status).toBe(400);
+  });
+
+  it("a 2 MB question can no longer inflate the response", async () => {
+    const r = await call("POST", "/api/game/new", bodyOf(2_000_000));
+    expect(r.status).toBe(413);
+    expect(r.text.length).toBeLessThan(500);
+  });
+});
+
+describe("content type (415)", () => {
+  it("requires application/json on POST, allowing parameters", async () => {
+    for (const ct of [null, "text/plain", "application/x-www-form-urlencoded", "application/jsonp"]) {
+      const r = await call("POST", "/api/game/new", { context: THANSEN_REF }, undefined, {}, ct);
+      expect(r.status, String(ct)).toBe(415);
+      expect(r.json.error).toBe("unsupported_media_type");
+    }
+    for (const ct of ["application/json", "application/json; charset=utf-8", "Application/JSON"]) {
+      expect((await call("POST", "/api/game/new", { context: THANSEN_REF }, undefined, {}, ct)).status, ct).toBe(200);
+    }
+  });
+
+  it("GET needs no content type; 404/405 come before 415", async () => {
+    expect((await call("GET", "/api/catalog", undefined, undefined, {}, null)).status).toBe(200);
+    expect((await call("POST", "/api/nothing", "x", undefined, {}, null)).status).toBe(404);
+    expect((await call("GET", "/api/game/new", undefined, undefined, {}, null)).status).toBe(405);
+  });
+});
+
+describe("lever parameter limits (400)", () => {
+  async function previewWith(params: Record<string, unknown>, action = "enter_city", lever = "location") {
+    const g = await call("POST", "/api/game/new", { context: THANSEN_REF });
+    const state = g.json.tree.nodes[g.json.tree.rootId].state;
+    const city = g.json.context.country.cities[0].id;
+    const move = { id: "m", title: "t", posture: "attack", actions: [{ lever, action, params: { city, ...params }, timing: "now" }], rationale: "", source: "default" };
+    return call("POST", "/api/game/preview", { state, move, context: THANSEN_REF });
+  }
+
+  it.each([
+    [{ n: 1e12 }, /params\.n: must be between 0 and 500 \(got 1000000000000\)/],
+    [{ n: -3 }, /params\.n: must be between 0 and 500 \(got -3\)/],
+    [{ n: 501 }, /params\.n/],
+    [{ n: "1e12" }, /params\.n/],
+    [{ n: 2, capexEnvelope: 1e11 }, /capexEnvelope: must be between 0 and 10000000000/],
+    [{ n: 2, marketingQ: -1 }, /marketingQ/],
+    [{ n: 2, pct: 150 }, /params\.pct: must be between -100 and 100/],
+    [{ n: 2, someUnknownNumber: 1e15 }, /someUnknownNumber/],
+    [{ n: 2, quarters: 1000 }, /params\.quarters/],
+  ])("rejects %j", async (params, re) => {
+    const r = await previewWith(params as Record<string, unknown>);
+    expect(r.status).toBe(400);
+    expect(r.json.error).toBe("invalid_request");
+    expect(r.json.details).toMatch(/^move\.actions\[0\]/);
+    expect(r.json.details).toMatch(re);
+  });
+
+  it("accepts in-range values (including negative percentages and 0)", async () => {
+    expect((await previewWith({ n: 500 })).status).toBe(200);
+    expect((await previewWith({ n: 2 }, "change_price", "price")).status).toBe(200);
+    expect((await previewWith({ pct: -5 }, "change_price", "price")).status).toBe(200);
+    expect((await previewWith({ n: 0 })).status).toBe(200);
+  });
+
+  it("reports every bad parameter on every action and checks all routes that carry a move", async () => {
+    const bodies = validBodies();
+    const bad = { ...(bodies["/api/round/run"] as any) };
+    bad.move = { ...bad.move, actions: [{ lever: "capacity", action: "open_stores", params: { n: 9999 }, timing: "now" }, { lever: "marketing", action: "set_spend", params: { marketingQ: -5 }, timing: "now" }] };
+    for (const path of ["/api/game/preview", "/api/round/run", "/api/round/more", "/api/round/choose"]) {
+      const r = await call("POST", path, { ...(bodies[path] as object), move: bad.move }, fakeFacade());
+      expect(r.status, path).toBe(400);
+      expect(r.json.details, path).toMatch(/actions\[0\]\.params\.n[\s\S]*actions\[1\]\.params\.marketingQ/);
+    }
+  });
+
+  it("returns the engine's warnings for a move that does nothing", async () => {
+    const r = await previewWith({ n: 0 });
+    expect(r.status).toBe(200);
+    expect(r.json.warnings.join(" ")).toMatch(/store count 0 ignored/);
+    expect(r.json.totals.capexYear1).toBe(0);
+  });
+});
+
+describe("error classes", () => {
+  it("unknown ids stay 400 invalid_context via resolveRequestContext", async () => {
+    const r = await call("POST", "/api/game/new", { context: { ...THANSEN_REF, companyId: "__proto__" } });
+    expect(r.status).toBe(400);
+    expect(r.json.error).toBe("invalid_context");
+  });
+
+  it("a corrupt bundled pack is a server fault (500 with a reference, no detail leaked)", async () => {
+    const bad = structuredClone(bundle) as any;
+    delete bad.countries.FI.country.currency;
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const engine = createEngineFacade({}, { providers: createFileProviders(bad) });
+    const r = await call("POST", "/api/game/new", { context: THANSEN_REF }, engine);
+    expect(r.status).toBe(500);
+    expect(r.json.error).toBe("internal_error");
+    expect(r.json.details).toMatch(/reference [0-9a-f]{8}/);
+    expect(r.text).not.toMatch(/currency|country pack/);
+    expect(spy).toHaveBeenCalled();
+    expect(String((spy.mock.calls[0][1] as Error).message)).toMatch(/country pack/);
+    spy.mockRestore();
+  });
+
+  it("a bad uploaded company is still a 400 and a mismatched industry/country is a 400", async () => {
+    const raw = structuredClone(bundle.companies["generic-nordic-b2b"]) as Record<string, any>;
+    delete raw.financials;
+    const a = await call("POST", "/api/game/new", { context: { countryCode: "FI", industryId: "auto-retail", companyJson: raw } });
+    expect(a.status).toBe(400);
+    expect(a.json.error).toBe("invalid_context");
+    const b = await call("POST", "/api/game/new", { context: { ...THANSEN_REF, industryId: "nope" } });
+    expect(b.status).toBe(400);
   });
 });

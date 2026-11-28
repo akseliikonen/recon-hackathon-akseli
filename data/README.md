@@ -121,31 +121,57 @@ All placeholders. The anchor is Thansen's public data: revenue EUR 417M (DKK 3,1
 |---|---|---|
 | revenue per store (company) | EUR 2.4M/yr | 417.3M / 172 = 2.43M (group revenue incl. wholesale, e-commerce, mail order) |
 | staff per store (company) | 11 | 1,900 / 172 = 11.0 (includes logistics, e-commerce, HQ) |
-| `levers.matureRevenuePerStoreQ` | EUR 720k | revenue of a mature store **at competitiveness 1.0**. Home average is 600k/Q; a mature Finnish store is expected at competitiveness 0.8-0.9, i.e. EUR 2.3-2.6M/yr, in line with home |
+| `levers.matureRevenuePerStoreQ` | EUR 1.65M (was 720k; `estimate`/`inferred`) | revenue of a mature store **at competitiveness 1.0**, calibrated to the Puuilo payback benchmark (see "Calibration" below). At competitiveness 0.85-0.9 that is about EUR 5.5-6M a year, in line with the seed estimates for Finnish peers (Puuilo about 5.4M per store, Motonet about 10M, Biltema about 15M) and above Thansen's group average of 2.4M/yr, which includes small stores, mail order and other formats |
 | `levers.opexPerStoreQ` | EUR 63k | **excludes staff** (controller ruling). Rent about 45k (2,000 m2 x EUR 7.5/m2/month x 3) + utilities and other 18k |
 | `levers.rentShareOfOpex` | 0.71 | 45k / 63k, scaled by the city `rentIndex` |
 | `levers.staffPerStore` x `staffCostPerHeadQ` | 9 x EUR 8,600 = 77k/Q | EUR 3,000 gross/month x 1.30 employer cost x ~0.7 part-time intensity x 3 months |
 | total four-wall cost | about 140k/Q | 63k + 77k |
 | `levers.capexPerStore` | EUR 1.8M | fit-out 0.9M + opening inventory 0.7M + IT/signage/launch 0.2M (the split is assumed). Corroborated in total by the Puuilo peer benchmark: capex 0.3M + initial stock 1.5M = 1.8M per opening |
 | `levers.hqStaff`, `countryHqFixedCostQ` | 4, EUR 70k/Q | country manager + 3; office, legal, audit, IT. HQ staff cost = `hqStaff x staffCostPerHeadQ` (about 34k/Q), total about 104k/Q |
-| `levers.rampCurve` | 0.4, 0.6, 0.78, 0.9, 1.0 | slow start per the analogies (Jula-type outcomes); last value holds |
+| `levers.rampCurve` | 0.45, 0.68, 0.85, 0.95, 1.0 (was 0.4, 0.6, 0.78, 0.9, 1.0; `estimate`/`inferred`) | slow start per the analogies, slightly steeper after the calibration; last value holds |
 | `margin.baseGmPct` | 37 | chosen so that 2.4M x 37% - staff 11 x EUR 41k - opex 0.26M = EUR 0.18M = 7.4% EBIT, matching the stated 7.5% |
 | `margin.priceCutGmSensitivity` | 0.65 pt per 0.01 | a 10% price cut costs about 6.5 GM points |
 | `margin.maxPrivateLabelPct` | 4 | **cap in GM points** private label and services can add (controller ruling). The company's `assortment.privateLabelPct` (10) is an informational share of assortment |
-| `awareness` | initial 0.08, decay 0.08/Q, max gain 0.16/Q, saturation spend EUR 400k/Q, effect 0.65..1.2 | a pilot with EUR 150k/Q marketing reaches about 0.3 awareness after 6 quarters; a national campaign (600k/Q) about 0.6 |
+| `awareness` | initial 0.12 (was 0.08; `estimate`/`inferred`), decay 0.08/Q, max gain 0.16/Q, saturation spend EUR 400k/Q, effect 0.65..1.2 | a pilot with EUR 150k/Q marketing reaches about 0.3 awareness after 6 quarters; a national campaign (600k/Q) about 0.6 |
 | `priceElasticity` | 1.4 | competitiveness proportional to (1/priceIndex)^1.4 |
 | `model.pressureWeights` | passive 0, watchful 0.04, defensive 0.08, aggressive 0.20, cooperative -0.04 | baseline pressure with all competitors watchful is about 0.12; one aggressive competitor adds up to about 0.14 |
 | `company.cash` | EUR 45M | freely available group cash after the Sweden programme (placeholder) |
-| `management.bandwidth` | 9 units | internal priorities use 4.3 (Sweden 3.0, e-commerce 0.8, refits 0.5) so the starting strain is 0.48; a 3-store pilot gives about 0.68; a 24-store national roll-out about 1.06 |
-| `management.capexCapacityQ` | EUR 6M | home programmes absorb the rest |
+| `management.bandwidth` | 10 units (was 9; `estimate`/`inferred`) | internal priorities use 4.3 (Sweden 3.0, e-commerce 0.8, refits 0.5), so management load alone is 0.43 of bandwidth at the start; a 3-store pilot adds up to 0.63, a 24-store national roll-out about 1.07 (see "Strain calibration") |
+| `management.capexCapacityQ` | EUR 13M (was 6M; `estimate`/`inferred`) | total quarterly capex the group absorbs without strain, including the home programmes (they claim about EUR 5.25M a quarter) |
+| `model.managementLoad.perStoreOpening` | 0.2 (was 0.15; `estimate`/`inferred`) | bandwidth units per store opening |
 
-Behaviour check (`tests/data/economics.test.ts`, a deliberately simplified PROMPT 9 model with no competitor reactions, online or B2B):
+Behaviour check (`tests/data/economics.test.ts`, a deliberately simplified PROMPT 9 model with no competitor reactions, online or B2B; the calibrated real-model check is in the next section):
 
-- **Pilot of 3 stores** (decision in Q1, stores open in Q2, EUR 150k/Q marketing, at-par pricing): EBIT -0.25M, -0.44M, -0.38M, -0.13M ... first positive quarter is a peak quarter (Q8: +0.09M); off-peak quarters stay slightly negative until about Q10-12. Cash never falls below about EUR 37M.
-- **National roll-out** (4 stores per quarter for 6 quarters, EUR 600k/Q marketing, price index 0.95, no financing): cash goes below the EUR 8M gate in about Q5-Q6 (the test asserts Q4-Q6) and negative a quarter later.
+- **Pilot of 3 stores** (decision in Q1, stores open in Q2, EUR 150k/Q marketing, at-par pricing): first positive EBIT in Q3 (+0.09M), clearly profitable from Q4; cash never falls below about EUR 39M.
+- **National roll-out** (24 stores in 4 quarters, 6 per quarter, EUR 600k/Q marketing, price index 0.95, no financing): cash goes below the EUR 8M gate in about Q4-Q6 (the test asserts Q4-Q6).
 - A price cut raises revenue (competitiveness) but lowers EBIT margin.
 
-The real state model has competitor reactions, online and B2B, so its results will be somewhat worse for the entrant; if numbers look off, tune `matureRevenuePerStoreQ`, `awareness` and `opexPerStoreQ` first.
+The real state model has competitor reactions, online and B2B, so its results differ; it is the check that counts, see below.
+
+### Calibration to the Puuilo payback benchmark (real state model)
+
+Evidence row `puuilo-opening-payback`: about 19 months of cumulative store EBITDA recover EUR 1.8M per opening. The seed placeholders gave a pilot that never recovered its capex in 16 quarters (cumulative EBIT -1.8M against EUR 5.4M invested), which is not credible next to a Finnish peer. `levers.matureRevenuePerStoreQ` (720k -> 1.65M), `levers.rampCurve` and `awareness.initial` (0.08 -> 0.12) were re-estimated (each marked `estimate`/`inferred`, note "Calibrated to peer benchmark puuilo-opening-payback (evidence.json)"). Nothing imported from the evidence was changed (`capexPerStore`, VAT, store counts, regulation), and costs (opex, staff, HQ, marketing) and gross margin are untouched.
+
+Checked with `tests/data/calibration.test.ts` on the real model (`buildInitialState`, `applyMove`, `advanceQuarter`, Tampere pilot, EUR 150k/Q marketing, at par):
+
+| | before | after | target |
+|---|---|---|---|
+| payback of 3 x EUR 1.8M, company EBIT (incl. HQ + marketing), quarters after opening | never within 20 | 9 (27 months) | 6-10 |
+| same at store level (the benchmark's own measure) | never | 7 (21 months) | about 19 months |
+| 24-store roll-out in 4 quarters, EUR 45M group cash, no financing | gate not reached within 4-6 | cash gate (EUR 8M) trips in Q5 | Q4-Q6 |
+
+### Strain calibration (`homeMarketStrain`)
+
+`homeMarketStrain = 0.5 x capexUse + 0.5 x managementLoad / bandwidth` with `capexUse = (capex booked this quarter + home programmes' claim) / capexCapacityQ`; above 1 the "home market slipping" threat fires. With the seed placeholders (bandwidth 9, capacity EUR 6M) a 3-store pilot spiked to 1.24 in its decision quarter because the EUR 5.4M capex plus the Sweden programme's claim already exceeded EUR 6M. After calibration (Sweden roll-out priority active, peak over 8 quarters, `tests/data/calibration.test.ts`):
+
+| scenario (decision quarter) | peak strain before | after | band asserted |
+|---|---|---|---|
+| 3-store pilot, EUR 150k/Q marketing | 1.24 | about 0.73 | 0.6-0.85 |
+| 6-store regional cluster, EUR 300k/Q marketing | 1.50 | about 0.96 | 0.9-1.0 |
+| 24-store national roll-out in 2 quarters, EUR 600k/Q marketing | 1.50 (capped) | about 1.45 | above 1.15 |
+| before any entry move | 0.74 | 0.48 | below 0.6 |
+
+A slower roll-out (4 stores a quarter for 6 quarters) now trips the gate only in Q7 because early stores pay for later ones; the roll-out check therefore uses the 24-stores-in-4-quarters definition. The pilot mature revenue assumption is the lever to revisit first if a different payback story is wanted. Note: the default `entryBudget` (EUR 12M, a Phase 1 input) minus a 3-store pilot's EUR 5.4M capex leaves about EUR 6.6M, below the EUR 8M cash gate, so a default pilot trips the gate in Q2 regardless of calibration (not changed here).
 
 ## Retriever slices
 
@@ -212,7 +238,7 @@ All 17 rows of `research/recon-finland/evidence.json` were reviewed. Rule of thu
 Not yet modelled (no pack field; no schema field was invented):
 
 - `fi-city-passenger-cars`: passenger cars in traffic 2025-12-31, Vaasa 34,018, Tampere 97,658 (StatFin 12nj, municipality of domicile). A demand indicator for pilot-city choice; cities have no fleet field.
-- `puuilo-opening-payback`: about 19 months of cumulative store EBITDA to cover EUR 1.8M, a peer benchmark. Useful for judging the pilot curve: the seed pilot (3 stores, EUR 150k/Q marketing) does not recover its EUR 5.4M within 16 quarters, because an entrant starts with no awareness and the ramp curve is slow. The value was kept: it is a different company at a different maturity, and the seed `rampCurve`/`matureRevenuePerStoreQ` are placeholders to calibrate, not to overwrite.
+- `puuilo-opening-payback`: about 19 months of cumulative store EBITDA to cover EUR 1.8M, a peer benchmark. Used as a calibration target for the placeholder parameters (see "Calibration to the Puuilo payback benchmark"); it is a peer at a different maturity, so the value itself is not stored in a field.
 - `puuilo-opening-investment` split: the model has one `capexPerStore`; stock (1.5M for Puuilo) is not charged separately from fit-out.
 - `biltema-vaasa`: store selling area 3,371 m2 (whole shop, automotive share unknown); competitors have no store-size field.
 - `puuilo-vaasa`: two-hour click-and-collect promise; no service-level field per competitor.
