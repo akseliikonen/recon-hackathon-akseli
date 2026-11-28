@@ -21,3 +21,19 @@
 ## Hackathon status · 28 November 2026
 
 At 14:45 Helsinki time, the hub listed three team members. ReCon had yet to select a challenge, create a write-up, submit an entry or receive a demo slot. The script above runs the research experiments. The live multi-agent demo is a proposal. Check the hub for subsequent changes. [My team](https://prompthack.aaltoes.com/hackathon-05/team) · [Team submission](https://prompthack.aaltoes.com/hackathon-05/team/project)
+
+## ReCon War Game prototype
+
+*Don't predict the future. Explore it before committing to it.*
+
+A market-entry war game: a deterministic TypeScript simulation engine, Cloudflare Pages Functions and a Vite + React frontend. Everything runs offline in mock mode (`LLM_MODE=mock`, the default).
+
+```sh
+npm install
+npm run dev      # Vite dev server; /api/* is served by the same router as production
+npm test         # vitest
+npm run sim      # headless CLI simulation (not yet implemented)
+npm run build    # typecheck + vite build -> dist/
+```
+
+Deploy to Cloudflare Pages with build command `npm run build` and output directory `dist`. Copy `.env.example` to `.dev.vars` or `.env` for local settings; never commit secrets.
