@@ -112,6 +112,8 @@ export const PipelineEntrySchema = z.object({
   opensRound: z.number().int(),
   capexPerStore: z.number(),
   sourceMoveId: z.string().optional(),
+  /** Taken over from an acquired chain: opens already ramped up (no ramp curve). */
+  acquired: z.boolean().optional(),
 });
 
 export const CompanyStrategySchema = z.object({
