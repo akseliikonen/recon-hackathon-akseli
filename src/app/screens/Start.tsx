@@ -103,7 +103,7 @@ export function Start() {
         if (!live) return;
         setCatalog({ status: "ready", data });
         // Preselect when there is only one sensible answer; never override a choice.
-        setCompanyId((id) => id ?? data.companies[0]?.id ?? null);
+        setCompanyId((id) => id ?? (data.companies.find((c) => c.id === "thansen") ?? data.companies[0])?.id ?? null);
         setCountryCode((cc) => cc ?? data.countries[0]?.countryCode ?? null);
       })
       .catch((err: unknown) => live && setCatalog({ status: "error", message: err instanceof Error ? err.message : String(err) }));

@@ -117,14 +117,14 @@ async function main() {
     trajectories: arg(argv, "trajectories") ? Number(arg(argv, "trajectories")) : undefined,
   };
   const { rows, tree, memo } = await runSim(o);
-  console.log(["RND", "QUARTER ", cut("MOVE", 28), cut("WORLD", 30), cut("TYPE", 13), "SIM%", "PLAUS ", "PATH%", "REVENUE", "EBIT", "CASH", "SHARE", "OPP", "TOP MECHANISM"].join("  "));
+  console.log(["RND", "QUARTER ", cut("MOVE", 28), cut("WORLD", 30), cut("TYPE", 13), "PLAUS ", "REVENUE", "EBIT", "CASH", "SHARE", "OPP", "TOP MECHANISM"].join("  "));
   for (const r of rows) {
-    console.log([String(r.round).padStart(3), cut(r.quarter, 8), cut(r.move, 28), cut(r.world, 30), cut(r.kind, 13), String(Math.round(r.simShare * 100)).padStart(4), cut(r.plausibility, 6), (r.pathPlausibility * 100).toFixed(2).padStart(5), fmt(r.revenueQ).padStart(7), fmt(r.ebitQ).padStart(6), fmt(r.cash).padStart(6), r.share.toFixed(2).padStart(5), String(r.opportunities).padStart(3), r.mechanism].join("  "));
+    console.log([String(r.round).padStart(3), cut(r.quarter, 8), cut(r.move, 28), cut(r.world, 30), cut(r.kind, 13), cut(r.plausibility, 6), fmt(r.revenueQ).padStart(7), fmt(r.ebitQ).padStart(6), fmt(r.cash).padStart(6), r.share.toFixed(2).padStart(5), String(r.opportunities).padStart(3), r.mechanism].join("  "));
   }
   mkdirSync("out", { recursive: true });
   writeFileSync(`out/sim-${o.seed}.json`, JSON.stringify({ options: o, rows, tree }, null, 1));
   writeFileSync(`out/memo-${o.seed}.md`, memo);
-  console.log(`\nWrote out/sim-${o.seed}.json and out/memo-${o.seed}.md (PATH% = path plausibility, uncalibrated)`);
+  console.log(`\nWrote out/sim-${o.seed}.json and out/memo-${o.seed}.md (plausibility is qualitative, not a forecast)`);
 }
 
 const isMain = process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, "/").split("/").pop() ?? "");

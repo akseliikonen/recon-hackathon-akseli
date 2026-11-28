@@ -474,7 +474,7 @@ async function futuresFromTree(
   candidates = candidates.map((w) => {
     const t = narr.output.worlds.find((x) => x.worldId === w.id);
     // Titles name the actors (code); the narrative text comes from the Director narrative agent.
-    return t ? { ...w, narrative: t.narrative || w.narrative, newOpportunityHints: t.newOpportunityHints } : w;
+    return t ? { ...w, narrative: stripNumericLikelihood(t.narrative || w.narrative), newOpportunityHints: t.newOpportunityHints } : w;
   });
 
   // Analyst reads consequences over a short horizon (decision quarter + 3), vs the decision point.
@@ -494,6 +494,9 @@ async function futuresFromTree(
     move,
     deps.worlds ?? DEFAULTS.worlds,
   );
+  // One qualitative plausibility scale everywhere (the Analyst's), never a frequency (§3.4).
+  const plaus = new Map(learning.candidates.map((c) => [c.worldId, c.plausibility] as const));
+  candidates = candidates.map((w) => ({ ...w, plausibility: plaus.get(w.id) ?? w.plausibility }));
   const ROLE_KIND = { reference: "baseline", risk_or_challenge: "critical_risk", discovery: "discovery", other: "other" } as const;
   const chosen = deps.belief ? learning.selection.map((s) => ({ id: s.worldId, role: s.role, why: s.whyThisMatters })) : learning.baseline.map((b, i) => ({ id: b.worldId, role: i === 0 ? ("reference" as const) : ("other" as const), why: b.reason }));
   const byIdW = new Map(candidates.map((w) => [w.id, w]));
@@ -531,4 +534,13 @@ function horizonDelta(h: Kpis, base: Kpis): Partial<Kpis> {
   const out: Partial<Kpis> = {};
   for (const k of Object.keys(h) as KpiKey[]) out[k] = h[k] - base[k];
   return out;
+}
+
+/** PROMPT_UPDATE_2 §3.4/§19.6: drop sentences that quote synthetic frequencies or percentages. */
+export function stripNumericLikelihood(text: string): string {
+  return text
+    .split(/(?<=[.!?])\s+/)
+    .filter((x) => !/\d+(\.\d+)?\s?%|simulated trajectories|probabilit/i.test(x))
+    .join(" ")
+    .trim();
 }

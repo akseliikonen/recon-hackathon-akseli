@@ -264,7 +264,7 @@ function insightFor(theme: Theme, group: Themed[], belief: LeadershipBeliefState
   const secondOrder = group.some((g) => g.themes.length >= 3 || (g.themes.includes("resource_strain") && g.themes.some((x) => x.startsWith("competitive"))));
   const cls = classify(cov, bad, secondOrder);
   const best = [...group].sort((a, b) => ORD[b.impact] - ORD[a.impact] || ORD[b.plausibility] - ORD[a.plausibility])[0];
-  const chain = [best.c.world.causalTimeline[0]?.action ?? "Strategic decision", ...best.c.world.reactions.filter((r) => r.action !== "ignore").slice(0, 3).map((r) => `${r.actorName}: ${r.title}`)];
+  const chain = [best.c.world.causalTimeline[0]?.action ?? "Strategic decision", ...best.c.world.reactions.filter((r) => r.action !== "ignore").slice(0, 3).map((r) => (r.title.includes(":") ? r.title : `${r.actorName}: ${r.title}`))];
   const prio = priorityName(game);
   if (theme === "resource_strain") chain.push(prio ? `Resources diverted from ${prio}` : "Resources diverted from existing priorities");
   const context = (() => {

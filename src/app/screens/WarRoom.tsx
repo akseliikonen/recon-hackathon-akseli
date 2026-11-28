@@ -353,7 +353,7 @@ function WorldCard({ w, role, why, base, cur, open, onToggle, onChoose }: { w: F
         </div>
       )}
       <MicroLabel>Stakeholder reactions <span className="muted">· AGENT-PROPOSED</span></MicroLabel>
-      <ul className="wr__list">{w.reactions.filter((r) => r.action !== "ignore").slice(0, 4).map((r) => <li key={r.optionId}>{r.actorName}: {r.title}</li>)}</ul>
+      <ul className="wr__list">{w.reactions.filter((r) => r.action !== "ignore").slice(0, 4).map((r) => <li key={r.optionId}>{r.title.includes(":") ? r.title : `${r.actorName}: ${r.title}`}</li>)}</ul>
       <MicroLabel>Business consequences this quarter <span className="muted">· MODEL-CALCULATED</span></MicroLabel>
       <dl className="wr__kpis wr__kpis--sm">
         <div><dt>Revenue</dt><dd className="mono">{signed(d("revenueQ"), cur)}</dd></div>

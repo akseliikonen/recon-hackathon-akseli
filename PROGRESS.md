@@ -1,10 +1,19 @@
-## HANDOFF
+## HANDOFF (last updated: 2026-11-28 23:10, branch akseli/sim-continue)
 
-The original repo integrates the simulation engine, model, agent team, data packs and the Start, Briefing and Entry Setup screens from build commit `4154e76`. The evidence and store-opening calibration through `22b7f52` are in the runtime packs. The [three-minute board rehearsal](demo/README.md) and [prepared first-year comparison](demo/finland-entry.md) are available offline. Source branches and their full history are available under [build-source branches](https://github.com/niilohelkearo/recon-hackathon/branches/all?query=build-source).
+Continued from Niilo's build by Akseli's Claude session (no push access: delivered as a patch). `PROMPT_UPDATE_2.md` (team doc, verbatim) now has precedence over PROMPT_UPDATE.md; team priority §7–15 and §20–21. Plan: `docs/plans/pu2-execution.md`.
 
-The report engine supports trajectory comparison, decision memos and Markdown export. The multi-round simulation CLI, war room and comparison screens are still in progress. The integrated API serves health, catalog, game creation and entry preview. Several round and report endpoints return HTTP 501 pending engine wiring. The earlier API snapshot and the pipeline and report work-in-progress snapshots are available on their respective source branches. The [build plan](docs/plans/recon-build-plan.md) tracks the remaining work.
+Done & working:
+- Round orchestrator `src/engine/orchestrator/` (stakeholder agents in waves → Director builds 5–8 distinct candidate futures → state model applies them → AI Analyst selects ~3). No Monte Carlo needed in the demo path (a small seeded construction of 60 draws is only used to build candidates).
+- Strategic Learning layer `src/engine/learning/`: Leadership Belief State, exploration brief, knowledge-gap classification (6 classes), StrategicInsight objects, ordinal information-value selection + generic baseline, next question + experiments, session feedback (`applyFeedback`).
+- Org knowledge fixture `data/org/thansen.json` (synthetic, labelled) with leadership profiles A and B.
+- All API endpoints wired (no 501s) + `/api/learning/{profiles,analyze,feedback}`.
+- UI: the real engine runs in the browser (`src/app/api/real.ts`; fake API no longer used). New War room screen: leadership context, Strategic Insights (prominent) with feedback buttons, 3 world cards with "Why this matters to your leadership team", causal chain, profile switch A/B, controlled comparison vs generic baseline, decision board (suggested moves, next-question experiments, free text), strategy tree with back-navigation. Path probability removed from the header.
+- `npm run sim -- --rounds 10`, `npm run learn` (two-profile demo), `npm test` (536 passing), `npm run build`.
 
-Verify with `npm ci`, `npm run typecheck`, `npm test` and `npm run build`. The separate offline pilot in `experiments/finland_simulation_experiment.py` also runs from this checkout.
+In progress / not started: Compare & report screen is still the old placeholder (engine `buildReport` + `/api/report` work). Live-LLM Analyst call not implemented (mock Analyst is deterministic rules). Demo script for the pitch.
+Known shortcuts: profile A and B differ in 1–2 of 3 picks with seed 42 (and in insights/explanations); candidate themes come from reaction types, effect paths and 4-quarter horizon KPIs.
+How to verify: `npm ci && npm run typecheck && npm test && npm run build && npm run sim -- --rounds 10 && npm run learn`.
+Exact next step: build the Compare & report screen on `/api/report` with the §22 learning summary (insights, challenged assumptions, next investigations).
 
 # Progress
 
@@ -13,9 +22,9 @@ Verify with `npm ci`, `npm run typecheck`, `npm test` and `npm run build`. The s
   - [x] M1 part 1: types, zod schemas, config, RNG
   - [x] M1 part 2: world layer, state model, levers, feasibility, calibrator
 - [x] M2: Data layer + seed data + JSON Schema export
-- [ ] M3: Agent team + orchestrator (mock) + `npm run sim`
-- [ ] M4: API
-- [ ] M5: UI core
+- [x] M3: Agent team + orchestrator (mock) + `npm run sim`
+- [x] M4: API
+- [x] M5: UI core (War room per PROMPT_UPDATE_2)
 - [ ] M6: Compare and report UI
 - [ ] M7: Polish
 - [x] Evidence import (Part 2)
