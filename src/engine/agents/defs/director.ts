@@ -345,6 +345,12 @@ export function kpiDirectionText(delta: Partial<Kpis> | undefined): string {
   return parts.length ? `${upper(parts.join(", while "))}.` : "The key figures barely move.";
 }
 
+/** "Alpha Mart: Match prices" → "Alpha Mart: match prices". */
+function reactionPhrase(x: { actorName: string; title: string }): string {
+  const label = x.title.includes(": ") ? x.title.split(": ").slice(1).join(": ") : x.title;
+  return `${x.actorName}: ${lowerFirst(label)}`;
+}
+
 function narrativeMock(ctx: AgentContext<NarrativeInput>, rng: Rng): ScenarioNarratives {
   const company = ctx.game.company.identity.name;
   return {
@@ -353,7 +359,7 @@ function narrativeMock(ctx: AgentContext<NarrativeInput>, rng: Rng): ScenarioNar
       const lead = r[0];
       const title = `${pick(rng, KIND_TITLES[w.kind])}: ${lead ? lead.title : `the market lets ${company} in`}`;
       const story = [
-        r.length ? `${joinList(r.slice(0, 3).map((x) => x.title.replace(":", "")))}.` : `Most stakeholders hold course while ${company} settles in.`,
+        r.length ? `${r.slice(0, 3).map((x) => reactionPhrase(x)).join("; ")}.` : `Most stakeholders hold course while ${company} settles in.`,
         w.surpriseTitles?.length ? `On top of that: ${lowerFirst(joinList(w.surpriseTitles))}.` : "",
         kpiDirectionText(w.kpiDelta),
         w.mechanismTitles?.length ? `The recurring pattern behind it: ${lowerFirst(w.mechanismTitles[0])}.` : "",
