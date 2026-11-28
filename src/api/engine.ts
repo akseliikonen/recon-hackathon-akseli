@@ -9,8 +9,11 @@ import { createRoot, buildInitialState } from "../engine/world";
 import type { Briefing, GameContext, GameContextRef } from "../engine/types";
 import { ApiHttpError } from "./errors";
 import { buildCatalog } from "./catalog";
-import { NotImplementedError } from "./errors";
-import { readEnv } from "./env";
+import { createLlmClient } from "../engine/llm/client";
+import { buildReport } from "../engine/report";
+import { analyzeForProfile, chooseWorld, emptyBelief, entryOptions, moreFutures, newGame, parseMove, runRound, suggestMoves } from "../engine/orchestrator";
+import { applyFeedback, type LeadershipBeliefState, type LearningResult } from "../engine/learning";
+import { orgKnowledgeFor } from "../../data/org";
 import type { Env } from "./env";
 import { previewEntry } from "./preview";
 import type {
@@ -29,6 +32,10 @@ import type {
   Report,
   ReportRequest,
   RoundResult,
+  LearningAnalyzeRequest,
+  LearningFeedbackRequest,
+  LearningProfilesRequest,
+  LearningProfilesResult,
   RunRoundRequest,
   SuggestMovesRequest,
   SuggestMovesResult,
@@ -47,6 +54,9 @@ export interface EngineFacade {
   moreFutures(req: MoreFuturesRequest): MaybePromise<RoundResult>;
   chooseWorld(req: ChooseWorldRequest): MaybePromise<ChooseWorldResult>;
   report(req: ReportRequest): MaybePromise<Report>;
+  learningProfiles(req: LearningProfilesRequest): MaybePromise<LearningProfilesResult>;
+  learningAnalyze(req: LearningAnalyzeRequest): MaybePromise<LearningResult>;
+  learningFeedback(req: LearningFeedbackRequest): MaybePromise<{ belief: LeadershipBeliefState }>;
 }
 
 /** Seed when the client sends none (deterministic: the same inputs give the same World State 0). */
@@ -78,6 +88,15 @@ export function stubBriefing(ctx: GameContext, question: string): Briefing {
       constraints: company.constraints.map((c) => c.value),
     },
   };
+}
+
+/** The request's belief state, else the named profile's stored belief state, else none (generic). */
+function beliefFor(req: { profileId?: string; belief?: LeadershipBeliefState }, ctx: GameContext): LeadershipBeliefState | undefined {
+  if (req.belief) return req.belief;
+  if (!req.profileId) return undefined;
+  const p = orgKnowledgeFor(ctx.company.meta.id)?.profiles.find((x) => x.id === req.profileId);
+  if (!p) throw new ApiHttpError(400, "invalid_request", `Unknown leadership profile "${req.profileId}"`);
+  return p.belief;
 }
 
 const invalidContext = (message: string) => new ApiHttpError(400, "invalid_context", message);
@@ -121,21 +140,18 @@ export interface FacadeOptions {
 
 export function createEngineFacade(env: Env = {}, opts: FacadeOptions = {}): EngineFacade {
   // Resolved once; live-mode agents will read it when the round endpoints are wired.
-  const resolvedEnv = readEnv(env);
   const providers = () => opts.providers ?? bundledProviders();
-  void resolvedEnv;
+  // One LLM client per request (mock unless LLM_MODE=live and a key is set).
+  const llmEnv = Object.fromEntries(Object.entries(env).filter(([, v]) => typeof v === "string")) as Record<string, string>;
+  const deps = () => ({ llm: createLlmClient(llmEnv) });
 
   return {
     catalog: () => buildCatalog(providers()),
 
-    newGame(req) {
+    async newGame(req) {
       const context = resolveRequestContext(req.context, providers());
-      const state = buildInitialState(context, req.seed ?? DEFAULT_SEED, req.strategicQuestion);
-      return {
-        tree: createRoot(state),
-        briefing: stubBriefing(context, state.meta.strategicQuestion),
-        context,
-      };
+      const g = await newGame(context, req.seed ?? DEFAULT_SEED, req.strategicQuestion, deps());
+      return { tree: g.tree, briefing: g.briefing, context };
     },
 
     entryPreview(req) {
@@ -143,33 +159,52 @@ export function createEngineFacade(env: Env = {}, opts: FacadeOptions = {}): Eng
       return previewEntry(req.state, req.move, context);
     },
 
-    // TODO(wire): entry options builder (decisions + defaults) from the packs.
-    entryOptions: () => {
-      throw new NotImplementedError("POST /api/game/entry-options");
+    entryOptions(req) {
+      const context = resolveRequestContext(req.context, providers());
+      return entryOptions(req.state, context);
     },
-    // TODO(wire): Analyst parse (mock/live) -> { move, interpretation, warnings, requiredAssumptions }.
-    parseMove: () => {
-      throw new NotImplementedError("POST /api/move/parse");
+    async parseMove(req) {
+      const context = resolveRequestContext(req.context, providers());
+      return parseMove(req.state, req.text, context, deps());
     },
-    // TODO(wire): Analyst suggest + detectOpportunities.
-    suggestMoves: () => {
-      throw new NotImplementedError("POST /api/move/suggest");
+    async suggestMoves(req) {
+      const context = resolveRequestContext(req.context, providers());
+      return suggestMoves(req.state, context, deps());
     },
-    // TODO(wire): round orchestrator (reaction tree -> sampling -> selection).
-    runRound: () => {
-      throw new NotImplementedError("POST /api/round/run");
+    async runRound(req) {
+      const context = resolveRequestContext(req.context, providers());
+      return runRound(req.node, req.move, context, { ...deps(), belief: beliefFor(req, context) });
     },
-    // TODO(wire): resample from the same reaction tree.
-    moreFutures: () => {
-      throw new NotImplementedError("POST /api/round/more");
+    async moreFutures(req) {
+      const context = resolveRequestContext(req.context, providers());
+      return moreFutures(req.node, req.move, req.reactionTree, context, { ...deps(), belief: beliefFor(req, context) }, { resampleSeed: req.resampleSeed ?? 1, previous: req.node.worlds });
     },
-    // TODO(wire): branching (chooseWorld -> child node, opportunities, suggested moves).
-    chooseWorld: () => {
-      throw new NotImplementedError("POST /api/round/choose");
+    async chooseWorld(req) {
+      const context = resolveRequestContext(req.context, providers());
+      try {
+        return await chooseWorld(req.tree, req.nodeId, req.move, req.worlds, req.worldId, context, deps());
+      } catch (e) {
+        if (e instanceof Error && /^Unknown (world|tree node)/.test(e.message)) throw new ApiHttpError(400, "invalid_request", e.message);
+        throw e;
+      }
     },
-    // TODO(wire): report builder (compare + memo + markdown).
-    report: () => {
-      throw new NotImplementedError("POST /api/report");
+    report(req) {
+      const context = resolveRequestContext(req.context, providers());
+      for (const id of req.pathLeafIds) if (!Object.hasOwn(req.tree.nodes, id)) throw new ApiHttpError(400, "invalid_request", `Unknown leaf "${id}"`);
+      return buildReport(req.tree, req.pathLeafIds, context);
+    },
+    learningProfiles(req) {
+      const context = resolveRequestContext(req.context, providers());
+      const org = orgKnowledgeFor(context.company.meta.id);
+      if (!org) return { notice: "No organisational knowledge fixture for this company; the generic selection is used.", sources: [], profiles: [] };
+      return { notice: org.meta.notice, sources: org.sources, profiles: org.profiles };
+    },
+    learningAnalyze(req) {
+      const context = resolveRequestContext(req.context, providers());
+      return analyzeForProfile(req.candidates, req.reactionTree, req.node, req.move, context, beliefFor(req, context) ?? emptyBelief());
+    },
+    learningFeedback(req) {
+      return { belief: applyFeedback(req.belief, req.insight, req.kind, req.nodeId) };
     },
   };
 }

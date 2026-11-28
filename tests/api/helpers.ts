@@ -43,5 +43,13 @@ export function validBodies(): Record<string, unknown> {
     "/api/round/more": { node, move, context, reactionTree: testReactionTree(), resampleSeed: 3 },
     "/api/round/choose": { tree, nodeId: tree.rootId, move, worlds: [world], worldId: world.id, context },
     "/api/report": { tree, pathLeafIds: [tree.rootId], context },
+    "/api/learning/profiles": { context },
+    "/api/learning/analyze": { node, move, candidates: [world], reactionTree: testReactionTree(), context, profileId: "profile-a" },
+    "/api/learning/feedback": {
+      belief: { profileId: "p", strategicObjectives: [], assumptions: [], expectedReactions: [], knownRisks: [], knownOpportunities: [], openQuestions: [], priorDecisions: [], disagreements: [], exploredInsights: [] },
+      insight: { id: "ins-1", title: "t", themes: ["capital"], suggestedResearchQuestion: "q?" },
+      kind: "needs_investigation",
+      context,
+    },
   };
 }

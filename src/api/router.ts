@@ -15,6 +15,9 @@ import {
   ReportRequestSchema,
   RunRoundRequestSchema,
   SuggestMovesRequestSchema,
+  LearningAnalyzeRequestSchema,
+  LearningFeedbackRequestSchema,
+  LearningProfilesRequestSchema,
   formatZodError,
 } from "../engine/schemas";
 import { createEngineFacade, type EngineFacade } from "./engine";
@@ -51,6 +54,9 @@ export const ROUTES: readonly Route[] = [
   post("/round/more", MoreFuturesRequestSchema, (e, b) => e.moreFutures(b)),
   post("/round/choose", ChooseWorldRequestSchema, (e, b) => e.chooseWorld(b)),
   post("/report", ReportRequestSchema, (e, b) => e.report(b)),
+  post("/learning/profiles", LearningProfilesRequestSchema, (e, b) => e.learningProfiles(b)),
+  post("/learning/analyze", LearningAnalyzeRequestSchema, (e, b) => e.learningAnalyze(b)),
+  post("/learning/feedback", LearningFeedbackRequestSchema, (e, b) => e.learningFeedback(b)),
 ];
 
 const HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };

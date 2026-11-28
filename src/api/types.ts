@@ -22,3 +22,7 @@ export type ReportRequest = z.infer<typeof S.ReportRequestSchema>;
 export type EntryOptions = z.infer<typeof S.EntryOptionsSchema>;
 export type RoundResult = z.infer<typeof S.RoundResultSchema>;
 export type Report = z.infer<typeof S.ReportSchema>;
+export type LearningProfilesRequest = z.infer<typeof S.LearningProfilesRequestSchema>;
+export type LearningProfilesResult = z.infer<typeof S.LearningProfilesResultSchema>;
+export type LearningAnalyzeRequest = z.infer<typeof S.LearningAnalyzeRequestSchema>;
+export type LearningFeedbackRequest = z.infer<typeof S.LearningFeedbackRequestSchema>;

@@ -11,6 +11,7 @@ import {
   TreeNodeSchema,
 } from "./futures";
 import { CompanyProfileSchema, CountryPackSchema, IndustryPackSchema } from "./packs";
+import { FeedbackKindSchema, LeadershipBeliefStateSchema, LearningResultSchema, OrgSourceSchema, ThemeSchema } from "../learning/schemas";
 import { KpisSchema, MechanismSchema, OpportunitySchema, TripwireSchema, WorldStateSchema } from "./world";
 
 /**
@@ -65,6 +66,10 @@ export const RoundResultSchema = z.object({
   reactionTree: ReactionTreeSchema,
   agentTrace: z.array(AgentTraceStepSchema),
   warnings: z.array(z.string()),
+  /** PROMPT_UPDATE_2: every candidate future the Director built (cache for profile comparisons). */
+  candidates: z.array(FutureWorldSchema).optional(),
+  /** PROMPT_UPDATE_2: Strategic Learning layer output for the active leadership profile. */
+  learning: LearningResultSchema.optional(),
 });
 
 /** PROMPT §2 Phase 3 + U8: compare section of the report. */
@@ -255,6 +260,38 @@ export const SuggestMovesResultSchema = z.object({
 export const RunRoundRequestSchema = z.object({
   node: TreeNodeSchema,
   move: MoveSchema,
+  context: GameContextRefSchema,
+  /** PROMPT_UPDATE_2 §20: leadership profile id from the org knowledge fixture. */
+  profileId: IdSchema.optional(),
+  /** Session-updated Leadership Belief State (§15); overrides the profile's stored one. */
+  belief: LeadershipBeliefStateSchema.optional(),
+});
+
+/** POST /api/learning/profiles */
+export const LearningProfilesRequestSchema = z.object({ context: GameContextRefSchema });
+export const LearningProfilesResultSchema = z.object({
+  notice: z.string(),
+  sources: z.array(OrgSourceSchema),
+  profiles: z.array(z.object({ id: z.string(), name: z.string(), description: z.string(), belief: LeadershipBeliefStateSchema })),
+});
+
+/** POST /api/learning/analyze: re-run only the AI Analyst on a cached candidate pool (§20 controlled comparison). */
+export const LearningAnalyzeRequestSchema = z.object({
+  node: TreeNodeSchema,
+  move: MoveSchema,
+  candidates: z.array(FutureWorldSchema).min(1).max(API_LIMITS.worlds),
+  reactionTree: ReactionTreeSchema,
+  context: GameContextRefSchema,
+  profileId: IdSchema.optional(),
+  belief: LeadershipBeliefStateSchema.optional(),
+});
+
+/** POST /api/learning/feedback (§15). */
+export const LearningFeedbackRequestSchema = z.object({
+  belief: LeadershipBeliefStateSchema,
+  insight: z.object({ id: IdSchema, title: z.string().max(500), themes: z.array(ThemeSchema), suggestedResearchQuestion: z.string().max(1000) }),
+  kind: z.union([FeedbackKindSchema, z.literal("shown")]),
+  nodeId: IdSchema.optional(),
   context: GameContextRefSchema,
 });
 

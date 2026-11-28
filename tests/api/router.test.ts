@@ -204,16 +204,15 @@ describe("404 and 405", () => {
   });
 });
 
-describe("endpoints not wired to the engine yet (501)", () => {
+describe("endpoints wired to the engine (PROMPT_UPDATE_2)", () => {
   const stubs = ["/api/game/entry-options", "/api/move/parse", "/api/move/suggest", "/api/round/run", "/api/round/more", "/api/round/choose", "/api/report"];
-  it.each(stubs)("%s validates, then answers 501 not_implemented", async (path) => {
-    const { status, json } = await call("POST", path, validBodies()[path]);
-    expect(status).toBe(501);
-    expect(json.error).toBe("not_implemented");
-    expect(json.details).toContain(path.replace("/api", "/api"));
+  it.each(stubs)("%s validates and never answers 501/500", async (path) => {
+    const { status } = await call("POST", path, validBodies()[path]);
+    expect(status).not.toBe(501);
+    expect(status).toBeLessThan(500);
   });
 
-  it.each(stubs)("%s still answers 400 before 501 for invalid input", async (path) => {
+  it.each(stubs)("%s answers 400 for invalid input", async (path) => {
     const { status } = await call("POST", path, { nope: true });
     expect(status).toBe(400);
   });
@@ -317,6 +316,9 @@ function fakeFacade(): Spy {
     moreFutures: rec("moreFutures"),
     chooseWorld: rec("chooseWorld"),
     report: rec("report"),
+    learningProfiles: rec("learningProfiles"),
+    learningAnalyze: rec("learningAnalyze"),
+    learningFeedback: rec("learningFeedback"),
   } as unknown as Spy;
 }
 
@@ -331,6 +333,9 @@ describe("router with an injected fake facade", () => {
     "/api/round/more": "moreFutures",
     "/api/round/choose": "chooseWorld",
     "/api/report": "report",
+    "/api/learning/profiles": "learningProfiles",
+    "/api/learning/analyze": "learningAnalyze",
+    "/api/learning/feedback": "learningFeedback",
   };
 
   it("covers every route in ROUTES", () => {
