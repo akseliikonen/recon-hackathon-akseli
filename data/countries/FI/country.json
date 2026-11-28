@@ -66,10 +66,11 @@
   "taxes": {
     "vatPct": {
       "value": 25.5,
-      "confidence": "estimate",
+      "confidence": "verified",
       "provenance": "fact",
-      "source": "finlex",
-      "notes": "General VAT rate since Sept 2024; to verify."
+      "source": "https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/vat/rates-of-vat/",
+      "asOf": "2026-11-28",
+      "notes": "[part2:fi-general-vat] Finland general VAT rate in percent, in force since 1 September 2024; the Tax Administration lists car and bicycle repair among covered services. For a standard-rated sale net sales = VAT-inclusive price / 1.255. Check the classification of each line in a mixed basket."
     },
     "corporateTaxPct": {
       "value": 20,
@@ -89,17 +90,18 @@
       "value": [
         "Retail sector collective agreement (kaupan alan TES, PAM)"
       ],
-      "confidence": "estimate",
+      "confidence": "verified",
       "provenance": "fact",
-      "source": "finlex",
-      "notes": "Generally binding in the sector; to verify."
+      "source": "https://www.pam.fi/wp-content/uploads/2025/05/Kaupan-alan-taulukkopalkat-1.8.2026-30.4.2027.pdf",
+      "asOf": "2026-08-01/2027-04-30",
+      "notes": "[part2:fi-commerce-b-year2-wage] The PAM / Finnish Commerce Federation pay table is in force 1.8.2026-30.4.2027; refresh the rate after April 2027. Whether the agreement is generally binding is not covered by the row."
     },
     "typicalMonthlyWage": {
       "value": 3000,
       "confidence": "estimate",
       "provenance": "assumption",
       "source": "stat-fi",
-      "notes": "Gross monthly wage for retail sales staff, EUR, rounded; to verify."
+      "notes": "Gross monthly wage for retail sales staff, EUR, rounded; to verify. Kept as an assumed AVERAGE: Part 2 row fi-commerce-b-year2-wage gives a contractual base rate of EUR 2,101/month (group B, second service year, outside Helsinki/Espoo/Kauniainen/Vantaa, so it covers Vaasa and Tampere; sourced at https://www.pam.fi/wp-content/uploads/2025/05/Kaupan-alan-taulukkopalkat-1.8.2026-30.4.2027.pdf, valid 2026-08-01 to 2027-04-30), which is a floor for one grade/service year, not an average. Role mix, hours, premiums and employer costs are additional inputs."
     },
     "employerCostPct": {
       "value": 30,
@@ -164,11 +166,12 @@
       "area": "product",
       "title": "Winter tyre obligation",
       "description": {
-        "value": "Winter tyres are mandatory 1 Dec - end Feb; creates a strong autumn peak in tyre changes.",
-        "confidence": "estimate",
+        "value": "Winter tyres are required 1 Nov - 31 Mar when weather or road conditions require them (Traficom guidance); the window feeds the autumn tyre-change peak.",
+        "confidence": "verified",
         "provenance": "fact",
-        "source": "finlex",
-        "notes": "to verify"
+        "source": "https://www.traficom.fi/fi/autoilijat/vinkkeja-liikenteeseen/auton-kesa-ja-talvirenkaat",
+        "asOf": "2026-11-28",
+        "notes": "[part2:fi-winter-tyres] Replaces the seed wording 'mandatory 1 Dec - end Feb'. Conditional on weather/road conditions; the regulation supplies no demand multiplier, so weather and fitting capacity can shift the simulated peak."
       },
       "flag": "winter_tyre_rules"
     },
@@ -474,6 +477,41 @@
         "confidence": "placeholder",
         "provenance": "assumption",
         "notes": "Rough 30-minute drive catchment."
+      }
+    },
+    {
+      "id": "vaasa",
+      "name": "Vaasa",
+      "region": "Ostrobothnia",
+      "population": {
+        "value": 69000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "source": "stat-fi",
+        "notes": "City population, rounded; to_verify against Statistics Finland. Added because Part 2 evidence names Vaasa as a candidate pilot city; fleet 34,018 passenger cars at 2025-12-31 (evidence row fi-city-passenger-cars) is a separate demand indicator (vehicles by municipality of domicile) and is not modelled yet."
+      },
+      "retailCentres": {
+        "value": [
+          "Myllärinkatu / Myllykatu (Biltema, Puuilo)",
+          "Kokkokalliontie (Motonet)"
+        ],
+        "confidence": "estimate",
+        "provenance": "inferred",
+        "source": "recon-evidence",
+        "asOf": "2026-11-28",
+        "notes": "Inferred from the store addresses in rows biltema-vaasa, puuilo-vaasa and motonet-vaasa."
+      },
+      "rentIndex": {
+        "value": 0.8,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "1.0 = national average big-box rent; a regional city is assumed near Jyväskylä; not measured."
+      },
+      "catchmentPopulation": {
+        "value": 120000,
+        "confidence": "placeholder",
+        "provenance": "assumption",
+        "notes": "Rough 30-minute drive catchment; not measured (Part 2: estimating sales needs a drive-time catchment and local spend)."
       }
     }
   ],

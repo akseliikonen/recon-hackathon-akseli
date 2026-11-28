@@ -8,13 +8,13 @@ import type { ActorDef, GameContext } from "../../src/engine/types";
 
 const providers = createFileProviders(bundle);
 
-interface FoundFact { path: string; confidence: string; provenance: string; source?: string; notes?: string }
+interface FoundFact { path: string; confidence: string; provenance: string; source?: string; asOf?: string; notes?: string }
 /** Every Fact ({value, confidence, provenance}) nested anywhere in a value. */
 function findFacts(v: unknown, path = ""): FoundFact[] {
   if (Array.isArray(v)) return v.flatMap((x, i) => findFacts(x, `${path}[${i}]`));
   if (v && typeof v === "object") {
     const o = v as Record<string, unknown>;
-    const own = "value" in o && typeof o.confidence === "string" && typeof o.provenance === "string" ? [{ path, confidence: o.confidence, provenance: o.provenance, source: o.source as string | undefined, notes: o.notes as string | undefined }] : [];
+    const own = "value" in o && typeof o.confidence === "string" && typeof o.provenance === "string" ? [{ path, confidence: o.confidence, provenance: o.provenance, source: o.source as string | undefined, asOf: o.asOf as string | undefined, notes: o.notes as string | undefined }] : [];
     return [...own, ...Object.entries(o).flatMap(([k, x]) => findFacts(x, path ? `${path}.${k}` : k))];
   }
   return [];
@@ -70,9 +70,10 @@ describe("pack content (PROMPT 5.4)", () => {
   });
 
   it("encodes the Thansen facts from the brief", () => {
-    expect(thansen.homeMarkets.map((m) => m.stores.value)).toEqual([86, 53, 33]);
-    expect(thansen.homeMarkets.reduce((n, m) => n + m.stores.value, 0)).toBe(172);
-    expect(thansen.financials.revenueAnnual.value).toBe(415_000_000);
+    // Part 2 evidence: DK/NO from the 2026-05-12 release (172 in total with SE=33); SE from the 2026-11-28 locator (36).
+    expect(thansen.homeMarkets.map((m) => m.stores.value)).toEqual([86, 53, 36]);
+    expect(thansen.homeMarkets.reduce((n, m) => n + m.stores.value, 0)).toBe(175);
+    expect(thansen.financials.revenueAnnual.value).toBe(417_300_000); // DKK 3,113M at 7.46 DKK/EUR
     expect(thansen.employees.value).toBe(1900);
     expect(thansen.identity.hq.value).toContain("Middelfart");
     const revPerStore = thansen.financials.revenueAnnual.value / 172;
@@ -95,15 +96,21 @@ describe("pack content (PROMPT 5.4)", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("nothing in the auto-retail pack is marked verified (walks the parsed object)", () => {
-    expect(findFacts(auto).filter((f) => f.confidence === "verified")).toEqual([]);
+  // Seed rule since Part 2 import: "verified" is allowed only for a sourced FACT with a URL and an as-of date.
+  const illegalVerified = (pack: unknown) => findFacts(pack).filter((f) => f.confidence === "verified" && !(f.provenance === "fact" && f.source && f.asOf));
+
+  it("verified facts in the auto-retail pack are limited to the imported Part 2 evidence and are fully sourced", () => {
+    const verified = findFacts(auto).filter((f) => f.confidence === "verified");
+    expect(illegalVerified(auto)).toEqual([]);
+    expect(verified.map((f) => f.path)).toEqual(["regulation[0].description"]); // winter-tyre window (Traficom)
     expect(findFacts(auto).length).toBeGreaterThan(200);
   });
 
-  it("the verified-check would catch a planted verified fact", () => {
+  it("the verified-check would catch a planted verified fact (and an unsourced one)", () => {
     const planted = structuredClone(auto);
     planted.market.sizeAnnual.confidence = "verified";
-    expect(findFacts(planted).filter((f) => f.confidence === "verified")).toHaveLength(1);
+    expect(illegalVerified(planted)).toHaveLength(1);
+    expect(findFacts(planted).filter((f) => f.confidence === "verified")).toHaveLength(2);
   });
 
   it("placeholder facts never cite a source unless flagged to_verify", () => {
