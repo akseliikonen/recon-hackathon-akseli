@@ -1,0 +1,248 @@
+[
+  {
+    "id": "thansen-net-revenue-fy2025",
+    "entity": "T. Hansen Gruppen A/S",
+    "metric": "net_revenue",
+    "value": 3113,
+    "unit": "DKK million",
+    "scope": "Consolidated group, all businesses",
+    "asOf": "FY2025",
+    "sourceUrl": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Key figures table, Nettoomsætning, 2025 column. Includes wholesale operations. Use only to establish company scale. Deployable cash for Finland remains unknown."
+  },
+  {
+    "id": "thansen-store-footprint-may",
+    "entity": "Thansen",
+    "metric": "reported_store_footprint",
+    "value": {
+      "DK": 86,
+      "NO": 53,
+      "SE": 33,
+      "total": 172
+    },
+    "unit": "stores",
+    "scope": "Company-reported chain footprint across Denmark, Norway and Sweden",
+    "asOf": "2026-05-12",
+    "sourceUrl": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "The release reports this footprint on its publication date. Use it as a dated baseline. Refresh country counts together before calculating a later group total."
+  },
+  {
+    "id": "thansen-se-locator-nov",
+    "entity": "Thansen",
+    "metric": "store_locator_count",
+    "value": 36,
+    "unit": "listed stores",
+    "scope": "Swedish store locator, all listings",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.thansen.se/butiker",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Locator displayed 36 listings when checked. Use this figure for the observed Swedish retail footprint. It supersedes the May count for this geography in a November briefing."
+  },
+  {
+    "id": "thansen-se-target-2026",
+    "entity": "Thansen",
+    "metric": "management_store_target",
+    "value": 40,
+    "unit": "stores",
+    "scope": "Sweden, management target for 2026",
+    "asOf": "2026-05-12",
+    "sourceUrl": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "The company stated an expectation of 40 Swedish stores during 2026 and a longer-term ambition of 100. These are stated objectives. Resources available to meet them are unknown."
+  },
+  {
+    "id": "thansen-sweden-entry",
+    "entity": "Thansen",
+    "metric": "entry_channels",
+    "value": [
+      "physical store in Väla",
+      "nationwide Swedish webshop"
+    ],
+    "unit": "launch channels",
+    "scope": "Thansen's first Swedish store and its Swedish web launch",
+    "asOf": "2022-11",
+    "sourceUrl": "https://www.thansen.se/kundservice/berattelsen-om-thansen/n-236556138",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Company history groups both launches under the Swedish entry. Use this as a precedent for a combined-channel scenario. Sales lift by channel was undisclosed."
+  },
+  {
+    "id": "motonet-vaasa",
+    "entity": "Motonet",
+    "metric": "store_address",
+    "value": "Kokkokalliontie 14, 65300 Vaasa",
+    "unit": "address",
+    "scope": "Vaasa municipality, Finland",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.motonet.fi/tavaratalot/vaasa?id=86",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "The listing includes Motomaatti and workshop services. Model local service competition separately from shelf-price competition."
+  },
+  {
+    "id": "biltema-vaasa",
+    "entity": "Biltema",
+    "metric": "store_selling_area",
+    "value": 3371,
+    "unit": "m²",
+    "scope": "Biltema Vaasa, Myllärinkatu 1–3, 65100 Vaasa, Finland",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.biltema.fi/tavaratalot/vaasa/",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "The store page lists motoring, construction, home, leisure and boating. The area covers the whole shop. The automotive share is unknown."
+  },
+  {
+    "id": "puuilo-vaasa",
+    "entity": "Puuilo",
+    "metric": "advertised_store_pickup_time",
+    "value": 2,
+    "unit": "hours",
+    "scope": "Puuilo Vaasa, Myllykatu 16, 65100 Vaasa, Finland",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.puuilo.fi/vaasa",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "The store advertises online order collection within two hours during opening hours. This is a service promise relevant to a click-and-collect pilot. Fulfilment performance was not measured."
+  },
+  {
+    "id": "fi-city-passenger-cars",
+    "entity": "Statistics Finland",
+    "metric": "passenger_cars_in_traffic",
+    "value": {
+      "Vaasa": 34018,
+      "Tampere": 97658
+    },
+    "unit": "passenger cars",
+    "scope": "Municipality of vehicle domicile, Finland. Vaasa and Tampere city boundaries.",
+    "asOf": "2025-12-31",
+    "sourceUrl": "https://pxdata.stat.fi/PxWeb/pxweb/en/StatFin/StatFin__mkan/12nj.px/",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "StatFin table 12nj, in traffic, number of vehicles. Values were matched to the returned area codes. A city fleet is a demand indicator. Catchment, annual spend and conversion are separate inputs."
+  },
+  {
+    "id": "fi-winter-tyres",
+    "entity": "Traficom",
+    "metric": "weather_dependent_winter_tyre_window",
+    "value": {
+      "startMonthDay": "11-01",
+      "endMonthDay": "03-31",
+      "condition": "weather or road conditions require winter tyres"
+    },
+    "unit": "annual calendar window",
+    "scope": "Passenger-car use in Finland",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.traficom.fi/fi/autoilijat/vinkkeja-liikenteeseen/auton-kesa-ja-talvirenkaat",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Finnish guidance makes winter-tyre use conditional on weather or road conditions during this period. Weather and fitting capacity can shift the simulated sales peak. The regulation supplies no demand multiplier."
+  },
+  {
+    "id": "motonet-two-city-footprint",
+    "entity": "Motonet",
+    "metric": "listed_stores_by_municipality",
+    "value": {
+      "Vaasa": 1,
+      "Tampere": 2
+    },
+    "unit": "stores",
+    "scope": "Motonet department stores with a street address inside Vaasa or Tampere municipal boundaries",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.motonet.fi/tavaratalot",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Vaasa has one listing. Tampere has Lielahti and Linnainmaa. The chain also labels a third location Tampere, Pirkkala, whose street address lies in Pirkkala municipality. Include that store only if modelling the wider catchment."
+  },
+  {
+    "id": "puuilo-opening-investment",
+    "entity": "Puuilo",
+    "metric": "reported_opening_investment",
+    "value": {
+      "capex": 300000,
+      "inventory": 1500000
+    },
+    "unit": "EUR per opening",
+    "scope": "Management benchmark accompanying a Finnish discount-store cohort of 15 openings, with recent openings excluded as detailed on slide 24",
+    "asOf": "H1 FY2025 presentation",
+    "sourceUrl": "https://www.investors.puuilo.fi/files/documents/Puuilo%20Oyj%20H1_2025%20Puolivuotiskatsaus%20Johdon%20esitys.pdf#page=24",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Treat fixed investment and initial stock as distinct cash requirements. Use the amounts as a Finnish peer comparison. Thansen rent, supplier credit and initial inventory must be estimated independently."
+  },
+  {
+    "id": "puuilo-opening-payback",
+    "entity": "Puuilo",
+    "metric": "reported_average_store_payback",
+    "value": 19,
+    "unit": "months, approximate",
+    "scope": "Same opening cohort and presentation method as puuilo-opening-investment",
+    "asOf": "H1 FY2025 presentation",
+    "sourceUrl": "https://www.investors.puuilo.fi/files/documents/Puuilo%20Oyj%20H1_2025%20Puolivuotiskatsaus%20Johdon%20esitys.pdf#page=24",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Management defines payback as the time for cumulative store EBITDA to cover EUR 1.8m in combined capital expenditure and stock. This measure omits some costs, including inventory losses. An entrant with different margins or payment terms may see a different cash trajectory."
+  },
+  {
+    "id": "motonet-wd40-450ml",
+    "entity": "Motonet",
+    "metric": "advertised_consumer_prices",
+    "value": {
+      "regular": 9.99,
+      "memberOffer": 6.99,
+      "offerEnds": "2026-12-01"
+    },
+    "unit": "EUR per 450 ml can (price fields)",
+    "scope": "Finnish online product listing 60-8045, WD-40 Smart Straw 450 ml, excluding delivery",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.motonet.fi/tuote/wd-40-smartstraw-monitoimioljy-450-ml?product=60-8045",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Member-only offer with an expiry. The product's linked safety data use identifier 5032227460379, matching the EAN on the Puuilo listing. Actual sales volume, member take-up and promotion frequency are unknown."
+  },
+  {
+    "id": "puuilo-wd40-450ml",
+    "entity": "Puuilo",
+    "metric": "advertised_consumer_price",
+    "value": 9.99,
+    "unit": "EUR per 450 ml can",
+    "scope": "Finnish online product listing 10007414, WD-40 450 ml, EAN 5032227460379, excluding delivery",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.puuilo.fi/wd-40-monitoimioljy-450ml",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Use alongside motonet-wd40-450ml to compare the same branded pack on the same day. The item page displays a single price. A basket-level price index would require additional matched products."
+  },
+  {
+    "id": "fi-commerce-b-year2-wage",
+    "entity": "PAM and Finnish Commerce Federation",
+    "metric": "commerce_pay_scale_monthly",
+    "value": 2101,
+    "unit": "EUR per month",
+    "scope": "Commerce collective agreement, group B, second service year, outside Helsinki, Espoo, Kauniainen and Vantaa. Covers the Vaasa and Tampere geographical rate.",
+    "asOf": "2026-08-01/2027-04-30",
+    "sourceUrl": "https://www.pam.fi/wp-content/uploads/2025/05/Kaupan-alan-taulukkopalkat-1.8.2026-30.4.2027.pdf",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Illustrative base rate for a qualifying job and service year. Classify each actual role before applying it. Shift premiums, employer costs and staffing levels are additional inputs. Refresh the rate after April 2027."
+  },
+  {
+    "id": "fi-general-vat",
+    "entity": "Finnish Tax Administration",
+    "metric": "general_vat_rate",
+    "value": 25.5,
+    "unit": "percent",
+    "scope": "Finland general rate. The authority explicitly lists car and bicycle repair among covered services.",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/vat/rates-of-vat/",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "The general rate took effect on 1 September 2024. For a standard-rated sale divide the VAT-inclusive price by 1.255 to calculate net sales. Check the classification of each line in a mixed basket."
+  }
+]
