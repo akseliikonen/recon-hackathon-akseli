@@ -182,9 +182,11 @@ describe("6. state-model integration (applyMove opts)", () => {
     const s = testWorldState();
     const ext = applyEffects(s, [eff("company.strategy.channels", "remove", "stores"), eff("company.strategy.entryMode", "set", "acquire")], ctx, { actorId: "comp-a" });
     expect(ext.applied).toEqual([]);
-    expect(ext.rejected[0].reason).toMatch(/company decision/);
+    expect(ext.rejected[0].reason).toMatch(/player decision/);
     expect(applyEffects(s, [eff("company.strategy.channels", "push", "teleport")], ctx, { source: "player" }).rejected).toHaveLength(1);
-    expect(applyEffects(s, [eff("company.strategy.entryMode", "set", "acquire")], ctx, { actorId: "cfo" }).applied).toHaveLength(1);
+    // Ruling F (round 2): only the player's move, not internal LLM departments.
+    expect(applyEffects(s, [eff("company.strategy.entryMode", "set", "acquire")], ctx, { actorId: "cfo" }).applied).toHaveLength(0);
+    expect(applyEffects(s, [eff("company.strategy.entryMode", "set", "acquire")], ctx, { source: "player" }).applied).toHaveLength(1);
     const v = validateProposal(s, { actorId: "comp-a", effects: [eff("company.strategy.positioning", "set", "premium")] }, ctx);
     expect(v.adjusted.effects).toEqual([]);
     expect(v.violations[0]).toMatchObject({ rule: "whitelist", severity: "rejected" });

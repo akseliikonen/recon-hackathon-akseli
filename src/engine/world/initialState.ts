@@ -15,6 +15,7 @@ import type {
   WorldState,
 } from "../types";
 import { eventTimestamp, quarterLabel, seasonFor } from "./calendar";
+import { FORBIDDEN_SEGMENTS } from "./paths";
 
 /** Game-currency units per 1 unit of the company currency (1 if same / unknown). */
 export function companyFx(ctx: GameContext): number {
@@ -114,10 +115,14 @@ export function buildInitialState(ctx: GameContext, seed: number | string, strat
     ...country.stakeholders,
     ...company.stakeholders,
   ];
-  for (const d of defs) if (!actors[d.id] && d.id !== companyId) actors[d.id] = actorFromDef(d);
+  // Ids that could shadow Object.prototype members ("__proto__", "toString", ...) are skipped.
+  for (const d of defs) {
+    if (FORBIDDEN_SEGMENTS.has(d.id) || d.id.includes(".") || Object.hasOwn(actors, d.id) || d.id === companyId) continue;
+    actors[d.id] = actorFromDef(d);
+  }
 
   const shares: Record<string, number> = {};
-  for (const c of industry.competitors) shares[c.id] = c.marketSharePct.value;
+  for (const c of industry.competitors) if (Object.hasOwn(actors, c.id)) shares[c.id] = c.marketSharePct.value;
   shares[companyId] = 0;
   const taken = Object.values(shares).reduce((s, x) => s + x, 0);
   shares.others = Math.max(0, 100 - taken);

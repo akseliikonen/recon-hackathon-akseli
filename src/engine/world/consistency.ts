@@ -6,7 +6,7 @@
 // safe to apply; `ok` is true only if nothing had to be rejected or adjusted (warnings allowed).
 import type { Assumption, Effect, GameContext, PipelineEntry, WorldEvent, WorldState, Clock } from "../types";
 import { eventTimestamp } from "./calendar";
-import { applyEffects, isCompanySide, nextEventId } from "./effects";
+import { applyEffects, mayWrite, nextEventId, writerAuthority, type Writer } from "./effects";
 import { checkPath, getAtPath, hasOwnKey, isDerivedPath } from "./paths";
 import { allRefIds, isPathVisible, visibilityClassFor, visibleRefIds, type ViewerType } from "./visibility";
 
@@ -91,6 +91,11 @@ interface Acc {
 
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US");
 
+/** The proposal's writer (a proposal with no actor/source/type is the player's own move). */
+function writerOf(p: Proposal): Writer {
+  return { actorId: p.actorId, source: p.source, actorType: p.actorType };
+}
+
 function financingAssumptions(acc: Acc): Assumption[] {
   return [...(acc.p.assumptions ?? []), ...acc.state.company.assumptions].filter((a) => a.category === "financing");
 }
@@ -108,8 +113,8 @@ function checkFormulas(acc: Acc): void {
   const kept: Effect[] = [];
   for (const e of p.effects) {
     const pc = checkPath(e.path, p.scope, vars);
-    if (pc.ok && pc.rule.ownerOnly && !isCompanySide(state, p.actorId)) {
-      acc.v.push({ rule: "whitelist", severity: "rejected", path: pc.path, message: `${pc.path} is a company decision; ${p.actorId} can't change it` });
+    if (pc.ok && !mayWrite(state, pc.rule.owner, writerOf(p))) {
+      acc.v.push({ rule: "whitelist", severity: "rejected", path: pc.path, message: `${pc.path} is a ${pc.rule.owner} decision; ${p.actorId ?? p.source ?? p.actorType} can't change it` });
       continue;
     }
     if (!pc.ok) {
@@ -167,23 +172,25 @@ function checkFormulas(acc: Acc): void {
 
 function checkVisibility(acc: Acc): void {
   const { state, p } = acc;
-  if (!p.actorId || p.actorId === "player") return;
-  const type: ViewerType | undefined = (hasOwnKey(state.actors, p.actorId) ? state.actors[p.actorId].type : undefined) ?? p.actorType;
-  if (!type) return;
-  const cls = visibilityClassFor(type, p.actorId, state);
+  // The leadership sees everything about its own company; every other proposer is checked.
+  if (writerAuthority(state, writerOf(p)) === "player") return;
+  const viewerId = p.actorId ?? p.source ?? "";
+  const type: ViewerType | undefined =
+    (hasOwnKey(state.actors, viewerId) ? state.actors[viewerId].type : undefined) ?? p.actorType ?? (viewerId === "model" ? "white" : "public");
+  const cls = visibilityClassFor(type, viewerId, state);
   if (cls === "full") return;
-  const visible = visibleRefIds(type, p.actorId, state);
+  const visible = visibleRefIds(type, viewerId, state);
   const known = allRefIds(state);
   const refs = p.reactsTo ?? [];
   const badRefs = refs.filter((id) => known.has(id) && !visible.has(id));
   const paths = p.observedPaths ?? [];
-  const badPaths = paths.filter((path) => !isPathVisible(cls, p.actorId!, path, state));
+  const badPaths = paths.filter((path) => !isPathVisible(cls, viewerId, path, state));
   if (badRefs.length === 0 && badPaths.length === 0) return;
 
   const goodCount = refs.length - badRefs.length + (paths.length - badPaths.length);
   const what = [...badRefs.map((r) => `event ${r}`), ...badPaths.map((x) => `path ${x}`)].join(", ");
   if (goodCount === 0) {
-    acc.v.push({ rule: "visibility", severity: "rejected", ref: badRefs[0], path: badPaths[0], message: `${p.actorId} can't observe ${what}; reaction dropped` });
+    acc.v.push({ rule: "visibility", severity: "rejected", ref: badRefs[0], path: badPaths[0], message: `${viewerId || p.actorType} can't observe ${what}; reaction dropped` });
     p.effects = [];
     if (p.reactsTo) p.reactsTo = [];
     if (p.observedPaths) p.observedPaths = [];
@@ -192,7 +199,7 @@ function checkVisibility(acc: Acc): void {
     if (p.commitmentChanges) p.commitmentChanges = [];
     return;
   }
-  acc.v.push({ rule: "visibility", severity: "adjusted", message: `${p.actorId} can't observe ${what}; references removed` });
+  acc.v.push({ rule: "visibility", severity: "adjusted", message: `${viewerId || p.actorType} can't observe ${what}; references removed` });
   if (p.reactsTo) p.reactsTo = refs.filter((id) => !badRefs.includes(id));
   if (p.observedPaths) p.observedPaths = paths.filter((x) => !badPaths.includes(x));
 }
@@ -243,7 +250,7 @@ function checkCommitments(acc: Acc): void {
     }
   }
   if (bounds.length === 0 || p.effects.length === 0) return;
-  const dry = applyEffects(state, p.effects, ctx, { actorId: p.actorId, logConsistency: false });
+  const dry = applyEffects(state, p.effects, ctx, { actorId: p.actorId, source: p.source ?? "player", logConsistency: false });
   for (const b of bounds) {
     const touched = dry.applied.some((e) => e.path === b.path);
     if (!touched) continue;
@@ -296,9 +303,9 @@ function checkCapacity(acc: Acc): void {
   const capNow = state.company.operating.logisticsCapacityStores;
   // Only the company's own operational change (its move / internal operations) adds capacity;
   // an outside actor writing the field can't make an expansion consistent.
-  const capEffects = isCompanySide(state, p.actorId) ? p.effects.filter((e) => e.path === "company.operating.logisticsCapacityStores") : [];
+  const capEffects = writerAuthority(state, writerOf(p)) !== "external" ? p.effects.filter((e) => e.path === "company.operating.logisticsCapacityStores") : [];
   const capAfter = capEffects.length
-    ? (getAtPath(applyEffects(state, capEffects, ctx, { logConsistency: false }).state, "company.operating.logisticsCapacityStores") as number)
+    ? (getAtPath(applyEffects(state, capEffects, ctx, { actorId: p.actorId, source: p.source ?? "player", logConsistency: false }).state, "company.operating.logisticsCapacityStores") as number)
     : capNow;
   const requested = p.pipeline.reduce((s, e) => s + e.stores, 0);
   if (existing + requested <= capAfter) return;

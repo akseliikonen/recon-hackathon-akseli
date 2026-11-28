@@ -3,7 +3,7 @@
 // All functions are pure: they return a new GameTree and never mutate the input. Existing
 // nodes are never changed after creation, except that a parent records its new child id.
 import type { FutureWorld, GameTree, KpiKey, Kpis, Mechanism, Move, ReactionTree, StateDiff, TrajectoryStats, TreeNode, WorldState } from "../types";
-import { expandPattern, getAtPath } from "./paths";
+import { FORBIDDEN_SEGMENTS, expandPattern, getAtPath } from "./paths";
 
 export interface RootOptions {
   id?: string;
@@ -71,6 +71,7 @@ function nextNodeId(tree: GameTree): string {
 export function addChild(tree: GameTree, parentId: string, input: ChildInput): { tree: GameTree; node: TreeNode } {
   const parent = getNode(tree, parentId);
   const id = input.id ?? nextNodeId(tree);
+  if (FORBIDDEN_SEGMENTS.has(id)) throw new Error(`Invalid tree node id "${id}"`);
   if (Object.hasOwn(tree.nodes, id)) throw new Error(`Tree node "${id}" already exists`);
   const chosen = input.chosenWorldId ? input.worlds?.find((w) => w.id === input.chosenWorldId) : undefined;
   const simShare = input.simShare ?? chosen?.simShare ?? 1;

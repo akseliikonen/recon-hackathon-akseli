@@ -15,6 +15,7 @@
 // its title/description; only the company (internal) and the acting actor do.
 import { ActorPostureSchema } from "../schemas";
 import type {
+  ActorType,
   ClampRule,
   Clock,
   Effect,
@@ -103,10 +104,37 @@ type WriteResult = WriteOk | { ok: false; reason: string };
 
 const POSTURES = ActorPostureSchema.options as readonly string[];
 
-/** Is the effect source the company itself (leadership / model / an internal department)? */
-export function isCompanySide(state: WorldState, actorId?: string): boolean {
-  if (!actorId || actorId === "player") return true;
-  return hasOwnKey(state.actors, actorId) && state.actors[actorId].type === "internal";
+/** Who is writing: the acting actor, the source string, an optional declared actor type, the move. */
+export interface Writer {
+  actorId?: string;
+  /** agentId | "player" | "surprise" | "model". Omitted = "player" for proposals; applyEffects defaults to "model". */
+  source?: string;
+  actorType?: ActorType | "white";
+  moveId?: string;
+}
+
+/**
+ * Authority of a writer (path rule `owner`):
+ *   "player"   the leadership's own move: no actor, source "player" (or "model" applying a move)
+ *   "company"  the company's state model / internal departments (internal actor or source)
+ *   "external" everyone else: any non-internal actor or actor type, surprises, unknown sources
+ * Decided by actorId, actorType AND source, so e.g. source "comp-a" without an actorId is external.
+ */
+export function writerAuthority(state: WorldState, w: Writer): "player" | "company" | "external" {
+  const isInternal = (id: string) => hasOwnKey(state.actors, id) && state.actors[id].type === "internal";
+  if (w.actorType !== undefined && w.actorType !== "internal") return "external";
+  if (w.actorId !== undefined && w.actorId !== "player") return isInternal(w.actorId) ? "company" : "external";
+  const src = w.source;
+  if (src === undefined || src === "player") return w.actorType === "internal" ? "company" : "player";
+  if (src === "model") return w.moveId ? "player" : "company";
+  return isInternal(src) ? "company" : "external";
+}
+
+/** May this writer write a path with the given owner rule? */
+export function mayWrite(state: WorldState, owner: PathRule["owner"], w: Writer): boolean {
+  if (!owner) return true;
+  const a = writerAuthority(state, w);
+  return owner === "player" ? a === "player" : a !== "external";
 }
 
 /** "private" if any effect touches a path the public can't observe (U3), else undefined (= public). */
@@ -181,8 +209,9 @@ function writeEffect(
   effect: Effect,
   path: string,
   rule: PathRule,
-  clamps: readonly ClampRule[],
+  ctx: GameContext,
 ): WriteResult {
+  const clamps: readonly ClampRule[] = ctx.industry.clamps ?? [];
   const segs = splitPath(path);
   if (segs[0] === "actors" && !hasOwnKey(draft.actors, segs[1])) return { ok: false, reason: `unknown actor "${segs[1]}"` };
   if (!rule.ops.includes(effect.op)) return { ok: false, reason: `op "${effect.op}" not allowed on ${rule.kind} path "${path}"` };
@@ -241,6 +270,10 @@ function writeEffect(
     case "string": {
       if (typeof effect.value !== "string") return { ok: false, reason: `value for "${path}" must be a string` };
       if (rule.values && !rule.values.includes(effect.value)) return { ok: false, reason: `"${effect.value}" is not allowed for "${path}"` };
+      if (rule.valuesFrom === "entryModes" && !ctx.industry.entryModes.some((m) => m.id === effect.value)) {
+        return { ok: false, reason: `"${effect.value}" is not an entry mode of the industry pack` };
+      }
+      if (rule.maxLength !== undefined && effect.value.length > rule.maxLength) return { ok: false, reason: `value for "${path}" is longer than ${rule.maxLength}` };
       if (rule.kind === "posture" && !POSTURES.includes(effect.value)) {
         return { ok: false, reason: `"${effect.value}" is not a posture (${POSTURES.join("|")})` };
       }
@@ -264,7 +297,7 @@ export function applyEffects(state: WorldState, effects: readonly Effect[], ctx:
   const wave = opts.wave ?? 0;
   const source = opts.source ?? "model";
   const vars: PathVars = { self: opts.actorId, companyId: state.meta.companyId };
-  const clamps = ctx.industry.clamps ?? [];
+  const writer: Writer = { actorId: opts.actorId, source, moveId: opts.moveId };
   const eventId = opts.eventId ?? (opts.moveId ? `ev-r${round}-move-${opts.moveId}` : nextEventId(state, round, wave));
 
   const applied: Effect[] = [];
@@ -278,11 +311,11 @@ export function applyEffects(state: WorldState, effects: readonly Effect[], ctx:
       rejected.push({ effect, reason: pc.reason });
       return;
     }
-    if (pc.rule.ownerOnly && !isCompanySide(state, opts.actorId)) {
-      rejected.push({ effect, reason: `"${pc.path}" is a company decision; ${opts.actorId} can't change it` });
+    if (!mayWrite(state, pc.rule.owner, writer)) {
+      rejected.push({ effect, reason: `"${pc.path}" is a ${pc.rule.owner} decision; ${opts.actorId ?? source} can't change it` });
       return;
     }
-    const w = writeEffect(draft, effect, pc.path, pc.rule, clamps);
+    const w = writeEffect(draft, effect, pc.path, pc.rule, ctx);
     if (!w.ok) {
       rejected.push({ effect, reason: w.reason });
       return;
@@ -399,7 +432,9 @@ export function expireTemporaryEffects(state: WorldState, opts: ExpireOptions = 
   }
 
   if (reverted.length > 0) {
-    const visibility = defaultEventVisibility(draft, reverted);
+    // Visibility over EVERY due effect (a skipped hidden revert still makes the event private);
+    // the description is built only from the reverted effects, which visibleEvent redacts per viewer.
+    const visibility = defaultEventVisibility(draft, [...due.map((t) => t.effect), ...reverted]);
     draft.eventLog.push({
       id: nextEventId(draft, round, 0),
       round,
@@ -407,7 +442,7 @@ export function expireTemporaryEffects(state: WorldState, opts: ExpireOptions = 
       source: "model",
       type: "derived",
       title: `${reverted.length} temporary effect(s) expired`,
-      description: due.map((t) => `${t.effect.path}: ${t.effect.reason} (applied round ${t.appliedRound})`).join("; "),
+      description: describeEffects(reverted),
       effects: reverted,
       evidence: [],
       timestamp: eventTimestamp(draft.meta, round, opts.clock),

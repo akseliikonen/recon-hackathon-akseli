@@ -26,12 +26,18 @@ export interface PathRule {
   /** Hard bounds from the schema (applied after pack clamps, and on expiry reverts). */
   bounds?: { min?: number; max?: number };
   /**
-   * Company-owned decision paths (strategy): only the company itself may write them
-   * (no actorId, "player", or an internal actor). External actors are rejected.
+   * Who may write the path (see effects.ts `writerAuthority`):
+   *   "player"  = only the leadership's own move (source "player", or the model applying a move)
+   *   "company" = the player or the company's internal departments
+   * Omitted = anyone (subject to agent scopes). External writers are rejected.
    */
-  ownerOnly?: boolean;
+  owner?: "player" | "company";
   /** Allowed string values (enum-like paths, e.g. channel ids). */
   values?: readonly string[];
+  /** Allowed string values taken from the industry pack. */
+  valuesFrom?: "entryModes";
+  /** Max string length for free-text values. */
+  maxLength?: number;
   note?: string;
 }
 
@@ -41,8 +47,11 @@ const SET_ONLY: readonly EffectOp[] = ["set"];
 const NON_NEGATIVE = { min: 0 };
 const CHANNELS = ["stores", "ecommerce", "click_collect", "b2b", "marketplace"] as const;
 
-/** Path segments that could reach Object.prototype; never valid in a world-state path. */
-export const FORBIDDEN_SEGMENTS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype"]);
+/**
+ * Path segments / keys that could reach or shadow Object.prototype ("__proto__", "constructor",
+ * "toString", "hasOwnProperty", ...): never valid in a world-state path or as a created key.
+ */
+export const FORBIDDEN_SEGMENTS: ReadonlySet<string> = new Set(["__proto__", "constructor", "prototype", ...Object.getOwnPropertyNames(Object.prototype)]);
 
 /** Company KPIs that are inputs/stocks (not derived), so effects may move them. */
 export const WRITABLE_COMPANY_KPIS = ["priceIndex", "awareness", "nps"] as const;
@@ -83,16 +92,18 @@ export const EFFECT_WHITELIST: readonly PathRule[] = [
     bounds: { min: 0, max: 1 },
   },
   // Money flows and capacity can't go negative (U7 cash/financing rules live in consistency.ts).
-  { pattern: "company.operating.marketingQ", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE },
-  { pattern: "company.operating.financingQ", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE },
-  { pattern: "company.operating.acquisitionsQ", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE },
+  // Company spending decisions and own capacity: only the company (player / internal departments).
+  { pattern: "company.operating.marketingQ", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE, owner: "company" },
+  { pattern: "company.operating.financingQ", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE, owner: "company" },
+  { pattern: "company.operating.acquisitionsQ", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE, owner: "company" },
+  { pattern: "company.operating.logisticsCapacityStores", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE, owner: "company" },
+  // Costs imposed by others (penalties, rent) stay writable by external actors.
   { pattern: "company.operating.extraCostsQ", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE },
-  { pattern: "company.operating.logisticsCapacityStores", kind: "number", ops: NUM_OPS, bounds: NON_NEGATIVE },
   { pattern: "company.operating.*", kind: "number", ops: NUM_OPS, note: "lever inputs and agent modifiers" },
-  // Company decisions written by the state model's levers (applyMove); never by external actors.
-  { pattern: "company.strategy.channels", kind: "list", ops: LIST_OPS, ownerOnly: true, values: CHANNELS },
-  { pattern: "company.strategy.positioning", kind: "string", ops: SET_ONLY, ownerOnly: true },
-  { pattern: "company.strategy.entryMode", kind: "string", ops: SET_ONLY, ownerOnly: true },
+  // Leadership decisions, written by the state model's levers when applying a player move only.
+  { pattern: "company.strategy.channels", kind: "list", ops: LIST_OPS, owner: "player", values: CHANNELS },
+  { pattern: "company.strategy.positioning", kind: "string", ops: SET_ONLY, owner: "player", maxLength: 120 },
+  { pattern: "company.strategy.entryMode", kind: "string", ops: SET_ONLY, owner: "player", valuesFrom: "entryModes" },
   // Optional field (schema fix on main): company-level flags (finance/ops flags).
   { pattern: "company.flags", kind: "list", ops: LIST_OPS, createIfMissing: true },
   { pattern: "market.priceLevelIndex", kind: "number", ops: NUM_OPS, bounds: { min: 0.01 } },

@@ -127,7 +127,8 @@ export function isPathVisible(cls: VisibilityClass, selfId: string, path: string
     case "environment":
       return true;
     case "meta":
-      return a !== "seed";
+      // The strategic question is company-internal (U3 beats U1's "every prompt").
+      return a !== "seed" && (a !== "strategicQuestion" || cls === "internal");
     case "actors":
       if (a === selfId) return true;
       return b === undefined || PUBLIC_ACTOR_FIELDS.has(b);
@@ -175,9 +176,18 @@ function visibleEvent(cls: VisibilityClass, selfId: string, event: WorldEvent, s
   if (cls === "full" || event.actorId === selfId) return copy;
   copy.effects = copy.effects.filter((e) => isPathVisible(cls, selfId, e.path, state));
   if (copy.effects.length < event.effects.length) {
-    // The free-text description may quote the hidden values: rebuild it from what is visible.
+    // Free text (title, description, evidence notes) may quote the hidden values: rebuild it
+    // from what the viewer can see.
     const hidden = event.effects.length - copy.effects.length;
+    const who =
+      event.actorId && hasOwnKey(state.actors, event.actorId)
+        ? state.actors[event.actorId].name
+        : event.source === "player" || event.source === "model"
+          ? "The company"
+          : event.actorId ?? event.source;
+    copy.title = copy.effects.length ? `${who} took an action (partly non-public)` : `${who} took a non-public action`;
     copy.description = [copy.effects.length ? describeEffects(copy.effects) : "", `${hidden} detail(s) not observable`].filter(Boolean).join("; ");
+    copy.evidence = copy.evidence.map(({ note: _note, ...rest }) => rest);
   }
   return copy;
 }
@@ -256,7 +266,8 @@ function hiddenList(cls: VisibilityClass): string[] {
 export function visibleStateFor(actorType: ViewerType, actorId: string, state: WorldState): VisibleState {
   const cls = visibilityClassFor(actorType, actorId, state);
   const self = hasOwnKey(state.actors, actorId) ? state.actors[actorId] : undefined;
-  const actors: Record<string, VisibleActor> = {};
+  // Null prototype: an own "__proto__" key in the state can't re-prototype the map.
+  const actors: Record<string, VisibleActor> = Object.create(null);
   for (const [id, a] of Object.entries(state.actors)) {
     if (id === actorId) continue;
     actors[id] = visibleActor(a, cls, actorId);
