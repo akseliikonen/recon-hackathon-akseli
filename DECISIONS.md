@@ -28,3 +28,10 @@
 - Assumptions carry `stance` (benign/expected) so that only "this will not hurt us" assumptions can be challenged.
 - Org knowledge lives in `data/org/` (outside the engine) and is labelled synthetic; the engine stays company-agnostic.
 - Session learning (feedback) is stored client-side per profile in localStorage `recon.learning.v1`, separate from world states, so it survives branch navigation.
+
+
+## PROMPT_UPDATE_3 (2026-11-29 night)
+- Kept all engine and API functionality; the change is UI/information hierarchy. Old screens stay reachable (advanced setup, full briefing, step-by-step entry builder, compare & summary).
+- Unentered futures are not materialised as tree nodes; they come from a per-browser cache (`recon.rounds.v1`) and become nodes via `/api/round/choose` when entered.
+- World titles: deterministic naming rule from the main theme (e.g. "Price war", "<priority> slows down"); duplicates qualified by the second theme.
+- §13 diversity: a repeated main lesson costs 4 points in the greedy pick; order shown = team's knowledge gap, then impact.

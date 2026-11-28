@@ -68,7 +68,7 @@ function Header({ game }: { game: GameSession | null }) {
           </svg>
         </span>
         <span className="hdr__name">ReCon</span>
-        <span className="hdr__sub">Market Entry War Game</span>
+        <span className="hdr__sub">Adaptive Strategic Learning</span>
       </div>
 
       <div className="hdr__context">
@@ -234,6 +234,20 @@ function StatusBar({ game }: { game: GameSession | null }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { state } = useStore();
+  // PROMPT_UPDATE_3 §19: the leadership-facing views drop the grid, phase rail and technical status bar.
+  const simple = !state.game || state.screen === "war-room" || state.screen === "compare";
+  if (simple)
+    return (
+      <div className="shell shell--simple">
+        <div className="shell__top">
+          <Header game={state.game} />
+        </div>
+        <main className="frame page" id="main">
+          {children}
+        </main>
+        {state.game && <SimpleFooter />}
+      </div>
+    );
   return (
     <div className="shell">
       <GridBackdrop />
@@ -246,5 +260,26 @@ export function AppShell({ children }: { children: ReactNode }) {
       </main>
       <StatusBar game={state.game} />
     </div>
+  );
+}
+
+function SimpleFooter() {
+  const { dispatch } = useStore();
+  const [confirming, setConfirming] = useState(false);
+  return (
+    <footer className="status">
+      <div className="status__left" />
+      <div className="status__right">
+        {confirming ? (
+          <span className="status__confirm">
+            Discard this exploration?
+            <button type="button" className="status__link status__link--danger" onClick={() => (setConfirming(false), dispatch({ type: "game/reset" }))}>Discard</button>
+            <button type="button" className="status__link" onClick={() => setConfirming(false)}>Keep</button>
+          </span>
+        ) : (
+          <button type="button" className="status__link" onClick={() => setConfirming(true)}>New exploration</button>
+        )}
+      </div>
+    </footer>
   );
 }

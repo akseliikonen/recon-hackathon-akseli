@@ -511,7 +511,14 @@ async function futuresFromTree(
     let title = m?.strategicTitle ?? w.title;
     const n = (seenTitles.get(title) ?? 0) + 1;
     seenTitles.set(title, n);
-    if (n > 1) title = `${title} (variant ${n})`;
+    if (n > 1) {
+      // Distinguish by the future's second lesson before falling back to a variant number.
+      const second = m?.themes[1];
+      const QUAL: Record<string, string> = { competitive_price: "amid price cuts", competitive_escalation: "as competitors push back", customer_response: "with slow customer uptake", resource_strain: "while resources are stretched", capital: "with cash running tight", supplier_dependency: "with supply strain", regulatory: "amid public pushback", demand_upside: "with strong early demand" };
+      const q = second ? `${title} ${QUAL[second]}` : undefined;
+      title = q && !seenTitles.has(q) ? q : `${title} (variant ${n})`;
+      seenTitles.set(title, 1);
+    }
     return { ...w, title, plausibility: m?.plausibility ?? w.plausibility, narrative: m?.summary ? `${m.summary} ${w.narrative}` : w.narrative };
   });
   learning.candidates = learning.candidates.map((c) => ({ ...c, title: candidates.find((w) => w.id === c.worldId)?.title ?? c.title }));

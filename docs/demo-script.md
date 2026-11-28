@@ -5,6 +5,15 @@
 
 Before the pitch, open the built app (`npm run build`, serve `dist/`, or the Cloudflare Pages URL) and click **New game** so the browser starts clean. The header badge shows `MOCK · IN-BROWSER` when no API is reachable; the flow is identical.
 
+## Simplified flow (PROMPT_UPDATE_3) — use this
+1. Open the link → **Begin strategic exploration** (Thansen, organisational knowledge listed, the strategic question).
+2. World State 0: external, internal, leadership understanding (synthetic records). Click **Explore this plan** (the board draft from the records).
+3. Three futures appear at once; the tree on the left grows. Read the Analyst card: *"Your biggest risk may not be in the new market."*
+4. Switch **Team A → Team B**: same futures, different priority and a different main lesson — *Same company. Same decision. Same possible futures. Different learning needs.*
+5. **Explore this future → Enter this world**: what happened, how we got here, what changed, what to learn. Pick one of the suggested actions (e.g. *Limit the initial rollout*).
+6. Click **World State 0** in the tree and try a different decision — earlier branches stay. **Compare paths & summary** for the conditional plan.
+
+## Older detailed script (previous UI)
 ## 0:00–0:30 — The problem
 "AI can generate unlimited futures. A leadership team has an hour. ReCon picks the futures that teach *this* team the most."
 

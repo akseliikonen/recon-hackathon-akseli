@@ -357,9 +357,9 @@ const WORLD_CONSEQUENCE: Record<Theme, (prio?: string) => string> = {
 
 export function strategicTitle(themes: Theme[], bad: boolean, game: GameContext): string {
   const prio = priorityName(game);
-  if (!themes.length) return "Controlled market entry";
-  if (!bad && themes[0] !== "demand_upside") return "Controlled market entry";
-  return WORLD_TITLE[themes[0]](prio);
+  // The title always names the future's main mechanism, so it matches its one-line summary.
+  void bad;
+  return themes.length ? WORLD_TITLE[themes[0]](prio) : "Controlled market entry";
 }
 
 export function worldConsequence(themes: Theme[], game: GameContext): string {
@@ -473,26 +473,26 @@ export function nextQuestionFor(insights: StrategicInsight[]): NextQuestion {
   const top = insights.find((i) => i.classification !== "already_understood") ?? insights[0];
   if (!top) return { question: "What would change your mind about this decision?", why: "No strong signal emerged; compare a different decision from the same world.", experiments: [{ title: "Continue without intervention", why: "Baseline for comparison", moveText: "Keep the current plan" }] };
   const theme = top.themes[0];
-  const EXP: Record<Theme, { title: string; moveText: string }[]> = {
+  const EXP: Record<Theme, { title: string; moveText: string; why?: string }[]> = {
     resource_strain: [
-      { title: "Limit the initial rollout", moveText: "Pause expansion after the first stores and delay further openings by 2 quarters" },
-      { title: "Ring-fence existing priorities", moveText: "Hire a local country manager and add third-party logistics capacity for 4 stores" },
-      { title: "Online-first entry", moveText: "Enable ecommerce and click_collect and delay store openings by 2 quarters" },
-      { title: "Stage-gate further investment", moveText: "Freeze capex until stores reach break-even and wait for signal" },
+      { title: "Limit the initial rollout", moveText: "Pause expansion after the first stores and delay further openings by 2 quarters", why: "Reduce immediate resource commitments and test whether existing priorities can be protected" },
+      { title: "Ring-fence existing priorities", moveText: "Hire a local country manager and add third-party logistics capacity for 4 stores", why: "Give the entry its own management and logistics so it stops drawing on the home organisation" },
+      { title: "Online-first entry", moveText: "Enable ecommerce and click_collect and delay store openings by 2 quarters", why: "Test demand with far less capital and management load before committing to stores" },
+      { title: "Stage-gate further investment", moveText: "Freeze capex until stores reach break-even and wait for signal", why: "Release more capital only when the first stores prove themselves" },
     ],
     capital: [
-      { title: "Stage-gate further investment", moveText: "Freeze capex until stores reach break-even and wait for signal" },
+      { title: "Stage-gate further investment", moveText: "Freeze capex until stores reach break-even and wait for signal", why: "Release more capital only when the first stores prove themselves" },
       { title: "Secure financing first", moveText: "Raise capital 10M" },
       { title: "Slower rollout", moveText: "Delay openings by 2 quarters" },
     ],
     competitive_price: [
-      { title: "Match on key lines only", moveText: "Cut prices 3% and add services 2%" },
-      { title: "Hold price, differentiate", moveText: "Add services 3% and increase marketing spend 20%" },
+      { title: "Match on key lines only", moveText: "Cut prices 3% and add services 2%", why: "Defend where customers compare prices and protect margin elsewhere" },
+      { title: "Hold price, differentiate", moveText: "Add services 3% and increase marketing spend 20%", why: "Test whether service and visibility can win customers without a price war" },
       { title: "Continue without intervention", moveText: "Keep the current plan" },
     ],
     competitive_escalation: [
-      { title: "Counter-campaign", moveText: "Run a campaign of 400k for 2 rounds" },
-      { title: "Differentiate on services", moveText: "Add services 3%" },
+      { title: "Counter-campaign", moveText: "Run a campaign of 400k for 2 rounds", why: "See whether matching the incumbents' noise keeps awareness growing" },
+      { title: "Differentiate on services", moveText: "Add services 3%", why: "Compete on what the incumbents do not offer instead of on their terms" },
       { title: "Continue without intervention", moveText: "Keep the current plan" },
     ],
     customer_response: [
@@ -516,7 +516,7 @@ export function nextQuestionFor(insights: StrategicInsight[]): NextQuestion {
   return {
     question: top.suggestedResearchQuestion,
     why: `The critical uncertainty is now ${THEME_LABEL[theme]}. Comparing these decisions from the same world shows how sensitive the outcome is to it. These are experiments to explore, not recommendations.`,
-    experiments: EXP[theme].map((e) => ({ ...e, why: `Tests ${THEME_LABEL[theme]}` })),
+    experiments: EXP[theme].map((e) => ({ ...e, why: e.why ?? `Tests ${THEME_LABEL[theme]}` })),
   };
 }
 

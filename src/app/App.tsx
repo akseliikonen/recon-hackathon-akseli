@@ -2,7 +2,8 @@ import { Component, type ErrorInfo, type ReactNode } from "react";
 import { Briefing } from "./screens/Briefing";
 import { EntrySetup } from "./screens/EntrySetup";
 import { Compare } from "./screens/Report";
-import { WarRoom } from "./screens/WarRoom";
+import { Explore } from "./screens/Explore";
+import { Setup } from "./screens/Setup";
 import { Start } from "./screens/Start";
 import { AppShell } from "./shell/AppShell";
 import { STORAGE_KEY } from "./state/persist";
@@ -55,18 +56,18 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
 
 function Screens() {
   const { state } = useStore();
-  if (!state.game) return <Start />;
+  if (!state.game) return <Setup />;
   switch (state.screen) {
     case "briefing":
       return <Briefing />;
     case "entry":
       return <EntrySetup />;
     case "war-room":
-      return <WarRoom />;
+      return <Explore />;
     case "compare":
       return <Compare />;
     default:
-      return <Start />;
+      return <Setup />;
   }
 }
 
