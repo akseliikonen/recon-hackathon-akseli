@@ -1,0 +1,7 @@
+# Maritime · optional agent hosting challenge
+
+The organizer invites teams to enter an agent that keeps working on Maritime after the local laptop closes. The entry can use the same project as the Atenos or Viran submission. Add the Maritime entry and a short account of how the team used the platform on **My team**. Maritime reviews the write-up after demos. This track has no separate live demo. [Official challenge and entry instructions](https://prompthack.aaltoes.com/hackathon-05/tools/maritime)
+
+The top three agents each receive three months of the Growth plan. First place also receives $100 in LLM credits, and second and third place each receive $50. The event page separately offers a one-month Growth trial requiring a payment card. It says the plan renews at $100 per month unless canceled in Billing. Check current terms before redeeming. [Event offer](https://prompthack.aaltoes.com/hackathon-05/tools/maritime) · [Maritime](https://maritime.sh)
+
+For the proposed Atenos demo, a possible use is to persist a leadership checkpoint, run alternative futures after the user disconnects, then retrieve the completed comparison. For Viran, a possible use is periodic observation of a buyer’s newly published procurement signals. Either claim would need a deployed run and a saved result before it belongs in a submission. [Atenos implementation research](../research/finland-entry.md) · [Viran demo outline](../viran.md)

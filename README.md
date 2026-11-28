@@ -1,6 +1,8 @@
 # ReCon · Prompt Strategy Hackathon
 
-**Start with the [Viran research and demo outline](docs/viran.md).** The latest discussion explored predicting Finnish public cybersecurity purchases. Forssa gives the team a historical example to test. The other direction we explored was helping companies rehearse entry into the Finnish market for Atenos.
+Team ReCon is exploring two decisions. For **Atenos**, can a foreign supplier commit to local service in Finland, and how should it respond if a partner or competitor changes the economics? For **Viran**, can a supplier identify a Finnish public purchase early enough to act? Start with the [Finland simulation and experiments](docs/research/finland-entry.md) or the [Forssa research and demo outline](docs/viran.md).
+
+**Submit by Sunday 29 November at 15:00 Helsinki time.** The [event guide](docs/prompt-hack.md) covers the schedule, team rules, submission steps, demo rooms, judging and tools.
 
 | Team resource | Contents |
 | --- | --- |
@@ -8,10 +10,12 @@
 | [Finnish procurement research](docs/viran.md) | Five types of early signal, cybersecurity examples, dataset access and validation plan |
 | [Atenos brief](docs/briefs/atenos.md) | Strategic response simulation, deliverables and original case materials |
 | [Atenos product exploration](docs/atenos.md) | Finland entry concept, industry shortlist, employee data and alternative product ideas |
+| [Atenos technical research](docs/research/finland-entry.md) · [six-page report](docs/research/finland-entry-simulation.pdf) | Agent roles, Finnish evidence, a real buyer replay, stress tests and a weekend implementation plan |
+| [Runnable experiment](experiments/finland_simulation_experiment.py) · [research prompt](docs/research/atenos-research-prompt.md) | Reproduce the results offline or continue investigating with the team |
 | [Vireon case notes](docs/vireon.md) · [data dictionary and CSVs](data/vireon-data/README.md) | Fictional company, four leadership decisions, primary data and its limits |
+| [Maritime tool challenge](docs/briefs/maritime.md) | Entry conditions, what to show the judges and the three prizes |
+| [Original sponsor PDFs](docs/briefs/originals/) | Atenos challenge, Vireon case background and Viran slides |
 
 ## Hackathon status · 28 November 2026
 
-Team ReCon has explored both €1,000 tracks. Prompt Hack showed no selected challenge or submitted project when these notes were added. The repo holds research and source data. The demo ideas below are proposals.
-
-**Submission deadline: Sunday 29 November 2026, 15:00 Helsinki time (13:00 UTC).** One team write-up is judged across the tracks selected. Enter the project name, description and at least one challenge. The portal recommends a tagline, cover image, and link to the demo, repo or video. Explain who has the problem, what works, how AI contributes and what comes next. [Team submission](https://prompthack.aaltoes.com/hackathon-05/team/project)
+At 14:45 Helsinki time, the hub listed three team members. ReCon had yet to select a challenge, create a write-up, submit an entry or receive a demo slot. The script above runs the research experiments. The live multi-agent demo is a proposal. Check the hub for subsequent changes. [My team](https://prompthack.aaltoes.com/hackathon-05/team) · [Team submission](https://prompthack.aaltoes.com/hackathon-05/team/project)

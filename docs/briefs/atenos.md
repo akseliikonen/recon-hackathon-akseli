@@ -2,6 +2,8 @@
 
 Source: Prompt Hack MCP, hackathon-05, retrieved 28 November 2026. Track prize: €1,000.
 
+Team copies of the organizer materials are available here. [Original challenge PDF](originals/atenos-challenge.pdf) · [Vireon background PDF](originals/vireon-background.pdf) · [Vireon dataset and dictionary](../../data/vireon-data/README.md) · [Live track page](https://prompthack.aaltoes.com/hackathon-05/challenges/atenos)
+
 How might AI help a leadership team find out how others, outside and inside the company, will respond to a strategic move, before they commit to it?
 
 ## Why it matters

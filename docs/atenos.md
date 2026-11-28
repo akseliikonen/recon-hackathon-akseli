@@ -4,6 +4,8 @@ The team discussed specializing in one kind of strategic decision and grounding 
 
 ## Product concept
 
+The [technical investigation](research/finland-entry.md) takes the industrial-service case through a real procurement score replay, a competitor visibility test and a search for conditions that break the entry plan. The [research prompt](research/atenos-research-prompt.md) carries the other cases forward. Atenos describes its own product as decision support for executive teams and boards, including recording assumptions and following them over time. [Atenos](https://atenos.io/)
+
 A foreign company uploads its capabilities, costs, staffing, previous launches and constraints. Combine these with Finnish buyer requirements, competitor offers, distribution, regulation and relevant social or political changes. Show the observed evidence for each scenario, what is assumed about stakeholder behaviour, and which signal would help leadership choose a response. A market-fit assessment can be the entry screen.
 
 For workforce scenarios, use job-relevant language coverage, available skills, workload and employees' stated preferences about the specific travel or relocation arrangement. We discussed religious affiliation and decided to recommend excluding it from the concept. Where Finland's working-life privacy law applies, employment data must satisfy a direct necessity requirement. [Finlex, section 3](https://www.finlex.fi/api/media/statute-foreign-language-translation/688410/mainPdf/main.pdf?timestamp=2004-08-12T21%3A00%3A00.000Z)

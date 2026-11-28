@@ -2,6 +2,8 @@
 
 Source: Prompt Hack MCP, hackathon-05, retrieved 28 November 2026. Track prize: €1,000.
 
+**Judging.** Viran looks for an original signal that can be found repeatedly, a dated case proving the signal was available before the tender, and an explanation of what triggered the lead. Its judging notes place the emphasis on the method and proof. The slides give the criteria on page 5. [Original sponsor slides](originals/viran-slides.pdf) · [Live track page](https://prompthack.aaltoes.com/hackathon-05/challenges/viran)
+
 Find ways to see a public purchase coming before it is published.
 
 ## The problem
