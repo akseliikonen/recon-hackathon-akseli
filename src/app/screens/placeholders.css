@@ -1,0 +1,78 @@
+/* Routed placeholders (war room, compare) */
+.hold__main,
+.hold__side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-5);
+  min-width: 0;
+}
+.hold__head h1 {
+  font-size: var(--fs-2xl);
+  letter-spacing: -0.025em;
+}
+.hold__head p {
+  margin-top: var(--s-2);
+  max-width: 62ch;
+  font-size: var(--fs-lg);
+  line-height: 1.45;
+  color: var(--muted);
+}
+.hold__lever {
+  font-size: var(--fs-micro);
+  letter-spacing: 0.06em;
+  color: var(--text);
+  font-weight: 500 !important;
+}
+.hold__params {
+  color: var(--text-2);
+  white-space: normal;
+  word-break: break-word;
+}
+.hold__assume li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.hold__assume li:last-child {
+  border-bottom: 0;
+}
+.hold__steps {
+  display: flex;
+  flex-direction: column;
+}
+.hold__steps li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: var(--s-2);
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+.hold__steps .mono {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.hold__note {
+  margin-top: var(--s-4);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  line-height: 1.5;
+}
+.hold__note .mono {
+  color: var(--text);
+}
+.hold__actions {
+  display: flex;
+  gap: var(--s-2);
+  margin-top: var(--s-4);
+}
+.hold__where {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: var(--fs-xs);
+}

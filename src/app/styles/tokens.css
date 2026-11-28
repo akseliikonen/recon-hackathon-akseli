@@ -1,0 +1,101 @@
+/* ReCon design tokens (PROMPT §12). One accent. Status colours carry meaning only. */
+:root {
+  /* Surfaces */
+  --bg: #0b0c0e;
+  --panel: #121418;
+  --panel-raised: #171a1f;
+  --panel-sunken: #0e0f12;
+  --line: #23262d;
+  --line-strong: #353943;
+
+  /* Ink */
+  --text: #e8e9ec;
+  /* Secondary ink for long prose and inactive-but-readable labels (12.0:1 on the background). */
+  --text-2: #c9cbd0;
+  /* The floor for anything that must be read: 5.6:1 on panels, 6.0:1 on the background. */
+  --muted: #8a8f98;
+  /* Decorative only (grid coordinates, ruler numbers), 2.8:1. Never for text or controls. */
+  --faint: #555a64;
+  /* Third data tone after --text and --muted: bar fills that carry no text. */
+  --data-dim: #4a4f5a;
+  /* Floating surfaces (tooltips). */
+  --panel-overlay: #1c1f25;
+
+  /* The one accent: the player's move and primary actions. */
+  --accent: #ff6a1a;
+  --accent-hover: #ff7d38;
+  --accent-press: #e85c10;
+  --accent-ink: #0b0c0e;
+  --accent-wash: rgba(255, 106, 26, 0.09);
+  --accent-line: rgba(255, 106, 26, 0.55);
+
+  /* Status: positive delta, negative delta / threat, warning. */
+  --green: #3ddc97;
+  --red: #ff4d5e;
+  --amber: #ffb020;
+  --amber-wash: rgba(255, 176, 32, 0.08);
+  --amber-line: rgba(255, 176, 32, 0.4);
+  --red-wash: rgba(255, 77, 94, 0.08);
+  --red-line: rgba(255, 77, 94, 0.4);
+
+  /* Tints on top of the surfaces: text selection, the grid backdrop, table row hover, overlay shadow. */
+  --selection: rgba(255, 106, 26, 0.32);
+  --grid-line: rgba(255, 255, 255, 0.028);
+  --grid-fill: rgba(255, 255, 255, 0.004);
+  --grid-tick: rgba(255, 255, 255, 0.05);
+  --row-hover: rgba(255, 255, 255, 0.015);
+  --shadow-overlay: 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  /* Type */
+  --font-ui: "Inter Tight", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --fs-micro: 0.6875rem; /* 11 */
+  --fs-xs: 0.75rem; /* 12 */
+  --fs-sm: 0.8125rem; /* 13 */
+  --fs-md: 0.875rem; /* 14 */
+  --fs-lg: 1rem; /* 16 */
+  --fs-xl: 1.25rem; /* 20 */
+  --fs-2xl: 1.75rem; /* 28 */
+  --fs-3xl: 2.5rem; /* 40 */
+
+  /* Space (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+
+  /* Radius: sharp. Never above 6px. */
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-3: 6px;
+
+  /* Layout: the 12-column grid every screen and the backdrop share. */
+  --page-pad: 40px;
+  --gutter: 16px;
+  --page-max: 1680px;
+  --header-h: 44px;
+  --rail-h: 36px;
+  --ruler-h: 16px;
+  --status-h: 26px;
+  --chrome-top: calc(var(--header-h) + var(--rail-h) + var(--ruler-h));
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --t-fast: 120ms;
+  --t-med: 200ms;
+
+  --z-chrome: 20;
+  --z-tooltip: 60;
+}
+
+@media (max-width: 1320px) {
+  :root {
+    --page-pad: 32px;
+    --gutter: 12px;
+  }
+}
