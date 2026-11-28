@@ -13,6 +13,21 @@ import "./warroom.css";
 
 type Round = RoundResult & { candidates?: FutureWorld[]; learning?: LearningResult };
 const LS = "recon.learning.v1";
+/** Session log of insights shown (read by the Compare & report screen, §22). */
+export const LS_INSIGHTS = "recon.insights.v1";
+export const LS_PROFILE = "recon.profile.v1";
+
+function logInsights(learning: LearningResult | undefined, nodeId: string) {
+  if (!learning) return;
+  try {
+    const cur = JSON.parse(window.localStorage.getItem(LS_INSIGHTS) ?? "[]") as { id: string; profileId: string }[];
+    const add = learning.insights.slice(0, 4).map((i) => ({ ...i, nodeId, profileId: learning.profileId }));
+    const merged = [...cur.filter((x) => !add.some((a) => a.id === x.id && a.profileId === x.profileId)), ...add];
+    window.localStorage.setItem(LS_INSIGHTS, JSON.stringify(merged.slice(-60)));
+  } catch {
+    /* storage unavailable */
+  }
+}
 
 const CLASS_LABEL: Record<StrategicInsight["classification"], string> = {
   already_understood: "ALREADY UNDERSTOOD",
@@ -64,7 +79,13 @@ export function WarRoom() {
   const ctx = game.contextRef;
 
   const [profiles, setProfiles] = useState<LearningProfilesResult | null>(null);
-  const [profileId, setProfileId] = useState<string>("profile-a");
+  const [profileId, setProfileId] = useState<string>(() => {
+    try {
+      return window.localStorage.getItem(LS_PROFILE) ?? "profile-a";
+    } catch {
+      return "profile-a";
+    }
+  });
   const [beliefs, setBeliefs] = useState<Record<string, LeadershipBeliefState>>(loadBeliefs);
   const [round, setRound] = useState<{ key: string; data: Round } | null>(null);
   const [learning, setLearning] = useState<LearningResult | undefined>();
@@ -82,6 +103,14 @@ export function WarRoom() {
     }).catch((e) => setError(String(e.message ?? e)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LS_PROFILE, profileId);
+    } catch {
+      /* storage unavailable */
+    }
+  }, [profileId]);
 
   useEffect(() => {
     try {
@@ -112,6 +141,7 @@ export function WarRoom() {
       const r = (await api.runRound({ node, move, context: ctx, profileId: profile ? profileId : undefined, belief } as never)) as Round;
       setRound({ key, data: r });
       setLearning(r.learning);
+      logInsights(r.learning, node.id);
       if (belief && r.learning) {
         let b = belief;
         for (const i of r.learning.insights.slice(0, 3)) b = applyFeedback(b, i, "shown", node.id);
@@ -130,6 +160,7 @@ export function WarRoom() {
     const p = profiles?.profiles.find((x) => x.id === id);
     const res = await learningApi.learningAnalyze({ node, move, candidates: data.candidates, reactionTree: data.reactionTree, context: ctx, profileId: id, belief: beliefs[id] ?? p?.belief });
     setLearning(res);
+    logInsights(res, node.id);
   }
 
   async function runCompare() {
@@ -236,6 +267,7 @@ export function WarRoom() {
               )}
             </Panel>
           )}
+          <Button variant="primary" iconRight="arrow-right" onClick={() => dispatch({ type: "screen/set", screen: "compare" })}>Compare &amp; learning summary</Button>
           <TreeNav nodes={Object.values(game.tree.nodes)} currentId={node.id} onGo={(id) => { dispatch({ type: "tree/goto", nodeId: id }); dispatch({ type: "move/pending", move: null }); }} />
         </aside>
 

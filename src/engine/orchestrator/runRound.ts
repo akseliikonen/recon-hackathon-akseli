@@ -377,18 +377,26 @@ export function buildCandidates(samples: Sample[], postMove: WorldState, move: M
   const round = postMove.meta.round;
   const kp = postMove.company.kpis;
   const weights: Record<string, number> = {};
+  const usedTitles = new Set<string>();
   const worlds = picks.map((s, i) => {
     const share = counts[i] / Math.max(1, all.length);
     const k = s.kpis;
     const kpiPreview: Partial<Kpis> = { revenueQ: k.revenueQ, ebitQ: k.ebitQ, cash: k.cash, marketSharePct: k.marketSharePct, nps: k.nps, awareness: k.awareness, grossMarginPct: k.grossMarginPct, storesOpen: k.storesOpen, homeMarketStrain: k.homeMarketStrain };
     const mechIds = mechanisms.filter((m) => s.trajectoryIds.some((t) => m.trajectoryIds?.includes(t))).map((m) => m.id);
     const [lead, second] = salientPair(s.reactions);
+    // Distinct titles: add the next most salient reaction (or the surprise) when two futures share a lead pair.
+    let title = lead ? `${lead.title}${second ? ` · ${second.title}` : ""}` : "Quiet quarter";
+    if (usedTitles.has(title)) {
+      const extra = s.surprises[0]?.title ?? s.reactions.filter((x) => x.action !== "ignore" && x !== lead && x !== second).sort((a, b) => b.effects.length - a.effects.length)[0]?.title;
+      title = extra ? `${title} · ${extra}` : `${title} (variant ${i + 1})`;
+    }
+    usedTitles.add(title);
     const id = `w-r${round}-${move.id}-c${i}-${(previous.length + 1)}`.replace(/[^A-Za-z0-9_-]/g, "");
     weights[id] = s.count;
     return {
       id,
       kind: "other",
-      title: lead ? `${lead.title}${second ? ` · ${second.title}` : ""}` : "Quiet quarter",
+      title,
       narrative: s.reactions.filter((x) => x.action !== "ignore").map((x) => `${x.actorName}: ${x.title}.`).join(" ") + (s.surprises.length ? ` Surprise: ${s.surprises.map((x) => x.title).join(", ")}.` : ""),
       simShare: Math.round(share * 1000) / 1000,
       plausibility: plausibilityOf(share),

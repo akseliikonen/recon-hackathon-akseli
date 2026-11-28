@@ -339,7 +339,7 @@ function valueOf(t: Themed, belief: LeadershipBeliefState, insights: StrategicIn
     return seen?.feedback === "already_considered" ? 2 : seen && seen.timesShown > 0 ? 1 : 0;
   };
   // Gap weighted by how central each theme is to this future (first theme = most salient).
-  const W = [1, 0.35, 0.2];
+  const W = [1, 0.25, 0.1];
   let num = 0;
   let den = 0;
   t.themes.forEach((th, k) => {
@@ -374,8 +374,12 @@ function pick(themed: Themed[], belief: LeadershipBeliefState, insights: Strateg
   const pool = themed.filter(eligible);
   const chosen: { t: Themed; v: InformationValue }[] = [];
   const chosenThemes = new Set<Theme>();
-  // Reference world first: the most plausible candidate (ties: lower impact = more "ordinary").
-  const ref = [...pool].sort((a, b) => ORD[b.plausibility] - ORD[a.plausibility] || b.c.weight - a.c.weight)[0];
+  // Reference world first: among the plausible candidates, the one most relevant to this team
+  // (adaptive) or simply the most plausible one (baseline). Ties: higher construction weight.
+  const plausible = pool.filter((t) => t.plausibility !== "low");
+  const refPool = plausible.length ? plausible : pool;
+  const refScore = (t: Themed) => (score === baselineScore ? 0 : ORD[valueOf(t, belief, insights, new Set()).knowledgeGap]);
+  const ref = [...refPool].sort((a, b) => refScore(b) - refScore(a) || ORD[b.plausibility] - ORD[a.plausibility] || b.c.weight - a.c.weight)[0];
   if (ref) {
     chosen.push({ t: ref, v: valueOf(ref, belief, insights, chosenThemes) });
     ref.themes.forEach((x) => chosenThemes.add(x));

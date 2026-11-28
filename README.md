@@ -1,3 +1,29 @@
+# ReCon — Adaptive Strategic Learning Engine
+
+> **Don't simulate more futures. Explore the futures that teach you the most.**
+> ReCon models not only the world, but also leadership's understanding of it.
+
+```mermaid
+flowchart LR
+  OK[Organisational knowledge<br/>synthetic fixture] --> LB[Leadership Belief State]
+  WS[World State] --> AG[Stakeholder agents in waves]
+  LB --> BR[AI Analyst: exploration brief]
+  BR --> DIR[Game Director]
+  AG --> DIR --> CF[5–8 candidate futures<br/>state model applies consequences]
+  CF --> AN[AI Analyst: insights, knowledge gaps,<br/>~3 futures for this team]
+  LB --> AN
+  AN --> UI[War room: insights, world cards,<br/>next question, feedback]
+  UI -->|feedback| LB
+  UI -->|choose a world| WS
+```
+
+**Run:** `npm ci` · `npm run dev` (app + API) · `npm test` · `npm run sim -- --rounds 10` · `npm run learn` (two-profile demo) · `npm run build` (static `dist/`, works without a backend: `MOCK · IN-BROWSER`).
+**Deploy (Cloudflare Pages):** build command `npm run build`, output `dist`, functions in `/functions`. Optional env: `LLM_MODE=live`, `OPENROUTER_API_KEY`, `MODEL_FAST`, `MODEL_SMART`.
+**Docs:** [PROMPT_UPDATE_2](PROMPT_UPDATE_2.md) (current direction) · [execution plan](docs/plans/pu2-execution.md) · [3-minute demo script](docs/demo-script.md) · [PROGRESS](PROGRESS.md).
+**Data honesty:** leadership records in `data/org/` are synthetic demonstration data; plausibility is qualitative, not a forecast.
+
+---
+
 # ReCon · Prompt Strategy Hackathon
 
 **The entire backend is built around the [Strategic Response Simulation framework](docs/strategic-response-simulation.md).** The board chooses a Finland-entry move, agents react, the backend updates the situation, and leadership responds. Each branch carries its consequences forward so the board can compare decisions across rounds.

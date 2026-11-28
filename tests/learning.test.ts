@@ -12,7 +12,8 @@ describe("strategic learning layer", async () => {
 
   it("same candidate pool, different profiles → different priorities and explanations", () => {
     expect(ra.candidates.map((c) => c.worldId)).toEqual(rb.candidates.map((c) => c.worldId));
-    expect(ra.selection.map((s) => s.worldId)).not.toEqual(rb.selection.map((s) => s.worldId));
+    const bIds = new Set(rb.selection.map((s) => s.worldId));
+    expect(ra.selection.filter((s) => !bIds.has(s.worldId)).length).toBeGreaterThanOrEqual(2);
     expect(ra.insights[0].themes).not.toEqual(rb.insights[0].themes);
     expect(ra.selection.map((s) => s.whyThisMatters)).not.toEqual(rb.selection.map((s) => s.whyThisMatters));
   });
