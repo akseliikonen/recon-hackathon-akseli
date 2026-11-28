@@ -143,5 +143,106 @@
     "provenance": "fact",
     "retrievedOn": "2026-11-28",
     "notes": "Finnish guidance makes winter-tyre use conditional on weather or road conditions during this period. Weather and fitting capacity can shift the simulated sales peak. The regulation supplies no demand multiplier."
+  },
+  {
+    "id": "motonet-two-city-footprint",
+    "entity": "Motonet",
+    "metric": "listed_stores_by_municipality",
+    "value": {
+      "Vaasa": 1,
+      "Tampere": 2
+    },
+    "unit": "stores",
+    "scope": "Motonet department stores with a street address inside Vaasa or Tampere municipal boundaries",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.motonet.fi/tavaratalot",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Vaasa has one listing. Tampere has Lielahti and Linnainmaa. The chain also labels a third location Tampere, Pirkkala, whose street address lies in Pirkkala municipality. Include that store only if modelling the wider catchment."
+  },
+  {
+    "id": "puuilo-opening-investment",
+    "entity": "Puuilo",
+    "metric": "reported_opening_investment",
+    "value": {
+      "capex": 300000,
+      "inventory": 1500000
+    },
+    "unit": "EUR per opening",
+    "scope": "Management benchmark accompanying a Finnish discount-store cohort of 15 openings, with recent openings excluded as detailed on slide 24",
+    "asOf": "H1 FY2025 presentation",
+    "sourceUrl": "https://www.investors.puuilo.fi/files/documents/Puuilo%20Oyj%20H1_2025%20Puolivuotiskatsaus%20Johdon%20esitys.pdf#page=24",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Treat fixed investment and initial stock as distinct cash requirements. Use the amounts as a Finnish peer comparison. Thansen rent, supplier credit and initial inventory must be estimated independently."
+  },
+  {
+    "id": "puuilo-opening-payback",
+    "entity": "Puuilo",
+    "metric": "reported_average_store_payback",
+    "value": 19,
+    "unit": "months, approximate",
+    "scope": "Same opening cohort and presentation method as puuilo-opening-investment",
+    "asOf": "H1 FY2025 presentation",
+    "sourceUrl": "https://www.investors.puuilo.fi/files/documents/Puuilo%20Oyj%20H1_2025%20Puolivuotiskatsaus%20Johdon%20esitys.pdf#page=24",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Management defines payback as the time for cumulative store EBITDA to cover EUR 1.8m in combined capital expenditure and stock. This measure omits some costs, including inventory losses. An entrant with different margins or payment terms may see a different cash trajectory."
+  },
+  {
+    "id": "motonet-wd40-450ml",
+    "entity": "Motonet",
+    "metric": "advertised_consumer_prices",
+    "value": {
+      "regular": 9.99,
+      "memberOffer": 6.99,
+      "offerEnds": "2026-12-01"
+    },
+    "unit": "EUR per 450 ml can (price fields)",
+    "scope": "Finnish online product listing 60-8045, WD-40 Smart Straw 450 ml, excluding delivery",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.motonet.fi/tuote/wd-40-smartstraw-monitoimioljy-450-ml?product=60-8045",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Member-only offer with an expiry. The product's linked safety data use identifier 5032227460379, matching the EAN on the Puuilo listing. Actual sales volume, member take-up and promotion frequency are unknown."
+  },
+  {
+    "id": "puuilo-wd40-450ml",
+    "entity": "Puuilo",
+    "metric": "advertised_consumer_price",
+    "value": 9.99,
+    "unit": "EUR per 450 ml can",
+    "scope": "Finnish online product listing 10007414, WD-40 450 ml, EAN 5032227460379, excluding delivery",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.puuilo.fi/wd-40-monitoimioljy-450ml",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Use alongside motonet-wd40-450ml to compare the same branded pack on the same day. The item page displays a single price. A basket-level price index would require additional matched products."
+  },
+  {
+    "id": "fi-commerce-b-year2-wage",
+    "entity": "PAM and Finnish Commerce Federation",
+    "metric": "commerce_pay_scale_monthly",
+    "value": 2101,
+    "unit": "EUR per month",
+    "scope": "Commerce collective agreement, group B, second service year, outside Helsinki, Espoo, Kauniainen and Vantaa. Covers the Vaasa and Tampere geographical rate.",
+    "asOf": "2026-08-01/2027-04-30",
+    "sourceUrl": "https://www.pam.fi/wp-content/uploads/2025/05/Kaupan-alan-taulukkopalkat-1.8.2026-30.4.2027.pdf",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "Illustrative base rate for a qualifying job and service year. Classify each actual role before applying it. Shift premiums, employer costs and staffing levels are additional inputs. Refresh the rate after April 2027."
+  },
+  {
+    "id": "fi-general-vat",
+    "entity": "Finnish Tax Administration",
+    "metric": "general_vat_rate",
+    "value": 25.5,
+    "unit": "percent",
+    "scope": "Finland general rate. The authority explicitly lists car and bicycle repair among covered services.",
+    "asOf": "2026-11-28",
+    "sourceUrl": "https://www.vero.fi/en/businesses-and-corporations/taxes-and-charges/vat/rates-of-vat/",
+    "provenance": "fact",
+    "retrievedOn": "2026-11-28",
+    "notes": "The general rate took effect on 1 September 2024. For a standard-rated sale divide the VAT-inclusive price by 1.255 to calculate net sales. Check the classification of each line in a mixed basket."
   }
 ]
