@@ -4,6 +4,15 @@
 // effect) → hard bounds → write → temporary-effect bookkeeping → one WorldEvent with the
 // applied effects (+ one "consistency" event listing rejections/clamps) → optional
 // injected recompute hook. Never mutates its input.
+//
+// applyEffects enforces paths, ops, values and bounds only. The U7 money rules (capital can't
+// be spent twice, financing needs a stated assumption, capacity, lead times, visibility of what
+// an actor reacts to) are checked by world/consistency.ts `validateProposal`, which callers run
+// on LLM/agent proposals BEFORE applying `adjusted.effects` here.
+//
+// Event visibility: unless `visibility` is given, an event that touches any path hidden from the
+// public (company internals, actors' private fields) is "private" (U3), so outsiders never see
+// its title/description; only the company (internal) and the acting actor do.
 import { ActorPostureSchema } from "../schemas";
 import type {
   ClampRule,
@@ -17,7 +26,9 @@ import type {
   WorldState,
 } from "../types";
 import { eventTimestamp } from "./calendar";
-import { checkPath, getAtPath, hasParent, matchPattern, setAtPath, splitPath, type PathRule, type PathVars } from "./paths";
+import { checkPath, getAtPath, hasOwnKey, hasParent, matchPattern, matchRule, setAtPath, splitPath, type PathRule, type PathVars } from "./paths";
+import { describeEffect, describeEffects } from "./describe";
+import { isPathVisible } from "./visibility";
 
 /** Injected derived-KPI recompute (the state model's `recomputeDerived`). */
 export type RecomputeFn = (state: WorldState, ctx: GameContext) => WorldState;
@@ -43,6 +54,11 @@ export interface ApplyOptions {
   clock?: Clock;
   /** Override the generated event id. */
   eventId?: string;
+  /**
+   * The player's move being applied (state model applyMove): default type "move", the id is
+   * recorded on the event, default event id `ev-r{round}-move-{moveId}`.
+   */
+  moveId?: string;
   /** Called once after the effects are applied (e.g. recomputeDerived). */
   recompute?: RecomputeFn;
   /** Append a "consistency" event for rejections and clamps. Default true. */
@@ -86,6 +102,27 @@ interface WriteOk {
 type WriteResult = WriteOk | { ok: false; reason: string };
 
 const POSTURES = ActorPostureSchema.options as readonly string[];
+
+/** Is the effect source the company itself (leadership / model / an internal department)? */
+export function isCompanySide(state: WorldState, actorId?: string): boolean {
+  if (!actorId || actorId === "player") return true;
+  return hasOwnKey(state.actors, actorId) && state.actors[actorId].type === "internal";
+}
+
+/** "private" if any effect touches a path the public can't observe (U3), else undefined (= public). */
+export function defaultEventVisibility(state: WorldState, effects: readonly Effect[]): "private" | undefined {
+  return effects.some((e) => !isPathVisible("public", "", e.path, state)) ? "private" : undefined;
+}
+
+function boundsFor(path: string): PathRule["bounds"] {
+  return matchRule(path)?.bounds;
+}
+
+function applyBounds(v: number, bounds: PathRule["bounds"]): number {
+  if (bounds?.min !== undefined && v < bounds.min) return bounds.min;
+  if (bounds?.max !== undefined && v > bounds.max) return bounds.max;
+  return v;
+}
 
 /** Deterministic event id: unique within a state's (append-only) eventLog. */
 export function nextEventId(state: WorldState, round: number, wave: number, offset = 0): string {
@@ -147,7 +184,7 @@ function writeEffect(
   clamps: readonly ClampRule[],
 ): WriteResult {
   const segs = splitPath(path);
-  if (segs[0] === "actors" && !draft.actors[segs[1]]) return { ok: false, reason: `unknown actor "${segs[1]}"` };
+  if (segs[0] === "actors" && !hasOwnKey(draft.actors, segs[1])) return { ok: false, reason: `unknown actor "${segs[1]}"` };
   if (!rule.ops.includes(effect.op)) return { ok: false, reason: `op "${effect.op}" not allowed on ${rule.kind} path "${path}"` };
   if (!hasParent(draft, path)) return { ok: false, reason: `unknown path "${path}"` };
   const cur = getAtPath(draft, path);
@@ -179,6 +216,7 @@ function writeEffect(
     }
     case "list": {
       if (typeof effect.value !== "string") return { ok: false, reason: `value for list "${path}" must be a string` };
+      if (rule.values && !rule.values.includes(effect.value)) return { ok: false, reason: `"${effect.value}" is not allowed in "${path}" (${rule.values.join("|")})` };
       if (!missing && !Array.isArray(cur)) return { ok: false, reason: `"${path}" does not hold a list` };
       const list = missing ? [] : [...(cur as string[])];
       const has = list.includes(effect.value);
@@ -202,6 +240,7 @@ function writeEffect(
     case "posture":
     case "string": {
       if (typeof effect.value !== "string") return { ok: false, reason: `value for "${path}" must be a string` };
+      if (rule.values && !rule.values.includes(effect.value)) return { ok: false, reason: `"${effect.value}" is not allowed for "${path}"` };
       if (rule.kind === "posture" && !POSTURES.includes(effect.value)) {
         return { ok: false, reason: `"${effect.value}" is not a posture (${POSTURES.join("|")})` };
       }
@@ -212,10 +251,6 @@ function writeEffect(
       return { ok: true, applied, previous: prev, changed: prev !== effect.value, inverse };
     }
   }
-}
-
-function describeEffect(e: Effect): string {
-  return `${e.path} ${e.op} ${typeof e.value === "number" ? round6(e.value) : JSON.stringify(e.value)}`;
 }
 
 /**
@@ -230,7 +265,7 @@ export function applyEffects(state: WorldState, effects: readonly Effect[], ctx:
   const source = opts.source ?? "model";
   const vars: PathVars = { self: opts.actorId, companyId: state.meta.companyId };
   const clamps = ctx.industry.clamps ?? [];
-  const eventId = opts.eventId ?? nextEventId(state, round, wave);
+  const eventId = opts.eventId ?? (opts.moveId ? `ev-r${round}-move-${opts.moveId}` : nextEventId(state, round, wave));
 
   const applied: Effect[] = [];
   const rejected: RejectedEffect[] = [];
@@ -241,6 +276,10 @@ export function applyEffects(state: WorldState, effects: readonly Effect[], ctx:
     const pc = checkPath(effect.path, opts.scope, vars);
     if (!pc.ok) {
       rejected.push({ effect, reason: pc.reason });
+      return;
+    }
+    if (pc.rule.ownerOnly && !isCompanySide(state, opts.actorId)) {
+      rejected.push({ effect, reason: `"${pc.path}" is a company decision; ${opts.actorId} can't change it` });
       return;
     }
     const w = writeEffect(draft, effect, pc.path, pc.rule, clamps);
@@ -267,23 +306,25 @@ export function applyEffects(state: WorldState, effects: readonly Effect[], ctx:
   let event: WorldEvent | undefined;
   const timestamp = eventTimestamp(state.meta, round, opts.clock);
   if (applied.length > 0) {
+    const visibility = opts.visibility ?? defaultEventVisibility(state, applied);
     event = {
       id: eventId,
       round,
       wave,
       source,
-      type: opts.type ?? (opts.actorId ? "reaction" : "derived"),
-      title: opts.title ?? `${applied.length} effect(s) from ${opts.actorId ?? source}`,
-      description: opts.description ?? applied.map((e) => `${describeEffect(e)} (${e.reason})`).join("; "),
-      effects: applied,
+      type: opts.type ?? (opts.moveId ? "move" : opts.actorId ? "reaction" : "derived"),
+      title: opts.title ?? (opts.moveId ? `Move ${opts.moveId}` : `${applied.length} effect(s) from ${opts.actorId ?? source}`),
+      description: opts.description ?? describeEffects(applied),
+      effects: structuredClone(applied),
       evidence: opts.evidence ?? [],
       timestamp,
       ...(opts.actorId ? { actorId: opts.actorId } : {}),
-      ...(opts.visibility ? { visibility: opts.visibility } : {}),
+      ...(opts.moveId ? { moveId: opts.moveId } : {}),
+      ...(visibility ? { visibility } : {}),
     };
-    draft.eventLog.push(event);
+    draft.eventLog.push(structuredClone(event));
   }
-  draft.temporaryEffects.push(...temps);
+  draft.temporaryEffects.push(...structuredClone(temps));
 
   if ((opts.logConsistency ?? true) && (rejected.length > 0 || adjusted.length > 0)) {
     const lines = [
@@ -307,7 +348,14 @@ export function applyEffects(state: WorldState, effects: readonly Effect[], ctx:
   }
 
   const out = opts.recompute ? opts.recompute(draft, ctx) : draft;
-  return { state: out, applied, rejected, adjusted, ...(event ? { event } : {}) };
+  // Returned objects share no references with the new state.
+  return {
+    state: out,
+    applied: structuredClone(applied),
+    rejected: structuredClone(rejected),
+    adjusted: structuredClone(adjusted),
+    ...(event ? { event } : {}),
+  };
 }
 
 export interface ExpireOptions {
@@ -332,10 +380,11 @@ export function expireTemporaryEffects(state: WorldState, opts: ExpireOptions = 
     const inv = t.inverse;
     if (!inv) continue;
     const cur = getAtPath(draft, inv.path);
+    // Reverts re-apply the whitelist hard bounds so values never leave the schema range.
     if (inv.op === "add" && typeof cur === "number" && typeof inv.value === "number") {
-      setAtPath(draft, inv.path, cur + inv.value);
+      setAtPath(draft, inv.path, applyBounds(cur + inv.value, boundsFor(inv.path)));
     } else if (inv.op === "mul" && typeof cur === "number" && typeof inv.value === "number") {
-      setAtPath(draft, inv.path, cur * inv.value);
+      setAtPath(draft, inv.path, applyBounds(cur * inv.value, boundsFor(inv.path)));
     } else if ((inv.op === "push" || inv.op === "remove") && Array.isArray(cur) && typeof inv.value === "string") {
       const list = cur as string[];
       const v = inv.value;
@@ -350,6 +399,7 @@ export function expireTemporaryEffects(state: WorldState, opts: ExpireOptions = 
   }
 
   if (reverted.length > 0) {
+    const visibility = defaultEventVisibility(draft, reverted);
     draft.eventLog.push({
       id: nextEventId(draft, round, 0),
       round,
@@ -361,6 +411,7 @@ export function expireTemporaryEffects(state: WorldState, opts: ExpireOptions = 
       effects: reverted,
       evidence: [],
       timestamp: eventTimestamp(draft.meta, round, opts.clock),
+      ...(visibility ? { visibility } : {}),
     });
   }
   return draft;

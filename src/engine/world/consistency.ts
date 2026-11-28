@@ -6,8 +6,8 @@
 // safe to apply; `ok` is true only if nothing had to be rejected or adjusted (warnings allowed).
 import type { Assumption, Effect, GameContext, PipelineEntry, WorldEvent, WorldState, Clock } from "../types";
 import { eventTimestamp } from "./calendar";
-import { applyEffects, nextEventId } from "./effects";
-import { checkPath, getAtPath, isDerivedPath } from "./paths";
+import { applyEffects, isCompanySide, nextEventId } from "./effects";
+import { checkPath, getAtPath, hasOwnKey, isDerivedPath } from "./paths";
 import { allRefIds, isPathVisible, visibilityClassFor, visibleRefIds, type ViewerType } from "./visibility";
 
 export type ConsistencyRule = "capital" | "capacity" | "lead_time" | "visibility" | "commitments" | "formulas" | "whitelist";
@@ -108,8 +108,12 @@ function checkFormulas(acc: Acc): void {
   const kept: Effect[] = [];
   for (const e of p.effects) {
     const pc = checkPath(e.path, p.scope, vars);
+    if (pc.ok && pc.rule.ownerOnly && !isCompanySide(state, p.actorId)) {
+      acc.v.push({ rule: "whitelist", severity: "rejected", path: pc.path, message: `${pc.path} is a company decision; ${p.actorId} can't change it` });
+      continue;
+    }
     if (!pc.ok) {
-      const derived = isDerivedPath(pc.path);
+      const derived = isDerivedPath(pc.path, state.meta.companyId);
       acc.v.push({
         rule: derived ? "formulas" : "whitelist",
         severity: "rejected",
@@ -149,6 +153,14 @@ function checkFormulas(acc: Acc): void {
       return false;
     });
   }
+  // Negative/zero stores or capex would create money and free up capacity out of nothing.
+  if (p.pipeline) {
+    p.pipeline = p.pipeline.filter((e) => {
+      if (Number.isInteger(e.stores) && e.stores >= 1 && Number.isFinite(e.capexPerStore) && e.capexPerStore > 0) return true;
+      acc.v.push({ rule: "formulas", severity: "rejected", ref: e.id, message: `pipeline entry ${e.id} has invalid stores (${e.stores}) or capex per store (${e.capexPerStore})` });
+      return false;
+    });
+  }
 }
 
 // --- rule 4 ----------------------------------------------------------------
@@ -156,7 +168,7 @@ function checkFormulas(acc: Acc): void {
 function checkVisibility(acc: Acc): void {
   const { state, p } = acc;
   if (!p.actorId || p.actorId === "player") return;
-  const type: ViewerType | undefined = state.actors[p.actorId]?.type ?? p.actorType;
+  const type: ViewerType | undefined = (hasOwnKey(state.actors, p.actorId) ? state.actors[p.actorId].type : undefined) ?? p.actorType;
   if (!type) return;
   const cls = visibilityClassFor(type, p.actorId, state);
   if (cls === "full") return;
@@ -282,7 +294,9 @@ function checkCapacity(acc: Acc): void {
   const k = state.company.kpis;
   const existing = k.storesOpen + Math.max(k.storesPipeline, state.company.pipeline.reduce((s, e) => s + e.stores, 0));
   const capNow = state.company.operating.logisticsCapacityStores;
-  const capEffects = p.effects.filter((e) => e.path === "company.operating.logisticsCapacityStores");
+  // Only the company's own operational change (its move / internal operations) adds capacity;
+  // an outside actor writing the field can't make an expansion consistent.
+  const capEffects = isCompanySide(state, p.actorId) ? p.effects.filter((e) => e.path === "company.operating.logisticsCapacityStores") : [];
   const capAfter = capEffects.length
     ? (getAtPath(applyEffects(state, capEffects, ctx, { logConsistency: false }).state, "company.operating.logisticsCapacityStores") as number)
     : capNow;

@@ -56,14 +56,14 @@ export function createRoot(state: WorldState, opts: RootOptions = {}): GameTree 
 }
 
 export function getNode(tree: GameTree, nodeId: string): TreeNode {
-  const n = tree.nodes[nodeId];
+  const n = Object.hasOwn(tree.nodes, nodeId) ? tree.nodes[nodeId] : undefined;
   if (!n) throw new Error(`Unknown tree node "${nodeId}"`);
   return n;
 }
 
 function nextNodeId(tree: GameTree): string {
   let i = Object.keys(tree.nodes).length;
-  while (tree.nodes[`n${i}`]) i++;
+  while (Object.hasOwn(tree.nodes, `n${i}`)) i++;
   return `n${i}`;
 }
 
@@ -71,7 +71,7 @@ function nextNodeId(tree: GameTree): string {
 export function addChild(tree: GameTree, parentId: string, input: ChildInput): { tree: GameTree; node: TreeNode } {
   const parent = getNode(tree, parentId);
   const id = input.id ?? nextNodeId(tree);
-  if (tree.nodes[id]) throw new Error(`Tree node "${id}" already exists`);
+  if (Object.hasOwn(tree.nodes, id)) throw new Error(`Tree node "${id}" already exists`);
   const chosen = input.chosenWorldId ? input.worlds?.find((w) => w.id === input.chosenWorldId) : undefined;
   const simShare = input.simShare ?? chosen?.simShare ?? 1;
   const el = input.estimatedLikelihood ?? chosen?.estimatedLikelihood;

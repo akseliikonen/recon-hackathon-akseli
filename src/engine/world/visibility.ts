@@ -32,7 +32,8 @@ import type {
   Assumption,
   ChannelId,
 } from "../types";
-import { splitPath } from "./paths";
+import { describeEffects } from "./describe";
+import { hasOwnKey, splitPath } from "./paths";
 
 /** Viewer kinds: any actor type, or "white" for the impartial white cell. */
 export type ViewerType = ActorType | "white";
@@ -89,7 +90,9 @@ export interface VisibleCompany {
 
 export interface VisibleState {
   viewer: { actorId: string; actorType: ViewerType; visibility: VisibilityClass };
-  meta: Pick<WorldMeta, "round" | "quarterLabel" | "phase" | "strategicQuestion" | "companyId" | "countryCode" | "industryId"> & {
+  meta: Pick<WorldMeta, "round" | "quarterLabel" | "phase" | "companyId" | "countryCode" | "industryId"> & {
+    /** The company's strategic question: internal departments and the white cell only (U3 beats U1). */
+    strategicQuestion?: WorldMeta["strategicQuestion"];
     seed?: WorldMeta["seed"];
   };
   company: VisibleCompany;
@@ -110,7 +113,7 @@ export interface VisibleState {
 
 export function visibilityClassFor(actorType: ViewerType, actorId: string, state: WorldState): VisibilityClass {
   if (actorType === "white") return "full";
-  return state.actors[actorId]?.visibility ?? DEFAULT_VISIBILITY[actorType];
+  return (hasOwnKey(state.actors, actorId) ? state.actors[actorId].visibility : undefined) ?? DEFAULT_VISIBILITY[actorType];
 }
 
 const isInternalish = (cls: VisibilityClass) => cls === "internal" || cls === "full";
@@ -161,7 +164,7 @@ export function isEventVisible(cls: VisibilityClass, selfId: string, event: Worl
   if (cls === "internal") {
     // The company knows its own private events and private deals made with it.
     if (!event.actorId || event.source === "player") return true;
-    if (state.actors[event.actorId]?.type === "internal") return true;
+    if (hasOwnKey(state.actors, event.actorId) && state.actors[event.actorId].type === "internal") return true;
     return event.effects.some((e) => e.path.startsWith("company."));
   }
   return false;
@@ -171,6 +174,11 @@ function visibleEvent(cls: VisibilityClass, selfId: string, event: WorldEvent, s
   const copy = structuredClone(event);
   if (cls === "full" || event.actorId === selfId) return copy;
   copy.effects = copy.effects.filter((e) => isPathVisible(cls, selfId, e.path, state));
+  if (copy.effects.length < event.effects.length) {
+    // The free-text description may quote the hidden values: rebuild it from what is visible.
+    const hidden = event.effects.length - copy.effects.length;
+    copy.description = [copy.effects.length ? describeEffects(copy.effects) : "", `${hidden} detail(s) not observable`].filter(Boolean).join("; ");
+  }
   return copy;
 }
 
@@ -247,7 +255,7 @@ function hiddenList(cls: VisibilityClass): string[] {
  */
 export function visibleStateFor(actorType: ViewerType, actorId: string, state: WorldState): VisibleState {
   const cls = visibilityClassFor(actorType, actorId, state);
-  const self = state.actors[actorId];
+  const self = hasOwnKey(state.actors, actorId) ? state.actors[actorId] : undefined;
   const actors: Record<string, VisibleActor> = {};
   for (const [id, a] of Object.entries(state.actors)) {
     if (id === actorId) continue;
@@ -260,7 +268,7 @@ export function visibleStateFor(actorType: ViewerType, actorId: string, state: W
       round: m.round,
       quarterLabel: m.quarterLabel,
       phase: m.phase,
-      strategicQuestion: m.strategicQuestion,
+      ...(isInternalish(cls) ? { strategicQuestion: m.strategicQuestion } : {}),
       companyId: m.companyId,
       countryCode: m.countryCode,
       industryId: m.industryId,

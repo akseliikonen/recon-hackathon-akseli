@@ -5,6 +5,8 @@ import { expandPattern, getAtPath, resolvePathTokens, type PathVars } from "./pa
 export interface ConditionOptions {
   /** Replaces "$self" (actor triggers). */
   self?: string;
+  /** Replaces "$company" (matchCondition/evaluateCondition default to state.meta.companyId). */
+  companyId?: string;
 }
 
 /** One leaf match: the concrete path, the key matched by the first "*", and the values. */
@@ -83,7 +85,7 @@ export function matchCondition(
   prevState?: WorldState,
   opts: ConditionOptions = {},
 ): ConditionMatch {
-  const vars: PathVars = { self: opts.self, companyId: state.meta.companyId };
+  const vars: PathVars = { self: opts.self, companyId: opts.companyId ?? state.meta.companyId };
   const rec = (e: ConditionExpr): ConditionMatch => {
     if ("all" in e) {
       const parts = e.all.map(rec);
@@ -119,5 +121,5 @@ export function conditionPaths(expr: ConditionExpr, opts: ConditionOptions = {})
   if ("all" in expr) return expr.all.flatMap((e) => conditionPaths(e, opts));
   if ("any" in expr) return expr.any.flatMap((e) => conditionPaths(e, opts));
   if ("not" in expr) return conditionPaths(expr.not, opts);
-  return [resolvePathTokens(expr.path, { self: opts.self })];
+  return [resolvePathTokens(expr.path, { self: opts.self, companyId: opts.companyId })];
 }

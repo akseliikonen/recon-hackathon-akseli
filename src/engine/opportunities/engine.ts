@@ -67,7 +67,7 @@ function triggeringEvents(prev: WorldState | undefined, next: WorldState, rule: 
   const fresh = next.eventLog.filter((e) => !old.has(e.id) && e.type !== "consistency" && e.type !== "opportunity");
   if (fresh.length === 0) return [];
   const paths = new Set(bindings.map((b) => b.path));
-  const patterns = conditionPaths(rule.when);
+  const patterns = conditionPaths(rule.when, { companyId: next.meta.companyId });
   const hit = fresh.filter(
     (e) => (key !== NO_KEY && e.actorId === key) || e.effects.some((x) => paths.has(x.path) || patterns.some((p) => matchPattern(p, x.path))),
   );
