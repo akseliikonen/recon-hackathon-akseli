@@ -11,8 +11,8 @@ import {
 
 export const THANSEN_REF = { companyId: "thansen", countryCode: "FI", industryId: "auto-retail" };
 
-export async function call(method: string, path: string, body?: unknown, engine?: EngineFacade, env: Record<string, unknown> = {}) {
-  const init: RequestInit = { method };
+export async function call(method: string, path: string, body?: unknown, engine?: EngineFacade, env: Record<string, unknown> = {}, contentType: string | null = "application/json") {
+  const init: RequestInit = { method, headers: contentType === null ? {} : { "content-type": contentType } };
   if (body !== undefined) init.body = typeof body === "string" ? body : JSON.stringify(body);
   const res = await handleApi(new Request(`http://localhost${path}`, init), env, engine);
   const text = await res.text();
