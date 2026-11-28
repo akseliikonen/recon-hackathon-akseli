@@ -87,6 +87,10 @@ export const OrgKnowledgeSchema = z.object({
   meta: z.object({ id: z.string(), companyId: z.string(), version: z.string(), label: z.string(), updatedAt: z.string(), notice: z.string() }),
   sources: z.array(OrgSourceSchema),
   profiles: z.array(LeadershipProfileSchema).min(1),
+  /** PROMPT_UPDATE_3 §8: prepared strategic plans from the organisation's own records (entry option ids per decision). */
+  preparedPlans: z
+    .array(z.object({ id: z.string(), title: z.string(), summary: z.string(), sourceIds: z.array(z.string()), selections: z.record(z.string(), z.string()) }))
+    .optional(),
 });
 export type OrgKnowledge = z.infer<typeof OrgKnowledgeSchema>;
 
@@ -135,6 +139,8 @@ export const StrategicInsightSchema = z.object({
   signalsToWatch: z.array(z.string()),
   /** "This dependency does not appear to have been addressed in the available leadership records." */
   leadershipContext: z.string(),
+  /** PROMPT_UPDATE_3 §12: one short, plain-language headline for the primary insight. */
+  headline: z.string().optional(),
 });
 export type StrategicInsight = z.infer<typeof StrategicInsightSchema>;
 
@@ -174,7 +180,7 @@ export type NextQuestion = z.infer<typeof NextQuestionSchema>;
 export const LearningResultSchema = z.object({
   profileId: z.string(),
   brief: ExplorationBriefSchema,
-  candidates: z.array(z.object({ worldId: z.string(), title: z.string(), themes: z.array(ThemeSchema), plausibility: OrdinalSchema, impact: OrdinalSchema })),
+  candidates: z.array(z.object({ worldId: z.string(), title: z.string(), themes: z.array(ThemeSchema), plausibility: OrdinalSchema, impact: OrdinalSchema, strategicTitle: z.string().optional(), summary: z.string().optional(), consequence: z.string().optional() })),
   insights: z.array(StrategicInsightSchema),
   selection: z.array(SelectedWorldSchema),
   /** §21 generic baseline (plausibility + impact + diversity only), for comparison. */

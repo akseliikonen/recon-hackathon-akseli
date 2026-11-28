@@ -197,7 +197,7 @@ export function createEngineFacade(env: Env = {}, opts: FacadeOptions = {}): Eng
       const context = resolveRequestContext(req.context, providers());
       const org = orgKnowledgeFor(context.company.meta.id);
       if (!org) return { notice: "No organisational knowledge fixture for this company; the generic selection is used.", sources: [], profiles: [] };
-      return { notice: org.meta.notice, sources: org.sources, profiles: org.profiles };
+      return { notice: org.meta.notice, sources: org.sources, profiles: org.profiles, preparedPlans: org.preparedPlans ?? [] };
     },
     learningAnalyze(req) {
       const context = resolveRequestContext(req.context, providers());

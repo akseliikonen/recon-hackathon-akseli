@@ -12,8 +12,8 @@ describe("strategic learning layer", async () => {
 
   it("same candidate pool, different profiles → different priorities and explanations", () => {
     expect(ra.candidates.map((c) => c.worldId)).toEqual(rb.candidates.map((c) => c.worldId));
-    const bIds = new Set(rb.selection.map((s) => s.worldId));
-    expect(ra.selection.filter((s) => !bIds.has(s.worldId)).length).toBeGreaterThanOrEqual(2);
+    // PROMPT_UPDATE_3 §13/§16: diverse mechanisms first; the team-specific priority must differ.
+    expect(ra.selection[0].worldId).not.toBe(rb.selection[0].worldId);
     expect(ra.insights[0].themes).not.toEqual(rb.insights[0].themes);
     expect(ra.selection.map((s) => s.whyThisMatters)).not.toEqual(rb.selection.map((s) => s.whyThisMatters));
   });
@@ -38,6 +38,13 @@ describe("strategic learning layer", async () => {
     const belief = applyFeedback(a.belief, top, "already_considered");
     const again = analyzeForProfile(demo.round.candidates, demo.round.reactionTree, demo.node, demo.move, demo.game, belief);
     expect(again.insights[0].id).not.toBe(top.id);
+  });
+
+  it("selected futures teach different main lessons (PROMPT_UPDATE_3 §13)", () => {
+    for (const r of [ra, rb]) {
+      const mains = r.selection.map((s) => s.themes[0]);
+      expect(new Set(mains).size).toBe(mains.length);
+    }
   });
 
   it("implausible developments are not selected merely for novelty", () => {

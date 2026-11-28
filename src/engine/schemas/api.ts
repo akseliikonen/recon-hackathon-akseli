@@ -273,6 +273,7 @@ export const LearningProfilesResultSchema = z.object({
   notice: z.string(),
   sources: z.array(OrgSourceSchema),
   profiles: z.array(z.object({ id: z.string(), name: z.string(), description: z.string(), belief: LeadershipBeliefStateSchema })),
+  preparedPlans: z.array(z.object({ id: z.string(), title: z.string(), summary: z.string(), sourceIds: z.array(z.string()), selections: z.record(z.string(), z.string()) })).optional(),
 });
 
 /** POST /api/learning/analyze: re-run only the AI Analyst on a cached candidate pool (§20 controlled comparison). */

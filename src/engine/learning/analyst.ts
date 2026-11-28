@@ -311,6 +311,7 @@ function insightFor(theme: Theme, group: Themed[], belief: LeadershipBeliefState
     potentialResponses: RESPONSES[theme],
     signalsToWatch: SIGNALS[theme],
     leadershipContext: context,
+    headline: headlineFor(theme, cls),
   };
 }
 
@@ -326,6 +327,58 @@ export function analyzeCandidates(cands: LearningCandidate[], belief: Leadership
   };
   insights.sort((a, b) => rank(b) - rank(a));
   return { insights, themed };
+}
+
+// ---------------------------------------------------------------------------
+// PROMPT_UPDATE_3 §11–12: plain-language world titles and insight headlines (deterministic naming rules)
+// ---------------------------------------------------------------------------
+
+const WORLD_TITLE: Record<Theme, (prio?: string) => string> = {
+  competitive_price: () => "Price war",
+  competitive_escalation: () => "Incumbents fight back",
+  customer_response: () => "Slow customer uptake",
+  resource_strain: (p) => (p ? `${p} slows down` : "Existing priorities slow down"),
+  capital: () => "Cash under pressure",
+  supplier_dependency: () => "Supply chain strain",
+  regulatory: () => "Public and regulatory pushback",
+  demand_upside: () => "Customers come faster than planned",
+};
+
+const WORLD_CONSEQUENCE: Record<Theme, (prio?: string) => string> = {
+  competitive_price: () => "Margins come under pressure as competitors cut prices.",
+  competitive_escalation: () => "Competitors answer with campaigns, loyalty offers or stores of their own.",
+  customer_response: () => "Customers are slower to try the new stores than planned.",
+  resource_strain: (p) => `The entry needs more management time, logistics or capital than planned${p ? `, pulling resources from ${p}` : ""}.`,
+  capital: () => "Cash runs down faster than planned and the financing gate comes closer.",
+  supplier_dependency: () => "A supplier or logistics dependency limits how fast the entry can go.",
+  regulatory: () => "Lobbying, permits or public opinion slow the entry down.",
+  demand_upside: () => "Early demand is stronger than planned, creating room to scale.",
+};
+
+export function strategicTitle(themes: Theme[], bad: boolean, game: GameContext): string {
+  const prio = priorityName(game);
+  if (!themes.length) return "Controlled market entry";
+  if (!bad && themes[0] !== "demand_upside") return "Controlled market entry";
+  return WORLD_TITLE[themes[0]](prio);
+}
+
+export function worldConsequence(themes: Theme[], game: GameContext): string {
+  return themes.length ? WORLD_CONSEQUENCE[themes[0]](priorityName(game)) : "The entry develops without significant escalation, allowing gradual expansion.";
+}
+
+function headlineFor(theme: Theme, cls: InsightClass): string {
+  if (cls === "already_understood") return "This one you already expected.";
+  const H: Record<Theme, string> = {
+    resource_strain: "Your biggest risk may not be in the new market.",
+    competitive_price: "The calm first year may not happen: prices could be contested.",
+    competitive_escalation: "Competitors may fight back harder than your plan assumes.",
+    customer_response: "Customers may not switch as fast as planned.",
+    capital: "Cash may run short before the entry proves itself.",
+    supplier_dependency: "A supply dependency could stall the entry.",
+    regulatory: "Public and regulatory pushback could change the timing.",
+    demand_upside: "There may be more upside than your plan prepares for.",
+  };
+  return H[theme];
 }
 
 // ---------------------------------------------------------------------------
@@ -349,8 +402,11 @@ function valueOf(t: Themed, belief: LeadershipBeliefState, insights: StrategicIn
     den += W[k];
   });
   const gap = den ? num / den : 1;
-  const fresh = t.themes.filter((x) => !chosenThemes.has(x)).length;
-  const decision = t.themes.some((x) => x === "resource_strain" || x === "capital") ? 3 : gap >= 2.5 && ORD[t.impact] >= 2 ? 3 : t.themes.length ? 2 : 1;
+  // PROMPT_UPDATE_3 §13: a world whose main lesson is already selected adds little marginal learning.
+  const fresh = t.themes[0] && chosenThemes.has(t.themes[0]) ? 0 : t.themes.filter((x) => !chosenThemes.has(x)).length;
+  // Decision relevance for *this* team: a decision-scale theme only counts fully when it is also a gap.
+  const scale = t.themes.some((x) => x === "resource_strain" || x === "capital");
+  const decision = gap >= 2.5 && ORD[t.impact] >= 2 ? 3 : scale || t.themes.length ? 2 : 1;
   const evidence = t.c.world.reactions.some((r) => r.evidence.some((e) => e.kind === "data" || e.kind === "analogy")) ? 3 : t.c.world.reactions.length ? 2 : 1;
   return {
     plausibility: t.plausibility,
@@ -382,14 +438,17 @@ function pick(themed: Themed[], belief: LeadershipBeliefState, insights: Strateg
   const ref = [...refPool].sort((a, b) => refScore(b) - refScore(a) || ORD[b.plausibility] - ORD[a.plausibility] || b.c.weight - a.c.weight)[0];
   if (ref) {
     chosen.push({ t: ref, v: valueOf(ref, belief, insights, chosenThemes) });
-    ref.themes.forEach((x) => chosenThemes.add(x));
+    if (ref.themes[0]) chosenThemes.add(ref.themes[0]);
   }
   while (chosen.length < n) {
     const rest = pool.filter((t) => !chosen.some((c) => c.t === t));
     if (!rest.length) break;
-    const scored = rest.map((t) => ({ t, v: valueOf(t, belief, insights, chosenThemes) })).sort((a, b) => score(b.v) - score(a.v) || b.t.c.weight - a.t.c.weight);
+    // §13: a repeated main lesson is a strong penalty (kept only if nothing else is credible).
+    const rep = (t: Themed) => (t.themes[0] && chosenThemes.has(t.themes[0]) ? 4 : 0);
+    const scored = rest.map((t) => ({ t, v: valueOf(t, belief, insights, chosenThemes) })).sort((a, b) => score(b.v) - rep(b.t) - (score(a.v) - rep(a.t)) || b.t.c.weight - a.t.c.weight);
     chosen.push(scored[0]);
-    scored[0].t.themes.forEach((x) => chosenThemes.add(x));
+    // Only the main lesson of a selected world counts as "taught" (secondary themes stay explorable).
+    if (scored[0].t.themes[0]) chosenThemes.add(scored[0].t.themes[0]);
   }
   return chosen;
 }
@@ -409,10 +468,6 @@ function whyFor(t: Themed, own: StrategicInsight[], role: SelectedWorld["role"])
   return `${lead[top.classification]} ${top.leadershipContext}`;
 }
 
-function roleOf(t: Themed, i: number): SelectedWorld["role"] {
-  if (i === 0) return "reference";
-  return t.bad ? "risk_or_challenge" : "discovery";
-}
 
 export function nextQuestionFor(insights: StrategicInsight[]): NextQuestion {
   const top = insights.find((i) => i.classification !== "already_understood") ?? insights[0];
@@ -471,9 +526,13 @@ export function runAnalyst(cands: LearningCandidate[], belief: LeadershipBeliefS
   const { insights, themed } = analyzeCandidates(cands, belief, game, state);
   const adaptive = pick(themed, belief, insights, n, adaptiveScore);
   const base = pick(themed, belief, insights, n, baselineScore);
-  const selection: SelectedWorld[] = adaptive.map(({ t, v }, i) => {
+  // PROMPT_UPDATE_3 §16: show the team's most valuable future first (knowledge gap, then impact);
+  // the reference role goes to the most plausible, least team-specific world of the set.
+  const ordered = [...adaptive].sort((a, b) => ORD[b.v.knowledgeGap] - ORD[a.v.knowledgeGap] || ORD[b.v.strategicImpact] - ORD[a.v.strategicImpact]);
+  const refT = [...adaptive].sort((a, b) => ORD[b.t.plausibility] - ORD[a.t.plausibility] || ORD[a.v.knowledgeGap] - ORD[b.v.knowledgeGap])[0]?.t;
+  const selection: SelectedWorld[] = ordered.map(({ t, v }) => {
     const own = insights.filter((x) => x.relatedWorldIds.includes(t.c.world.id));
-    const role = roleOf(t, i);
+    const role: SelectedWorld["role"] = t === refT ? "reference" : t.bad ? "risk_or_challenge" : "discovery";
     return { worldId: t.c.world.id, role, value: v, themes: t.themes, whyThisMatters: whyFor(t, own, role), insightIds: own.map((x) => x.id) };
   });
   const adIds = selection.map((s) => s.worldId);
@@ -485,7 +544,16 @@ export function runAnalyst(cands: LearningCandidate[], belief: LeadershipBeliefS
   return {
     profileId: belief.profileId,
     brief,
-    candidates: themed.map((t) => ({ worldId: t.c.world.id, title: t.c.world.title, themes: t.themes, plausibility: t.plausibility, impact: t.impact })),
+    candidates: themed.map((t) => ({
+      worldId: t.c.world.id,
+      title: t.c.world.title,
+      themes: t.themes,
+      plausibility: t.plausibility,
+      impact: t.impact,
+      strategicTitle: strategicTitle(t.themes, t.bad, game),
+      summary: worldConsequence(t.themes, game),
+      consequence: t.c.world.reactions.filter((r) => r.action !== "ignore").slice(0, 2).map((r) => r.title).join("; "),
+    })),
     insights,
     selection,
     baseline: base.map(({ t }) => ({ worldId: t.c.world.id, reason: `Generic pick: plausibility ${t.plausibility}, impact ${t.impact}` })),

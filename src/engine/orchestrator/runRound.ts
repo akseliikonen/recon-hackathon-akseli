@@ -502,9 +502,19 @@ async function futuresFromTree(
     move,
     deps.worlds ?? DEFAULTS.worlds,
   );
-  // One qualitative plausibility scale everywhere (the Analyst's), never a frequency (§3.4).
-  const plaus = new Map(learning.candidates.map((c) => [c.worldId, c.plausibility] as const));
-  candidates = candidates.map((w) => ({ ...w, plausibility: plaus.get(w.id) ?? w.plausibility }));
+  // One qualitative plausibility scale everywhere (the Analyst's), never a frequency (§3.4), and
+  // PROMPT_UPDATE_3 §11: a title that names the strategic situation, not the list of actions.
+  const meta = new Map(learning.candidates.map((c) => [c.worldId, c] as const));
+  const seenTitles = new Map<string, number>();
+  candidates = candidates.map((w) => {
+    const m = meta.get(w.id);
+    let title = m?.strategicTitle ?? w.title;
+    const n = (seenTitles.get(title) ?? 0) + 1;
+    seenTitles.set(title, n);
+    if (n > 1) title = `${title} (variant ${n})`;
+    return { ...w, title, plausibility: m?.plausibility ?? w.plausibility, narrative: m?.summary ? `${m.summary} ${w.narrative}` : w.narrative };
+  });
+  learning.candidates = learning.candidates.map((c) => ({ ...c, title: candidates.find((w) => w.id === c.worldId)?.title ?? c.title }));
   const ROLE_KIND = { reference: "baseline", risk_or_challenge: "critical_risk", discovery: "discovery", other: "other" } as const;
   const chosen = deps.belief ? learning.selection.map((s) => ({ id: s.worldId, role: s.role, why: s.whyThisMatters })) : learning.baseline.map((b, i) => ({ id: b.worldId, role: i === 0 ? ("reference" as const) : ("other" as const), why: b.reason }));
   const byIdW = new Map(candidates.map((w) => [w.id, w]));

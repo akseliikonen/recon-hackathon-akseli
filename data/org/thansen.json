@@ -71,6 +71,13 @@
       "provenance": "synthetic",
       "date": "2026-10-20",
       "excerpt": "Long discussion of capital allocation between Sweden and Finland, management load and DC capacity. Competitor reaction mentioned briefly."
+    },
+    {
+      "id": "syn-company-intel",
+      "title": "Company and market intelligence (country and industry packs)",
+      "kind": "intelligence",
+      "provenance": "public_fact",
+      "excerpt": "Market size, competitors, regulation and analogies from the bundled packs."
     }
   ],
   "profiles": [
@@ -338,6 +345,24 @@
           }
         ],
         "exploredInsights": []
+      }
+    }
+  ],
+  "preparedPlans": [
+    {
+      "id": "plan-board-2026",
+      "title": "Board draft: regional cluster in the capital area",
+      "summary": "Greenfield stores in a regional cluster, at-par pricing, stores plus e-commerce, planned budget. Drafted in the synthetic board records as the leading option.",
+      "sourceIds": [
+        "syn-board-2026-06",
+        "syn-cfo-memo"
+      ],
+      "selections": {
+        "entry_mode": "greenfield",
+        "footprint": "cluster",
+        "positioning": "at_par",
+        "channels": "stores_ecommerce",
+        "budget_pace": "planned"
       }
     }
   ]
