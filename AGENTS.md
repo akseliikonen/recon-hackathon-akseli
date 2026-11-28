@@ -33,5 +33,9 @@ The rules below take precedence over `PROMPT.md` where they conflict. They exist
 - **Keep `PROGRESS.md` → `## HANDOFF` always current** (done / in progress / not started / known bugs / how to verify / exact next step). Update it in the same commit as the code.
 - When you notice you are near a limit: stop starting new features, make it green, update HANDOFF, commit (and push if possible).
 
-## 5. Priority if time is short
+## 5. The frontend must also run as a static site (for previews)
+- The frontend must work **without the backend functions**: if `/api/*` is unreachable (static hosting, e.g. GitHub Pages, a plain file server or a static preview), the app automatically falls back to running the engine **in the browser** in `LLM_MODE=mock`. The engine is pure TypeScript, so import it directly. Show a small `MOCK · IN-BROWSER` badge when this fallback is active.
+- `npm run build` must produce a `dist/` that works when served as static files from any path (use a relative `base` in Vite, e.g. `base: './'`, and hash routing or no routing).
+
+## 6. Priority if time is short
 M0 → M1 → M2 → M3 (`npm run sim` works in mock mode) → M4 (API) → M5 (UI core) → M6 → M7. The backend first. A working, tested backend + a simple UI beats a half-finished fancy UI.
