@@ -166,7 +166,7 @@
         "value": 1,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Market leader = 1.0 by convention."
+        "notes": "Market leader = 1.0 by convention. Part 2 matched-item check (rows motonet-wd40-450ml, puuilo-wd40-450ml, 2026-11-28): WD-40 450 ml shelf price EUR 9.99 at both Motonet (regular) and Puuilo; Motonet member offer EUR 6.99 through 2026-12-01 (-30%). Single item, not a basket index, so the index is not changed; promotion frequency and take-up are unknown."
       },
       "positioning": {
         "value": "Broad auto, tyres, bikes and leisure range with strong tyre service and online store.",
@@ -199,10 +199,14 @@
           "oulu",
           "jyvaskyla",
           "kuopio",
-          "lahti"
+          "lahti",
+          "vaasa"
         ],
         "confidence": "assumption",
-        "provenance": "assumption"
+        "provenance": "assumption",
+        "source": "https://www.motonet.fi/tavaratalot",
+        "asOf": "2026-11-28",
+        "notes": "[part2:motonet-vaasa][part2:motonet-two-city-footprint] Presence in Vaasa (Kokkokalliontie 14, with Motomaatti and workshop) and in Tampere is verified on 2026-11-28; the other cities in this list are unverified assumptions, so the list stays assumption-level. Motonet lists 1 store inside Vaasa and 2 inside Tampere (Lielahti, Linnainmaa); a third 'Tampere' store (Pirkkala) lies in another municipality. Per-city store counts and workshop (service) competition are not modelled yet."
       },
       "homeCountry": {
         "value": "FI",
@@ -362,10 +366,14 @@
           "tampere",
           "turku",
           "oulu",
-          "jyvaskyla"
+          "jyvaskyla",
+          "vaasa"
         ],
         "confidence": "assumption",
-        "provenance": "assumption"
+        "provenance": "assumption",
+        "source": "https://www.biltema.fi/tavaratalot/vaasa/",
+        "asOf": "2026-11-28",
+        "notes": "[part2:biltema-vaasa] Presence in Vaasa verified on 2026-11-28 (Myllärinkatu 1-3, 3,371 m2 whole-shop selling area; the automotive share is unknown, store size is not modelled); the other cities are unverified assumptions, so the list stays assumption-level."
       },
       "homeCountry": {
         "value": "SE",
@@ -478,7 +486,7 @@
         "value": 0.85,
         "confidence": "placeholder",
         "provenance": "assumption",
-        "notes": "Discount positioning."
+        "notes": "Discount positioning. Part 2 matched item (WD-40 450 ml, 2026-11-28): Puuilo EUR 9.99 = Motonet regular EUR 9.99 (index 1.00 on this one item). A single branded item is not a basket price index, so the 0.85 discount-positioning assumption is kept; a basket needs more matched products."
       },
       "positioning": {
         "value": "Discount variety: tools, hardware, car accessories, leisure.",
@@ -511,10 +519,14 @@
           "oulu",
           "jyvaskyla",
           "kuopio",
-          "lahti"
+          "lahti",
+          "vaasa"
         ],
         "confidence": "assumption",
-        "provenance": "assumption"
+        "provenance": "assumption",
+        "source": "https://www.puuilo.fi/vaasa",
+        "asOf": "2026-11-28",
+        "notes": "[part2:puuilo-vaasa] Presence in Vaasa verified on 2026-11-28 (Myllykatu 16; advertises click-and-collect within two hours during opening hours, fulfilment not measured; the service promise is not modelled yet); the other cities are unverified assumptions, so the list stays assumption-level."
       },
       "homeCountry": {
         "value": "FI",
@@ -1790,11 +1802,12 @@
       "area": "product",
       "title": "Winter-tyre obligation drives the autumn peak",
       "description": {
-        "value": "Mandatory winter tyres 1 Dec - end Feb; tyre swaps cluster in Oct-Nov.",
-        "confidence": "estimate",
+        "value": "Winter tyres required 1 Nov - 31 Mar when weather or road conditions require them; autumn tyre swaps are assumed to cluster in Oct-Nov (assumption).",
+        "confidence": "verified",
         "provenance": "fact",
-        "source": "finlex",
-        "notes": "to verify"
+        "source": "https://www.traficom.fi/fi/autoilijat/vinkkeja-liikenteeseen/auton-kesa-ja-talvirenkaat",
+        "asOf": "2026-11-28",
+        "notes": "[part2:fi-winter-tyres] Window and condition verified (Traficom guidance); the Oct-Nov clustering is an unverified assumption inside the season factors. Replaces the seed wording 'mandatory 1 Dec - end Feb'."
       },
       "flag": "winter_tyre_rules"
     },
@@ -1869,9 +1882,11 @@
     },
     "capexPerStore": {
       "value": 1800000,
-      "confidence": "placeholder",
-      "provenance": "assumption",
-      "notes": "Fit-out ~0.9M + opening inventory ~0.7M + IT/signage/launch ~0.2M."
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "source": "https://www.investors.puuilo.fi/files/documents/Puuilo%20Oyj%20H1_2025%20Puolivuotiskatsaus%20Johdon%20esitys.pdf#page=24",
+      "asOf": "H1 FY2025 presentation",
+      "notes": "[part2:puuilo-opening-investment] Finnish PEER benchmark: Puuilo about EUR 300k capex + EUR 1.5M initial stock per opening (15-store cohort, slide 24) = EUR 1.8M, matching this total. The seed split here (fit-out ~0.9M + opening inventory ~0.7M + IT/signage/launch ~0.2M) is an unverified assumption and differs from Puuilo's capex/stock split; the model charges one lump sum, stock is not separated. Puuilo reports payback of about 19 months of store EBITDA on this EUR 1.8M ([part2:puuilo-opening-payback], an incumbent with a known brand; the entrant pilot here pays back far later, see data/README.md)."
     },
     "openingLeadTimeQ": {
       "value": 1,
@@ -1901,7 +1916,7 @@
       "value": 8600,
       "confidence": "placeholder",
       "provenance": "assumption",
-      "notes": "Average loaded cost per head per quarter: ~EUR 3,000 gross/month x 1.3 employer cost x ~0.7 average part-time intensity x 3 months, rounded."
+      "notes": "Average loaded cost per head per quarter: ~EUR 3,000 gross/month x 1.3 employer cost x ~0.7 average part-time intensity x 3 months, rounded. Part 2 row fi-commerce-b-year2-wage: the commerce agreement base rate is EUR 2,101/month (group B, year 2, outside the four capital-area cities, to 2027-04-30); a floor for one grade, so the assumed EUR 3,000 average is kept until role mix, hours, premiums and employer costs are known."
     },
     "priceElasticity": {
       "value": 1.4,
@@ -3527,7 +3542,8 @@
       "seasonFactor": {
         "value": 0.82,
         "confidence": "placeholder",
-        "provenance": "assumption"
+        "provenance": "assumption",
+        "notes": "The 1 Nov - 31 Mar winter-tyre window (evidence row fi-winter-tyres) still covers all of Q1; the post-season lull factor stays a placeholder."
       },
       "isPeak": false
     },
@@ -3560,7 +3576,8 @@
       "seasonFactor": {
         "value": 1.2,
         "confidence": "placeholder",
-        "provenance": "assumption"
+        "provenance": "assumption",
+        "notes": "Regulatory window starts 1 Nov (see evidence row fi-winter-tyres) but supplies no demand multiplier; the factor stays a placeholder until booking or sales data exists."
       },
       "isPeak": true
     }

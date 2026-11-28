@@ -37,7 +37,7 @@ Every leaf fact that comes from research or the user is a `Fact`:
 | `assumption` | a reasoned guess |
 | `placeholder` | a number needed so the model runs; replace before relying on it |
 
-Seed rules: nothing in the `auto-retail` pack is `verified`; all model parameters, base rates, surprise chances, clamps, competitor numbers (except Tokmanni's revenue and Puuilo's store count, which the brief states) are `placeholder`/`assumption`. Analogies carry `"to_verify"` in `notes`.
+Seed rules: `verified` is reserved for sourced facts imported from the Part 2 evidence (provenance `fact`, with `source` URL and `asOf`; see "Evidence import" below). All model parameters, base rates, surprise chances, clamps and competitor numbers (except Tokmanni's revenue and Puuilo's store count, which the brief states) are `placeholder`/`assumption`; a few carry `estimate`/`inferred` where a peer benchmark backs the total. Analogies carry `"to_verify"` in `notes`. Imported facts say `[part2:<row id>]` in `notes`; a test checks that each one has a `source` and `asOf`.
 
 Other conventions:
 
@@ -115,18 +115,18 @@ Every `ActorDef` has `incentives` (wants, with weights and a metric path), `acti
 
 ## Model parameters and their derivations (Thansen / auto-retail)
 
-All placeholders. The anchor is Thansen's public data: revenue EUR 415M, 172 stores, about 1,900 employees, pre-tax profit DKK 220-240M (about EUR 31M, 7.5% of revenue).
+All placeholders. The anchor is Thansen's public data: revenue EUR 417M (DKK 3,113M at 7.46), 172 stores (May 2026; 175 with the November Swedish locator), about 1,900 employees, pre-tax profit DKK 220-240M (about EUR 31M, 7.5% of revenue).
 
 | parameter | value | derivation |
 |---|---|---|
-| revenue per store (company) | EUR 2.4M/yr | 415M / 172 = 2.41M (includes e-commerce, mail order) |
+| revenue per store (company) | EUR 2.4M/yr | 417.3M / 172 = 2.43M (group revenue incl. wholesale, e-commerce, mail order) |
 | staff per store (company) | 11 | 1,900 / 172 = 11.0 (includes logistics, e-commerce, HQ) |
 | `levers.matureRevenuePerStoreQ` | EUR 720k | revenue of a mature store **at competitiveness 1.0**. Home average is 600k/Q; a mature Finnish store is expected at competitiveness 0.8-0.9, i.e. EUR 2.3-2.6M/yr, in line with home |
 | `levers.opexPerStoreQ` | EUR 63k | **excludes staff** (controller ruling). Rent about 45k (2,000 m2 x EUR 7.5/m2/month x 3) + utilities and other 18k |
 | `levers.rentShareOfOpex` | 0.71 | 45k / 63k, scaled by the city `rentIndex` |
 | `levers.staffPerStore` x `staffCostPerHeadQ` | 9 x EUR 8,600 = 77k/Q | EUR 3,000 gross/month x 1.30 employer cost x ~0.7 part-time intensity x 3 months |
 | total four-wall cost | about 140k/Q | 63k + 77k |
-| `levers.capexPerStore` | EUR 1.8M | fit-out 0.9M + opening inventory 0.7M + IT/signage/launch 0.2M |
+| `levers.capexPerStore` | EUR 1.8M | fit-out 0.9M + opening inventory 0.7M + IT/signage/launch 0.2M (the split is assumed). Corroborated in total by the Puuilo peer benchmark: capex 0.3M + initial stock 1.5M = 1.8M per opening |
 | `levers.hqStaff`, `countryHqFixedCostQ` | 4, EUR 70k/Q | country manager + 3; office, legal, audit, IT. HQ staff cost = `hqStaff x staffCostPerHeadQ` (about 34k/Q), total about 104k/Q |
 | `levers.rampCurve` | 0.4, 0.6, 0.78, 0.9, 1.0 | slow start per the analogies (Jula-type outcomes); last value holds |
 | `margin.baseGmPct` | 37 | chosen so that 2.4M x 37% - staff 11 x EUR 41k - opex 0.26M = EUR 0.18M = 7.4% EBIT, matching the stated 7.5% |
@@ -189,3 +189,34 @@ Where each kind of row goes:
 | unverified store economics | `levers.*`, `company.storeEconomics`; keep `placeholder` |
 
 Upgrade a value from `placeholder` only when a row backs it; downstream (state model, agents, UI tags) reads `confidence` and `provenance` automatically.
+
+## Evidence import (Task 15, snapshot 2026-11-28)
+
+All 17 rows of `research/recon-finland/evidence.json` were reviewed. Rule of thumb applied: `verified` only for a `fact` row with a primary source; converted currencies and peer benchmarks are `estimate`/`inferred`; assumptions stay labelled. The numbered sections above keep describing the placeholders; these are the imported values.
+
+| row | went to | note |
+|---|---|---|
+| `thansen-net-revenue-fy2025` | `thansen.financials.revenueAnnual` 415M -> 417.3M EUR (`estimate`), `storeEconomics.revenuePerStoreAnnual` 2.40M -> 2.43M | DKK 3,113M verified, converted at 7.46; group scope incl. wholesale |
+| `thansen-store-footprint-may` | `homeMarkets[DK,NO].stores` 86 / 53 (`verified`, asOf 2026-05-12) | company total 172 on that date |
+| `thansen-se-locator-nov` | `homeMarkets[SE].stores` 33 -> 36 (`verified`, asOf 2026-11-28) | supersedes May for Sweden; sum 175 mixes dates |
+| `thansen-se-target-2026` | `strategicGoals` `sweden-100` (verified) + new `sweden-40-2026`; `constraints.sweden-priority` text; `internalPriorities.sweden-rollout` description | targets are stated objectives |
+| `thansen-sweden-entry` | new `capabilities` entry `sweden-combined-entry` | store + webshop precedent |
+| `motonet-vaasa`, `biltema-vaasa`, `puuilo-vaasa` | `competitors[motonet,biltema,puuilo].cities` + `vaasa`; new city `vaasa` in the country pack | the list stays `assumption` (only Vaasa/Tampere presence is verified, noted); Vaasa population, rentIndex and catchment are `placeholder` |
+| `fi-winter-tyres` | country `regulation[winter-tyres]` and industry `regulation[winter-tyre-season]`: window 1 Nov - 31 Mar when conditions warrant (`verified`) | replaces the seed "1 Dec - end Feb"; `seasonFactor`s unchanged (no demand multiplier in the evidence) |
+| `puuilo-opening-investment` | `levers.capexPerStore` and `thansen.storeEconomics.capexPerStore` stay 1.8M but become `estimate`/`inferred` | peer total matches; the seed split differs |
+| `fi-general-vat` | `taxes.vatPct` 25.5 (`verified`) | |
+| `fi-commerce-b-year2-wage` | `labour.collectiveAgreements` verified; EUR 2,101 floor recorded in `typicalMonthlyWage` / `staffCostPerHeadQ` notes | the assumed EUR 3,000 average is kept: the row is a grade/service-year floor |
+| `motonet-two-city-footprint` | notes on `motonet.cities` | per-city store counts are not a field |
+| `motonet-wd40-450ml`, `puuilo-wd40-450ml` | notes on `priceIndex` of both | one matched item (EUR 9.99 both, member offer 6.99 to 2026-12-01) is not a basket index, so the indices are unchanged |
+
+Not yet modelled (no pack field; no schema field was invented):
+
+- `fi-city-passenger-cars`: passenger cars in traffic 2025-12-31, Vaasa 34,018, Tampere 97,658 (StatFin 12nj, municipality of domicile). A demand indicator for pilot-city choice; cities have no fleet field.
+- `puuilo-opening-payback`: about 19 months of cumulative store EBITDA to cover EUR 1.8M, a peer benchmark. Useful for judging the pilot curve: the seed pilot (3 stores, EUR 150k/Q marketing) does not recover its EUR 5.4M within 16 quarters, because an entrant starts with no awareness and the ramp curve is slow. The value was kept: it is a different company at a different maturity, and the seed `rampCurve`/`matureRevenuePerStoreQ` are placeholders to calibrate, not to overwrite.
+- `puuilo-opening-investment` split: the model has one `capexPerStore`; stock (1.5M for Puuilo) is not charged separately from fit-out.
+- `biltema-vaasa`: store selling area 3,371 m2 (whole shop, automotive share unknown); competitors have no store-size field.
+- `puuilo-vaasa`: two-hour click-and-collect promise; no service-level field per competitor.
+- `motonet-vaasa`: workshop and Motomaatti services (service competition is separate from shelf-price competition); `motonet-two-city-footprint` per-city counts (Vaasa 1, Tampere 2, plus Pirkkala outside the municipality).
+- `motonet-wd40-450ml`: the member promotion as an observed competitor behaviour (frequency and customer response unknown); item-level prices have no field.
+- `fi-commerce-b-year2-wage`: a grade-by-service-year wage ladder, shift premiums and employer costs.
+- Other flags: the May 2026 release describes about 1,700 employees, the brief uses about 1,900 (`employees` unchanged, flagged in `notes`); Thansen's Finnish launch budget, rents, supplier terms and gross margins stay assumptions.

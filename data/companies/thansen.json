@@ -50,9 +50,11 @@
       "name": "Denmark",
       "stores": {
         "value": 86,
-        "confidence": "estimate",
+        "confidence": "verified",
         "provenance": "fact",
-        "source": "thansen-annual"
+        "source": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+        "asOf": "2026-05-12",
+        "notes": "[part2:thansen-store-footprint-may] Company-reported chain footprint DK/NO/SE (172 stores in total) on its publication date 2026-05-12; refresh country counts together before computing a later group total."
       },
       "revenueSharePct": {
         "value": 52,
@@ -67,9 +69,11 @@
       "name": "Norway",
       "stores": {
         "value": 53,
-        "confidence": "estimate",
+        "confidence": "verified",
         "provenance": "fact",
-        "source": "thansen-annual"
+        "source": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+        "asOf": "2026-05-12",
+        "notes": "[part2:thansen-store-footprint-may] Company-reported chain footprint DK/NO/SE (172 stores in total) on its publication date 2026-05-12; refresh country counts together before computing a later group total."
       },
       "revenueSharePct": {
         "value": 30,
@@ -82,10 +86,12 @@
       "countryCode": "SE",
       "name": "Sweden",
       "stores": {
-        "value": 33,
-        "confidence": "estimate",
+        "value": 36,
+        "confidence": "verified",
         "provenance": "fact",
-        "source": "thansen-annual"
+        "source": "https://www.thansen.se/butiker",
+        "asOf": "2026-11-28",
+        "notes": "[part2:thansen-se-locator-nov] Swedish store locator, all listings, observed 2026-11-28. Supersedes the May count of 33 ([part2:thansen-store-footprint-may], asOf 2026-05-12) for Sweden only; DK and NO keep their 2026-05-12 counts, so the three-country sum (175) mixes dates (the company-reported May total was 172)."
       },
       "revenueSharePct": {
         "value": 18,
@@ -98,11 +104,12 @@
   ],
   "financials": {
     "revenueAnnual": {
-      "value": 415000000,
+      "value": 417300000,
       "confidence": "estimate",
       "provenance": "fact",
-      "source": "thansen-annual",
-      "notes": "Revenue 2025 DKK 3.1bn at ~7.46 DKK/EUR, +14%."
+      "source": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+      "asOf": "FY2025",
+      "notes": "[part2:thansen-net-revenue-fy2025] Group net revenue DKK 3,113M (verified, key figures table, 2025 column; consolidated group incl. wholesale, NOT Finland and not store-only), converted to EUR at an assumed 7.46 DKK/EUR (DKK is pegged near this rate); the EUR value is an estimate because of the conversion. Replaces the earlier rounded EUR 415M. Deployable cash for Finland remains unknown."
     },
     "revenueGrowthPct": {
       "value": 14,
@@ -146,11 +153,12 @@
   },
   "storeEconomics": {
     "revenuePerStoreAnnual": {
-      "value": 2400000,
+      "value": 2426000,
       "confidence": "estimate",
       "provenance": "inferred",
-      "source": "thansen-annual",
-      "notes": "Revenue / stores = EUR 415M / 172 = EUR 2.41M (includes e-commerce and mail order)."
+      "source": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+      "asOf": "FY2025",
+      "notes": "Revenue / stores = EUR 417.3M / 172 = EUR 2.43M (FY2025 group revenue incl. wholesale, e-commerce and mail order over the 2026-05-12 store count; both scopes are approximate). Derived from [part2:thansen-net-revenue-fy2025] and [part2:thansen-store-footprint-may]."
     },
     "staffPerStore": {
       "value": 11,
@@ -161,9 +169,11 @@
     },
     "capexPerStore": {
       "value": 1800000,
-      "confidence": "placeholder",
-      "provenance": "assumption",
-      "notes": "Fit-out ~0.9M, opening inventory ~0.7M, IT/signage/launch ~0.2M; not published."
+      "confidence": "estimate",
+      "provenance": "inferred",
+      "source": "https://www.investors.puuilo.fi/files/documents/Puuilo%20Oyj%20H1_2025%20Puolivuotiskatsaus%20Johdon%20esitys.pdf#page=24",
+      "asOf": "H1 FY2025 presentation",
+      "notes": "[part2:puuilo-opening-investment] Finnish PEER benchmark, not a Thansen figure: Puuilo reports about EUR 300k capex + EUR 1.5M initial stock per opening (15-store cohort, slide 24) = EUR 1.8M, which matches this total. The pack's own split (fit-out ~0.9M + opening inventory ~0.7M + IT/signage/launch ~0.2M) is an unverified assumption and differs from Puuilo's capex/stock split; the model has a single capexPerStore, so stock is not charged separately yet. Thansen rent, supplier credit and initial stock must be estimated independently."
     },
     "opexPerStoreAnnual": {
       "value": 260000,
@@ -176,7 +186,8 @@
     "value": 1900,
     "confidence": "estimate",
     "provenance": "fact",
-    "source": "thansen-annual"
+    "source": "thansen-annual",
+    "notes": "Part 2 README flags that the May 2026 results release describes roughly 1,700 employees while the build brief uses roughly 1,900; headcount definition and date are not established. Not an evidence row; value left unchanged."
   },
   "channels": {
     "value": [
@@ -256,15 +267,26 @@
       "value": "Central warehouse in Denmark serving the Nordic stores (assumed Middelfart)",
       "confidence": "assumption",
       "provenance": "assumption"
+    },
+    {
+      "id": "sweden-combined-entry",
+      "value": "Sweden entry combined the first physical store (Väla) with a nationwide Swedish webshop",
+      "confidence": "verified",
+      "provenance": "fact",
+      "source": "https://www.thansen.se/kundservice/berattelsen-om-thansen/n-236556138",
+      "asOf": "2022-11",
+      "notes": "[part2:thansen-sweden-entry] Company history groups both launches under the Swedish entry: precedent for a store + web combined-channel Finnish scenario. Sales lift by channel was undisclosed; a shared opening team would be an explicit staffing assumption."
     }
   ],
   "constraints": [
     {
       "id": "sweden-priority",
-      "value": "Sweden roll-out (40 stores by end 2026, ~100 long-term) competes for capital, management and logistics",
+      "value": "Sweden roll-out (target 40 stores during 2026, ~100 long-term ambition; 36 listed on 2026-11-28) competes for capital, management and logistics",
       "confidence": "estimate",
-      "provenance": "user_provided",
-      "source": "thansen-annual"
+      "provenance": "inferred",
+      "source": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+      "asOf": "2026-05-12",
+      "notes": "[part2:thansen-se-target-2026] The 40-store 2026 expectation and the 100-store ambition are stated company objectives (verified); that they compete with a Finnish entry for capital and management is an inference. Resources available to meet the targets are unknown."
     },
     {
       "id": "no-finnish-presence",
@@ -293,11 +315,22 @@
   ],
   "strategicGoals": [
     {
+      "id": "sweden-40-2026",
+      "value": "Reach about 40 stores in Sweden during 2026",
+      "confidence": "verified",
+      "provenance": "fact",
+      "source": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+      "asOf": "2026-05-12",
+      "notes": "[part2:thansen-se-target-2026] Stated expectation for 2026 in the release (33 stores reported then; 36 listed on the Swedish locator on 2026-11-28, [part2:thansen-se-locator-nov]). A stated objective, not a forecast."
+    },
+    {
       "id": "sweden-100",
       "value": "Reach about 100 stores in Sweden long-term",
-      "confidence": "estimate",
-      "provenance": "user_provided",
-      "source": "thansen-annual"
+      "confidence": "verified",
+      "provenance": "fact",
+      "source": "https://via.ritzau.dk/pressemeddelelse/14921253/thansen-saetter-rekord-og-vokser-med-14-procent?lang=da",
+      "asOf": "2026-05-12",
+      "notes": "[part2:thansen-se-target-2026] Stated longer-term ambition in the 2026-05-12 results release."
     },
     {
       "id": "growth-15",
@@ -323,7 +356,7 @@
     {
       "id": "sweden-rollout",
       "title": "Sweden roll-out",
-      "description": "Open about 7 stores in 2026 and ~10 per year after that.",
+      "description": "Management target: about 40 Swedish stores during 2026 (33 reported 2026-05-12, 36 listed 2026-11-28, so about 4 more by year end) and ~100 long-term; ~10 openings a year after 2026 is an assumption.",
       "capexClaimAnnual": {
         "value": 14000000,
         "confidence": "placeholder",
