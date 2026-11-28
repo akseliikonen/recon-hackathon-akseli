@@ -1,14 +1,17 @@
 // Shapes shared by the orchestrator, the API and the UI. (PROMPT §2 Phase 1/3, §11; U8, U11)
 import { z } from "zod";
 import { AssumptionSchema, ConfidenceSchema } from "./common";
-import { LeverActionSchema } from "./move";
-import { AgentTraceStepSchema } from "./agents";
+import { LeverActionSchema, MoveSchema } from "./move";
+import { AgentTraceStepSchema, AnalystOpportunitySchema, BriefingSchema } from "./agents";
 import {
   FutureWorldSchema,
+  GameTreeSchema,
   ReactionTreeSchema,
   TrajectoryStatsSchema,
+  TreeNodeSchema,
 } from "./futures";
-import { KpisSchema, MechanismSchema, TripwireSchema } from "./world";
+import { CompanyProfileSchema, CountryPackSchema, IndustryPackSchema } from "./packs";
+import { KpisSchema, MechanismSchema, OpportunitySchema, TripwireSchema, WorldStateSchema } from "./world";
 
 /**
  * Interface contract: which company/country/industry a request is about.
@@ -112,3 +115,174 @@ export const ReportSchema = z.object({
   memo: MemoSchema,
   markdown: z.string(),
 });
+
+// ---------------------------------------------------------------------------
+// HTTP API (PROMPT §11 as amended by U11): request bodies and the response shapes the UI relies on.
+// Every POST body after game/new nests the game context: `{ context: GameContextRefSchema, ... }`.
+// ---------------------------------------------------------------------------
+
+/** The resolved packs a game runs on (output of resolveContext). */
+export const GameContextSchema = z.object({
+  company: CompanyProfileSchema,
+  country: CountryPackSchema,
+  industry: IndustryPackSchema,
+});
+
+/** Number of facts per confidence level in a pack. */
+export const ConfidenceCountsSchema = z.record(ConfidenceSchema, z.number().int().min(0));
+
+export const CatalogEntrySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  label: z.enum(["curated", "ai_generated_draft"]),
+  version: z.string(),
+  /** ISO date. */
+  updatedAt: z.string(),
+  description: z.string().optional(),
+  confidence: ConfidenceCountsSchema.optional(),
+});
+
+export const CatalogCompanySchema = CatalogEntrySchema.extend({
+  homeCountry: z.string().optional(),
+  summary: z.string().optional(),
+  defaultStrategicQuestion: z.string().optional(),
+});
+
+export const CatalogCountrySchema = CatalogEntrySchema.extend({
+  countryCode: z.string(),
+  currency: z.string().optional(),
+  industries: z.array(CatalogEntrySchema.extend({ industryId: z.string() })),
+});
+
+/** GET /api/catalog */
+export const CatalogSchema = z.object({
+  companies: z.array(CatalogCompanySchema),
+  countries: z.array(CatalogCountrySchema),
+});
+
+/** POST /api/game/new */
+export const NewGameRequestSchema = z.object({
+  context: GameContextRefSchema,
+  seed: z.union([z.number(), z.string()]).optional(),
+  /** U1: stored in meta.strategicQuestion. */
+  strategicQuestion: z.string().optional(),
+});
+
+export const NewGameResultSchema = z.object({
+  /** Root node = World State 0. */
+  tree: GameTreeSchema,
+  briefing: BriefingSchema,
+  /** The resolved packs behind World State 0 (the Briefing inspector renders facts from it). */
+  context: GameContextSchema,
+});
+
+/** POST /api/game/entry-options */
+export const EntryOptionsRequestSchema = z.object({ state: WorldStateSchema, context: GameContextRefSchema });
+
+/** POST /api/game/preview: live year-1 capex/cash preview for the entry setup screen. */
+export const EntryPreviewRequestSchema = z.object({
+  state: WorldStateSchema,
+  move: MoveSchema,
+  context: GameContextRefSchema,
+});
+
+export const EntryPreviewQuarterSchema = z.object({
+  quarterLabel: z.string(),
+  /** Stores trading during the quarter. */
+  storesOpen: z.number(),
+  /** Stores that open as the quarter closes (they trade from the next quarter). */
+  storesOpening: z.number(),
+  capex: z.number(),
+  revenue: z.number(),
+  ebit: z.number(),
+  /** Cash at the end of the quarter. */
+  cashEnd: z.number(),
+});
+
+export const EntryPreviewSchema = z.object({
+  quarters: z.array(EntryPreviewQuarterSchema),
+  totals: z.object({
+    capexYear1: z.number(),
+    /** The year-1 capex envelope chosen in "Budget & pace" (a budget line, not cash). */
+    capexEnvelope: z.number().optional(),
+    /** state.company.kpis.cash before the move. */
+    cashStart: z.number(),
+    cashEndYear1: z.number(),
+    /** Lowest end-of-quarter cash in year 1. */
+    cashLow: z.number(),
+    storesEndYear1: z.number(),
+    revenueYear1: z.number(),
+    ebitYear1: z.number(),
+    /** 0..1.5; > 1 = the home market slips. */
+    peakHomeMarketStrain: z.number(),
+  }),
+  /** Feasibility warnings; never blocking. */
+  warnings: z.array(z.string()),
+  assumptions: z.array(AssumptionSchema),
+});
+
+/** POST /api/move/parse */
+export const ParseMoveRequestSchema = z.object({
+  state: WorldStateSchema,
+  text: z.string().min(1, "text must not be empty"),
+  context: GameContextRefSchema,
+});
+
+export const ParseMoveResultSchema = z.object({
+  move: MoveSchema,
+  /** "I understood this as: ..." */
+  interpretation: z.string(),
+  warnings: z.array(z.string()),
+  /** U2: listed for the user instead of silently invented. */
+  requiredAssumptions: z.array(AssumptionSchema),
+});
+
+/** POST /api/move/suggest */
+export const SuggestMovesRequestSchema = z.object({ state: WorldStateSchema, context: GameContextRefSchema });
+
+export const SuggestMovesResultSchema = z.object({
+  moves: z.array(MoveSchema),
+  opportunities: z.array(z.union([OpportunitySchema, AnalystOpportunitySchema])),
+});
+
+/** POST /api/round/run */
+export const RunRoundRequestSchema = z.object({
+  node: TreeNodeSchema,
+  move: MoveSchema,
+  context: GameContextRefSchema,
+});
+
+/** POST /api/round/more: re-sample from the same reaction tree. */
+export const MoreFuturesRequestSchema = RunRoundRequestSchema.extend({
+  reactionTree: ReactionTreeSchema,
+  resampleSeed: z.union([z.number(), z.string()]).optional(),
+});
+
+/** POST /api/round/choose */
+export const ChooseWorldRequestSchema = z.object({
+  tree: GameTreeSchema,
+  nodeId: z.string(),
+  move: MoveSchema,
+  worlds: z.array(FutureWorldSchema).min(1),
+  /** "worst" = the Critical Risk world. */
+  worldId: z.string(),
+  context: GameContextRefSchema,
+});
+
+export const ChooseWorldResultSchema = z.object({
+  /** The tree with the new child added. */
+  tree: GameTreeSchema,
+  childNode: TreeNodeSchema,
+  opportunities: z.array(OpportunitySchema),
+  suggestedMoves: z.array(MoveSchema),
+});
+
+/** POST /api/report */
+export const ReportRequestSchema = z.object({
+  tree: GameTreeSchema,
+  pathLeafIds: z.array(z.string()).min(1, "pathLeafIds must name at least one leaf"),
+  context: GameContextRefSchema,
+});
+
+/** Error body of every non-2xx response. */
+export const ApiErrorBodySchema = z.object({ error: z.string(), details: z.unknown().optional() });
