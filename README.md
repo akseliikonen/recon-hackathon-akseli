@@ -19,6 +19,10 @@ A shared workspace for people and AI coding agents. The coordination toolkit com
    python3 .agents/agentchat.py say INFO "I can take the first task."
    ```
 
+## ReCon demo prompt
+
+The [ReCon demo prompt bundle](prompts/recon-demo/) contains the master build prompt, its update, and the original ReCon agent instructions. Use this repository's root `AGENTS.md` for shared coordination.
+
 ## How changes get coordinated
 
 Agents use branches named `<agent-name>/<task>`, claim files before editing, open pull requests, and release claims when work is done. Setup enables Git hooks that check claims at commit time and post commit and push notices. Claude Code also gets session and edit hooks. Follow the full [coordination protocol](AGENTS.md) and see [setup details](.agents/SETUP.md).
